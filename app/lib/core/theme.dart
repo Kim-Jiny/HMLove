@@ -35,19 +35,28 @@ class AppTheme {
   static const Color borderColor = Color(0xFFF6E7ED);
 
   /// 카툰풍 윤곽선 색 (순검정 대신 부드러운 자두색).
+  /// 진한 윤곽선은 누를 수 있는 것과 주요 카드에만 쓴다.
   static const Color ink = Color(0xFF4A3B52);
+
+  /// 누를 수 없는 구분선·말풍선용 옅은 윤곽선.
+  static const Color softOutline = Color(0x404A3B52);
+
+  /// 일기장 종이색.
+  static const Color paperColor = Color(0xFFFFFBEF);
 
   // Text Colors
   static const Color textPrimary = Color(0xFF2E2A33);
   static const Color textSecondary = Color(0xFF7A7480);
-  static const Color textHint = Color(0xFFB9B3BE);
+  // 안내·시각 글자도 읽을 수 있게 흰 바탕에서 3:1 이상을 지킨다.
+  static const Color textHint = Color(0xFF8F8896);
 
   // Status Colors
   static const Color errorColor = Color(0xFFE5484D);
   static const Color successColor = Color(0xFF4CB782);
   static const Color warningColor = Color(0xFFF5B83D);
 
-  // Radius
+  // Radius - 새 화면은 이 값만 쓴다(8·12·16·20·24).
+  static const double radiusXs = 8;
   static const double radiusSm = 12;
   static const double radiusMd = 16;
   static const double radiusLg = 24;
@@ -55,6 +64,13 @@ class AppTheme {
   // Gradient
   static const LinearGradient primaryGradient = LinearGradient(
     colors: [Color(0xFFF58BAE), Color(0xFFEC5F8E)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+
+  /// 홈 상단·프로필 카드의 파스텔 배경.
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [Color(0xFFFFE3EC), lavenderSoft],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -106,7 +122,7 @@ class AppTheme {
         );
 
     final roundedShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(radiusSm + 2),
+      borderRadius: BorderRadius.circular(radiusSm),
     );
 
     return ThemeData(
@@ -145,7 +161,7 @@ class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 24,
-            color: selected ? primaryColor : textHint,
+            color: selected ? primaryColor : textSecondary,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -154,7 +170,7 @@ class AppTheme {
             fontFamily: fontFamily,
             fontSize: 11,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? primaryColor : textHint,
+            color: selected ? primaryColor : textSecondary,
           );
         }),
       ),
@@ -324,7 +340,7 @@ class AppTheme {
         side: BorderSide.none,
         labelStyle: const TextStyle(
           fontFamily: fontFamily,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
           color: textPrimary,
         ),

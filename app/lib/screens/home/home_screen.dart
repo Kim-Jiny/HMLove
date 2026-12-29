@@ -21,12 +21,12 @@ import '../../providers/letter_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/mission_provider.dart';
 import '../../providers/question_provider.dart';
-import '../../providers/wishlist_provider.dart';
 import '../../providers/doodle_provider.dart';
 import '../../providers/home_summary_provider.dart';
 import '../../providers/poke_provider.dart';
 import '../../models/poke.dart';
 import '../../widgets/poke/poke_picker_sheet.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -169,27 +169,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     );
 
     if (picked != null && mounted) {
-      final confirm = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('사귄 날짜 변경'),
-          content: Text(
-            '${DateFormat('yyyy년 M월 d일').format(picked)}로 변경하시겠습니까?',
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('취소'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('변경'),
-            ),
-          ],
-        ),
+      final confirm = await showConfirmDialog(
+        context,
+        title: '사귄 날짜 변경',
+        message: '${DateFormat('yyyy년 M월 d일').format(picked)}로 변경할까요?',
+        confirmLabel: '변경',
       );
 
       if (confirm == true && mounted) {
@@ -214,7 +198,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         title: const Text(
           '오늘의 기분을 골라주세요',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
         content: SingleChildScrollView(
           child: Wrap(
@@ -270,7 +254,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final unreadNotifications = ref.watch(unreadNotificationCountProvider);
     final missionState = ref.watch(missionProvider);
     final questionState = ref.watch(questionProvider);
-    final wishlistState = ref.watch(wishlistProvider);
 
     // Sync widget data when couple/mood/doodle changes
     ref.listen(coupleProvider, (_, next) => _syncWidgetCouple(next));
@@ -293,22 +276,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     }
 
     Future<void> onCancelMission(String id) async {
-      final confirm = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('미션 취소'),
-          content: const Text('미션 완료를 취소하시겠어요?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('아니오'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('취소하기'),
-            ),
-          ],
-        ),
+      final confirm = await showConfirmDialog(
+        context,
+        title: '미션 취소',
+        message: '미션 완료를 취소할까요?',
+        confirmLabel: '취소하기',
+        cancelLabel: '아니오',
+        destructive: true,
       );
       if (confirm != true) return;
       final success = await ref
@@ -358,21 +332,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   }
                 },
                 onAnniversary: () => context.push('/anniversary'),
-                onPoke: isSolo && couple != null ? null : () => _sendPoke(PokeKind.miss),
+                onPoke: isSolo && couple != null
+                    ? null
+                    : () => _sendPoke(PokeKind.miss),
                 onPokeLong: isSolo && couple != null ? null : _pickPoke,
               ),
 
               ShortcutRow(
                 items: [
-                  ShortcutItem(
-                    label: '기념일',
-                    icon: const Icon(
-                      Icons.celebration_rounded,
-                      color: AppTheme.primaryColor,
-                    ),
-                    background: AppTheme.primarySoft,
-                    onTap: () => context.push('/anniversary'),
-                  ),
                   ShortcutItem(
                     label: '편지',
                     icon: const Sticker(StickerKind.gift, size: 30),
@@ -381,27 +348,36 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     onTap: () => context.push('/letter'),
                   ),
                   ShortcutItem(
-                    label: '위시',
-                    icon: const Sticker(StickerKind.heart, size: 28),
-                    background: AppTheme.peachSoft,
-                    onTap: () => context.push('/wishlist'),
-                  ),
-                  ShortcutItem(
-                    label: '운세',
-                    icon: const Sticker(StickerKind.sparkle, size: 30),
-                    background: AppTheme.butterSoft,
-                    onTap: () => context.push('/fortune'),
+                    label: '일기',
+                    icon: const Icon(
+                      Icons.menu_book_rounded,
+                      color: AppTheme.mint,
+                    ),
+                    background: AppTheme.mintSoft,
+                    onTap: () => context.push('/diary'),
                   ),
                   if (!isSolo)
                     ShortcutItem(
                       label: '그림',
                       icon: const Icon(
                         Icons.brush_rounded,
-                        color: AppTheme.mint,
+                        color: AppTheme.sky,
                       ),
-                      background: AppTheme.mintSoft,
+                      background: AppTheme.skySoft,
                       onTap: () => context.push('/doodle'),
                     ),
+                  ShortcutItem(
+                    label: '운세',
+                    icon: const Sticker(StickerKind.sparkle, size: 30),
+                    background: AppTheme.butterSoft,
+                    onTap: () => context.push('/fortune'),
+                  ),
+                  ShortcutItem(
+                    label: '위시',
+                    icon: const Sticker(StickerKind.heart, size: 28),
+                    background: AppTheme.peachSoft,
+                    onTap: () => context.push('/wishlist'),
+                  ),
                 ],
               ),
 
@@ -419,16 +395,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 isLoading: missionState.isLoading,
                 onComplete: onCompleteMission,
                 onCancel: onCancelMission,
-              ),
-
-              SectionHeader(
-                title: '위시리스트',
-                actionLabel: '전체보기',
-                onAction: () => context.push('/wishlist'),
-              ),
-              WishStrip(
-                state: wishlistState,
-                onTap: () => context.push('/wishlist'),
               ),
 
               const SizedBox(height: 20),

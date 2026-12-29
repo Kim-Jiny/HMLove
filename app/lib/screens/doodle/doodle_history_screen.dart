@@ -9,6 +9,7 @@ import '../../models/doodle.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/doodle_provider.dart';
 import '../../widgets/cute/loader.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class DoodleHistoryScreen extends ConsumerStatefulWidget {
   const DoodleHistoryScreen({super.key});
@@ -47,22 +48,12 @@ class _DoodleHistoryScreenState extends ConsumerState<DoodleHistoryScreen>
   }
 
   Future<void> _confirmDelete(Doodle d) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('그림 삭제'),
-        content: const Text('보낸 그림을 삭제하시겠어요?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제'),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '그림 삭제',
+      message: '보낸 그림을 삭제할까요?',
+      confirmLabel: '삭제',
+      destructive: true,
     );
     if (ok != true) return;
     await ref.read(doodleProvider.notifier).deleteDoodle(d.id);
@@ -267,7 +258,7 @@ class _DoodleGridTile extends StatelessWidget {
                   dateText,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -348,6 +339,7 @@ class _DoodleViewer extends StatelessWidget {
             top: 4,
             right: 4,
             child: IconButton(
+              tooltip: '닫기',
               icon: const Icon(Icons.close_rounded, color: Colors.white),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -398,7 +390,7 @@ class _EmptyState extends StatelessWidget {
             subtitle,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 14,
               color: AppTheme.textSecondary,
               height: 1.5,
             ),

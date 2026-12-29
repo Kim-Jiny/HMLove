@@ -5,10 +5,8 @@ import '../../../core/mood_emojis.dart';
 import '../../../core/theme.dart';
 import '../../../models/daily_question.dart';
 import '../../../providers/mission_provider.dart';
-import '../../../providers/wishlist_provider.dart';
 import '../../../widgets/cute/mood_face.dart';
 import '../../../widgets/cute/motion.dart';
-import '../../../widgets/cute/sticker.dart';
 
 /// 홈 상단 히어로: 화면 끝까지 닿는 파스텔 면 위에 두 사람의 오늘 기분과 D-day 를 둔다.
 /// 카드 테두리 없이 면 자체가 영역이 된다.
@@ -107,11 +105,7 @@ class HomeHero extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, top + 8, 20, 24),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFFFFE3EC), Color(0xFFF0EDFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppTheme.heroGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
         border: Border(
           bottom: BorderSide(color: AppTheme.ink, width: AppTheme.outlineWidth),
@@ -140,19 +134,50 @@ class HomeHero extends StatelessWidget {
             children: [
               _person(myName, myMood, mine: true),
               Padding(
-                padding: const EdgeInsets.only(top: 26),
+                padding: const EdgeInsets.only(top: 20),
                 // 누르면 '보고싶어' 콕, 길게 누르면 다른 스티커 선택
-                child: Bouncy(
+                child: Semantics(
+                  button: onPoke != null,
+                  label: onPoke == null ? null : '콕 보내기, 길게 누르면 스티커 선택',
+                  excludeSemantics: true,
                   onTap: onPoke,
                   onLongPress: onPokeLong,
-                  pressedScale: 0.8,
-                  child: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: Heartbeat(
-                      child: Icon(
-                        Icons.favorite_rounded,
-                        color: AppTheme.primaryColor.withValues(alpha: 0.9),
-                        size: 30,
+                  child: Bouncy(
+                    onTap: onPoke,
+                    onLongPress: onPokeLong,
+                    pressedScale: 0.8,
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Column(
+                        children: [
+                          Heartbeat(
+                            child: Icon(
+                              Icons.favorite_rounded,
+                              color: AppTheme.primaryColor.withValues(
+                                alpha: 0.9,
+                              ),
+                              size: 30,
+                            ),
+                          ),
+                          if (onPoke != null) ...[
+                            const SizedBox(height: 4),
+                            const Text(
+                              '콕 보내기',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.primaryDark,
+                              ),
+                            ),
+                            const Text(
+                              '꾹: 스티커',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ),
@@ -183,7 +208,7 @@ class HomeHero extends StatelessWidget {
                       ? '${DateFormat('yyyy.MM.dd').format(startDate!)} 부터 함께'
                       : '',
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: AppTheme.textSecondary,
                   ),
                 ),
@@ -246,7 +271,7 @@ class _HeroPill extends StatelessWidget {
             Text(
               label,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryColor,
               ),
@@ -282,16 +307,22 @@ class HeroIconButton extends StatelessWidget {
       ),
       child: Icon(icon, size: 20, color: AppTheme.ink),
     );
-    return Bouncy(
+    return Semantics(
+      label: badge > 0 ? '알림 $badge건' : '알림',
+      excludeSemantics: true,
+      button: true,
       onTap: onTap,
-      pressedScale: 0.88,
-      child: badge > 0
-          ? Badge(
-              label: Text(badge > 9 ? '9+' : '$badge'),
-              backgroundColor: AppTheme.primaryColor,
-              child: btn,
-            )
-          : btn,
+      child: Bouncy(
+        onTap: onTap,
+        pressedScale: 0.88,
+        child: badge > 0
+            ? Badge(
+                label: Text(badge > 9 ? '9+' : '$badge'),
+                backgroundColor: AppTheme.primaryColor,
+                child: btn,
+              )
+            : btn,
+      ),
     );
   }
 }
@@ -317,7 +348,7 @@ class SectionHeader extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              fontSize: 17,
+              fontSize: 16,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.3,
             ),
@@ -329,7 +360,7 @@ class SectionHeader extends StatelessWidget {
               child: Text(
                 '$actionLabel ›',
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textSecondary,
                 ),
@@ -341,7 +372,7 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// 둥근 바로가기 버튼 한 줄 (기념일·편지·위시·운세·그림).
+/// 둥근 바로가기 버튼 한 줄 (편지·일기·그림·운세·위시).
 class ShortcutItem {
   final String label;
   final Widget icon;
@@ -440,6 +471,12 @@ class QuestionBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final st = _status;
+    final q = question;
+    final action = q == null || q.myAnswer != null
+        ? (q != null && q.canReveal && q.partnerAnswer != null
+              ? '답변 보기 ›'
+              : '확인하기 ›')
+        : '답하러 가기 ›';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Bouncy(
@@ -453,7 +490,7 @@ class QuestionBubble extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppTheme.lavenderSoft,
-                borderRadius: BorderRadius.circular(26),
+                borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                   color: AppTheme.ink,
                   width: AppTheme.outlineWidth,
@@ -468,7 +505,7 @@ class QuestionBubble extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       height: 1.45,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.3,
@@ -484,7 +521,7 @@ class QuestionBubble extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           st.text,
@@ -496,10 +533,10 @@ class QuestionBubble extends StatelessWidget {
                         ),
                       ),
                       const Spacer(),
-                      const Text(
-                        '답하러 가기 ›',
-                        style: TextStyle(
-                          fontSize: 13,
+                      Text(
+                        action,
+                        style: const TextStyle(
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.lavender,
                         ),
@@ -660,101 +697,13 @@ class MissionSection extends StatelessWidget {
                             ],
                           ),
                         ),
-                        Text(m.emoji, style: const TextStyle(fontSize: 22)),
+                        Text(m.emoji, style: const TextStyle(fontSize: 20)),
                       ],
                     ),
                   ),
                 ),
               ),
         ],
-      ),
-    );
-  }
-}
-
-/// 위시리스트: 즐겨찾기를 가로 칩으로 훑어본다.
-class WishStrip extends StatelessWidget {
-  final WishlistState state;
-  final VoidCallback onTap;
-  const WishStrip({super.key, required this.state, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final items = state.items.where((e) => e.isFavorite).toList();
-    final shown = (items.isEmpty ? state.items : items).take(8).toList();
-    return SizedBox(
-      height: 46,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        children: [
-          if (shown.isEmpty)
-            _WishChip(
-              leading: const Sticker(StickerKind.heart, size: 18),
-              label: '첫 위시를 추가해볼까요?',
-              onTap: onTap,
-            ),
-          for (final w in shown)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: _WishChip(
-                leading: Sticker(stickerFor(w.category), size: 18),
-                label: w.title,
-                done: w.isCompleted,
-                onTap: onTap,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WishChip extends StatelessWidget {
-  final Widget leading;
-  final String label;
-  final bool done;
-  final VoidCallback onTap;
-  const _WishChip({
-    required this.leading,
-    required this.label,
-    required this.onTap,
-    this.done = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Bouncy(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppTheme.peachSoft,
-          borderRadius: BorderRadius.circular(23),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            leading,
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 160),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  decoration: done ? TextDecoration.lineThrough : null,
-                  color: done ? AppTheme.textHint : AppTheme.textPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

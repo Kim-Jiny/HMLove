@@ -8,6 +8,8 @@ import '../../providers/fight_provider.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/cute/mood_face.dart';
+import '../../widgets/common/confirm_dialog.dart';
+import '../../widgets/common/state_views.dart';
 
 enum FightFilter { all, unresolved, resolved }
 
@@ -80,8 +82,13 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
           ),
         ),
       ),
-      body: fightState.isLoading
+      body: fightState.isLoading && fightState.fights.isEmpty
           ? const Center(child: CuteLoader())
+          : fightState.error != null && fightState.fights.isEmpty
+          ? ErrorState(
+              message: fightState.error!,
+              onRetry: () => ref.read(fightProvider.notifier).fetchFights(),
+            )
           : fights.isEmpty
           ? _buildEmptyState()
           : RefreshIndicator(
@@ -116,28 +123,12 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
                       setState(() => _expandedIds.clear());
                     },
                     onDelete: () async {
-                      final confirm = await showDialog<bool>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text('삭제 확인'),
-                          content: const Text('이 기록을 삭제하시겠습니까?'),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, false),
-                              child: const Text('취소'),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.pop(context, true),
-                              child: const Text(
-                                '삭제',
-                                style: TextStyle(color: AppTheme.errorColor),
-                              ),
-                            ),
-                          ],
-                        ),
+                      final confirm = await showConfirmDialog(
+                        context,
+                        title: '기록 삭제',
+                        message: '이 기록을 삭제할까요?',
+                        confirmLabel: '삭제',
+                        destructive: true,
                       );
                       if (confirm == true) {
                         await ref
@@ -169,40 +160,7 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
         message = '해결된 다툼이 없어요';
     }
 
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryLight.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.favorite_outlined,
-              size: 40,
-              color: AppTheme.primaryColor,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            '다툼을 기록하고 함께 성장해요',
-            style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
+    return EmptyState(title: message, message: '다툼을 기록하고 함께 성장해요');
   }
 }
 
@@ -236,7 +194,7 @@ class _FilterChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             color: isSelected ? Colors.white : AppTheme.textSecondary,
           ),
@@ -288,7 +246,7 @@ class _FightCard extends StatelessWidget {
                   Text(
                     DateFormat('yyyy년 M월 d일').format(fight.date),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -335,7 +293,7 @@ class _FightCard extends StatelessWidget {
               Text(
                 fight.reason,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),
                 maxLines: isExpanded ? null : 2,
@@ -443,7 +401,7 @@ class _SectionLabel extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppTheme.primaryColor,
           ),

@@ -12,6 +12,7 @@ import '../../providers/mission_provider.dart';
 import 'widgets/add_option_tile.dart';
 import 'widgets/device_calendar_settings_sheet.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -211,7 +212,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: AppTheme.primarySoft,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Text(
                       '자동',
@@ -299,37 +300,23 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     );
   }
 
-  void _showDeleteConfirm(CalendarEvent event) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('일정 삭제', style: TextStyle(fontSize: 16)),
-        content: Text("'${event.title}' 일정을 삭제하시겠습니까?"),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final success = await ref
-                  .read(calendarProvider.notifier)
-                  .deleteEvent(event.id);
-              if (mounted) {
-                if (success) {
-                  showTopSnackBar(context, '일정이 삭제되었습니다');
-                } else {
-                  showTopSnackBar(context, '일정 삭제에 실패했습니다', isError: true);
-                }
-              }
-            },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('삭제'),
-          ),
-        ],
-      ),
+  Future<void> _showDeleteConfirm(CalendarEvent event) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: '일정 삭제',
+      message: "'${event.title}' 일정을 삭제할까요?",
+      confirmLabel: '삭제',
+      destructive: true,
+    );
+    if (!ok) return;
+    final success = await ref
+        .read(calendarProvider.notifier)
+        .deleteEvent(event.id);
+    if (!mounted) return;
+    showTopSnackBar(
+      context,
+      success ? '일정이 삭제되었습니다' : '일정 삭제에 실패했습니다',
+      isError: !success,
     );
   }
 
@@ -714,9 +701,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         actions: [
           IconButton(
             icon: Icon(
-              calendarState.deviceCalendarEnabled
-                  ? Icons.sync
-                  : Icons.sync_disabled,
+              Icons.edit_calendar_outlined,
               color: calendarState.deviceCalendarEnabled
                   ? AppTheme.primaryColor
                   : null,
@@ -731,150 +716,171 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           // Calendar Widget
           CartoonCard(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: TableCalendar<CalendarEvent>(
-              firstDay: DateTime(2020, 1, 1),
-              lastDay: DateTime(2030, 12, 31),
-              focusedDay: _focusedDay,
-              calendarFormat: _calendarFormat,
-              locale: 'ko_KR',
-              selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-              eventLoader: _getEventsForDay,
-              startingDayOfWeek: StartingDayOfWeek.sunday,
-              headerStyle: HeaderStyle(
-                formatButtonVisible: true,
-                titleCentered: true,
-                titleTextStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.ink,
-                ),
-                formatButtonTextStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.ink,
-                ),
-                formatButtonDecoration: BoxDecoration(
-                  color: AppTheme.primarySoft,
-                  border: Border.all(
-                    color: AppTheme.ink,
-                    width: AppTheme.outlineWidth,
-                  ),
-                  borderRadius: const BorderRadius.all(Radius.circular(12)),
-                ),
-              ),
-              calendarStyle: CalendarStyle(
-                todayDecoration: BoxDecoration(
-                  color: AppTheme.primarySoft,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.primaryColor, width: 1.5),
-                ),
-                todayTextStyle: const TextStyle(
-                  color: AppTheme.ink,
-                  fontWeight: FontWeight.bold,
-                ),
-                selectedDecoration: BoxDecoration(
-                  color: AppTheme.primaryColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppTheme.ink,
-                    width: AppTheme.outlineWidth,
-                  ),
-                ),
-                selectedTextStyle: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-                markersMaxCount: 0, // 기본 마커 숨김 (커스텀 사용)
-                outsideDaysVisible: false,
-              ),
-              calendarBuilders: CalendarBuilders(
-                defaultBuilder: (context, day, focusedDay) {
-                  if (!calendarState.isHoliday(day)) return null;
-                  return Center(
-                    child: Text(
-                      '${day.day}',
-                      style: const TextStyle(
-                        color: AppTheme.errorColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  );
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: TableCalendar<CalendarEvent>(
+                firstDay: DateTime(2020, 1, 1),
+                lastDay: DateTime(2030, 12, 31),
+                focusedDay: _focusedDay,
+                calendarFormat: _calendarFormat,
+                availableCalendarFormats: const {
+                  CalendarFormat.month: '월',
+                  CalendarFormat.twoWeeks: '2주',
+                  CalendarFormat.week: '주',
                 },
-                todayBuilder: (context, day, focusedDay) {
-                  if (!calendarState.isHoliday(day)) return null;
-                  return Center(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: AppTheme.primarySoft,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppTheme.primaryColor,
-                          width: 1.5,
-                        ),
-                      ),
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
+                locale: 'ko_KR',
+                selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
+                eventLoader: _getEventsForDay,
+                startingDayOfWeek: StartingDayOfWeek.sunday,
+                headerStyle: HeaderStyle(
+                  formatButtonVisible: true,
+                  // 누르면 바뀔 형식이 아니라 지금 보고 있는 형식을 적는다.
+                  formatButtonShowsNext: false,
+                  titleCentered: true,
+                  titleTextStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.ink,
+                  ),
+                  formatButtonTextStyle: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.ink,
+                  ),
+                  formatButtonDecoration: BoxDecoration(
+                    color: AppTheme.primarySoft,
+                    border: Border.all(
+                      color: AppTheme.ink,
+                      width: AppTheme.outlineWidth,
+                    ),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
+                  ),
+                ),
+                calendarStyle: CalendarStyle(
+                  todayDecoration: BoxDecoration(
+                    color: AppTheme.primarySoft,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppTheme.primaryColor,
+                      width: 1.5,
+                    ),
+                  ),
+                  todayTextStyle: const TextStyle(
+                    color: AppTheme.ink,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  selectedDecoration: BoxDecoration(
+                    color: AppTheme.primaryColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppTheme.ink,
+                      width: AppTheme.outlineWidth,
+                    ),
+                  ),
+                  selectedTextStyle: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  markersMaxCount: 0, // 기본 마커 숨김 (커스텀 사용)
+                  outsideDaysVisible: false,
+                ),
+                calendarBuilders: CalendarBuilders(
+                  defaultBuilder: (context, day, focusedDay) {
+                    if (!calendarState.isHoliday(day)) return null;
+                    return Center(
                       child: Text(
                         '${day.day}',
                         style: const TextStyle(
                           color: AppTheme.errorColor,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
-                  );
-                },
-                markerBuilder: (context, day, events) {
-                  final dayKey =
-                      '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
-                  final hasMission = missionCompletedDates.containsKey(dayKey);
-
-                  if (events.isEmpty && !hasMission) return null;
-
-                  final types = <String>{};
-                  for (final e in events) {
-                    types.add(e.eventType);
-                  }
-                  final dots = <Widget>[];
-                  if (hasMission) {
-                    dots.add(
-                      const Text('\u2764\uFE0F', style: TextStyle(fontSize: 6)),
                     );
-                  }
-                  if (types.contains('anniversary')) {
-                    dots.add(_buildDot(AppTheme.primaryColor));
-                  }
-                  if (types.contains('schedule')) {
-                    dots.add(_buildDot(AppTheme.sky));
-                  }
-                  if (types.contains('feed')) {
-                    dots.add(_buildDot(AppTheme.peach));
-                  }
-                  if (types.contains('device')) {
-                    dots.add(_buildDot(AppTheme.mint));
-                  }
-                  if (types.contains('holiday')) {
-                    dots.add(_buildDot(AppTheme.errorColor));
-                  }
+                  },
+                  todayBuilder: (context, day, focusedDay) {
+                    if (!calendarState.isHoliday(day)) return null;
+                    return Center(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppTheme.primarySoft,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppTheme.primaryColor,
+                            width: 1.5,
+                          ),
+                        ),
+                        width: 32,
+                        height: 32,
+                        alignment: Alignment.center,
+                        child: Text(
+                          '${day.day}',
+                          style: const TextStyle(
+                            color: AppTheme.errorColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  markerBuilder: (context, day, events) {
+                    final dayKey =
+                        '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+                    final hasMission = missionCompletedDates.containsKey(
+                      dayKey,
+                    );
 
-                  return Positioned(
-                    bottom: 1,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: dots),
-                  );
+                    if (events.isEmpty && !hasMission) return null;
+
+                    final types = <String>{};
+                    for (final e in events) {
+                      types.add(e.eventType);
+                    }
+                    final dots = <Widget>[];
+                    if (hasMission) {
+                      dots.add(
+                        const Text(
+                          '\u2764\uFE0F',
+                          style: TextStyle(fontSize: 6),
+                        ),
+                      );
+                    }
+                    if (types.contains('anniversary')) {
+                      dots.add(_buildDot(AppTheme.primaryColor));
+                    }
+                    if (types.contains('schedule')) {
+                      dots.add(_buildDot(AppTheme.sky));
+                    }
+                    if (types.contains('feed')) {
+                      dots.add(_buildDot(AppTheme.peach));
+                    }
+                    if (types.contains('device')) {
+                      dots.add(_buildDot(AppTheme.mint));
+                    }
+                    if (types.contains('holiday')) {
+                      dots.add(_buildDot(AppTheme.errorColor));
+                    }
+
+                    return Positioned(
+                      bottom: 1,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: dots,
+                      ),
+                    );
+                  },
+                ),
+                onDaySelected: (selectedDay, focusedDay) {
+                  setState(() {
+                    _selectedDay = selectedDay;
+                    _focusedDay = focusedDay;
+                  });
+                  ref.read(calendarProvider.notifier).selectDay(selectedDay);
                 },
+                onFormatChanged: (format) {
+                  setState(() => _calendarFormat = format);
+                },
+                onPageChanged: _onPageChanged,
               ),
-              onDaySelected: (selectedDay, focusedDay) {
-                setState(() {
-                  _selectedDay = selectedDay;
-                  _focusedDay = focusedDay;
-                });
-                ref.read(calendarProvider.notifier).selectDay(selectedDay);
-              },
-              onFormatChanged: (format) {
-                setState(() => _calendarFormat = format);
-              },
-              onPageChanged: _onPageChanged,
             ),
           ),
           const SizedBox(height: 4),
@@ -938,7 +944,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             Text(
                               mood.nickname,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 color: AppTheme.textSecondary,
                               ),
                             ),
@@ -1007,7 +1013,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      // 아래 여백은 + 버튼이 마지막 일정을 가리지 않게
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
       itemCount: events.length,
       itemBuilder: (context, index) {
         final event = events[index];
@@ -1059,7 +1066,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               height: 40,
               decoration: BoxDecoration(
                 color: iconBgColor,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: iconColor, size: 20),
             ),
@@ -1089,7 +1096,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     child: const Text(
                       '자동',
                       style: TextStyle(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1116,7 +1123,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   Text(
                     event.repeatType == 'YEARLY' ? '매년' : '매월',
                     style: const TextStyle(
-                      fontSize: 10,
+                      fontSize: 11,
                       color: AppTheme.textHint,
                     ),
                   ),

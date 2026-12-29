@@ -287,7 +287,7 @@ class _LadderBubble extends StatelessWidget {
                         child: Text(
                           player,
                           style: const TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.primaryColor,
                           ),
@@ -314,7 +314,7 @@ class _LadderBubble extends StatelessWidget {
                           child: Text(
                             goal,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.sky,
                             ),

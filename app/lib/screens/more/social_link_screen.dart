@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class SocialLinkScreen extends ConsumerStatefulWidget {
   const SocialLinkScreen({super.key});
@@ -102,22 +103,12 @@ class _SocialLinkScreenState extends ConsumerState<SocialLinkScreen> {
   }
 
   Future<bool> _confirmUnlink(SocialProvider provider) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('${provider.displayName} 연동 해제'),
-        content: Text('${provider.displayName} 계정 연동을 해제할까요?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('해제'),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '${provider.displayName} 연동 해제',
+      message: '${provider.displayName} 계정 연동을 해제할까요?',
+      confirmLabel: '해제',
+      destructive: true,
     );
     return ok == true;
   }
@@ -127,6 +118,7 @@ class _SocialLinkScreenState extends ConsumerState<SocialLinkScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: '뒤로',
           icon: const Icon(Icons.arrow_back_ios),
           onPressed: () => context.pop(),
         ),
@@ -152,7 +144,7 @@ class _SocialLinkScreenState extends ConsumerState<SocialLinkScreen> {
                     child: const Text(
                       '연동된 소셜 계정으로도 로그인할 수 있어요. '
                       '같은 종류는 한 번에 하나만 연결할 수 있어요.',
-                      style: TextStyle(fontSize: 13),
+                      style: TextStyle(fontSize: 14),
                     ),
                   ),
                   const SizedBox(height: 16),

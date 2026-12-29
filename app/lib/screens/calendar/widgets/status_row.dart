@@ -17,7 +17,7 @@ class StatusRow extends StatelessWidget {
           color: ok ? AppTheme.mint : AppTheme.errorColor,
         ),
         const SizedBox(width: 8),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
+        Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
       ],
     );
   }

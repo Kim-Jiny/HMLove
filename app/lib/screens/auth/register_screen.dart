@@ -92,6 +92,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: '뒤로',
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => context.pop(),
         ),
@@ -187,6 +188,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     hintText: '6자 이상 입력하세요',
                     prefixIcon: const Icon(Icons.lock_outlined),
                     suffixIcon: IconButton(
+                      tooltip: '비밀번호 보기 전환',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_outlined
@@ -265,6 +267,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       return const Icon(Icons.check_circle_rounded, color: AppTheme.mint);
     }
     return IconButton(
+      tooltip: '비밀번호 보기 전환',
       icon: Icon(
         _obscureConfirmPassword
             ? Icons.visibility_off_outlined
@@ -288,7 +291,7 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
           color: AppTheme.textSecondary,
         ),

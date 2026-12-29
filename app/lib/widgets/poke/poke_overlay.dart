@@ -21,7 +21,10 @@ void showPokeOverlay({required PokeKind kind, required String senderName}) {
 
   // 두근두근: 짧은-짧은-긴 진동 느낌
   HapticFeedback.heavyImpact();
-  Future.delayed(const Duration(milliseconds: 140), HapticFeedback.mediumImpact);
+  Future.delayed(
+    const Duration(milliseconds: 140),
+    HapticFeedback.mediumImpact,
+  );
   Future.delayed(const Duration(milliseconds: 300), HapticFeedback.heavyImpact);
 
   _entry = OverlayEntry(
@@ -98,13 +101,16 @@ class _PokeOverlayState extends State<_PokeOverlay>
                         // 얼굴이 살짝 흔들린다
                         Transform.rotate(
                           angle: math.sin(t * math.pi * 6) * 0.08 * (1 - t),
-                          child: MoodFace(moodKey: widget.kind.moodKey, size: 120),
+                          child: MoodFace(
+                            moodKey: widget.kind.moodKey,
+                            size: 120,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           widget.senderName,
                           style: const TextStyle(
-                            fontSize: 15,
+                            fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textSecondary,
                           ),
@@ -154,7 +160,11 @@ class _FloatingHeart extends StatelessWidget {
         child: Icon(
           Icons.favorite_rounded,
           size: s,
-          color: Color.lerp(AppTheme.primaryLight, AppTheme.primaryColor, rnd.nextDouble()),
+          color: Color.lerp(
+            AppTheme.primaryLight,
+            AppTheme.primaryColor,
+            rnd.nextDouble(),
+          ),
         ),
       ),
     );

@@ -436,7 +436,7 @@ class _Pill extends StatelessWidget {
         text,
         style: const TextStyle(
           color: AppTheme.ink,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
       ),

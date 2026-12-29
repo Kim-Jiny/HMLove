@@ -296,7 +296,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                             Text(
                               letter.writerNickname!,
                               style: const TextStyle(
-                                fontSize: 15,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.textPrimary,
                               ),
@@ -319,7 +319,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                   Text(
                     letter.title,
                     style: const TextStyle(
-                      fontSize: 22,
+                      fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,
                     ),
@@ -332,7 +332,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                       'yyyy년 M월 d일 HH:mm',
                     ).format(letter.deliveryDate.toLocal()),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: AppTheme.textSecondary,
                     ),
                   ),

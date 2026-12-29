@@ -8,8 +8,9 @@ import '../../core/top_snackbar.dart';
 import '../../models/wish_item.dart';
 import '../../providers/wishlist_provider.dart';
 import '../../widgets/cute/loader.dart';
-import '../../widgets/cute/mood_face.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/common/confirm_dialog.dart';
+import '../../widgets/common/state_views.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -98,48 +99,18 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
           // 리스트
           Expanded(
             child: state.error != null && items.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const MoodFace(moodKey: 'sad', size: 72, pop: true),
-                        const SizedBox(height: 12),
-                        Text(
-                          state.error!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: () =>
-                              ref.read(wishlistProvider.notifier).fetchItems(),
-                          child: const Text('다시 시도'),
-                        ),
-                      ],
-                    ),
+                ? ErrorState(
+                    message: state.error!,
+                    onRetry: () =>
+                        ref.read(wishlistProvider.notifier).fetchItems(),
                   )
                 : state.isLoading && items.isEmpty
                 ? const Center(child: CuteLoader())
                 : items.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Sticker(StickerKind.heart, size: 72),
-                        const SizedBox(height: 12),
-                        Text(
-                          '아직 위시가 없어요\n함께 하고 싶은 것들을 추가해보세요!',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                ? const EmptyState(
+                    art: Sticker(StickerKind.heart, size: 72),
+                    title: '아직 위시가 없어요',
+                    message: '함께 하고 싶은 것들을 추가해 보세요!',
                   )
                 : RefreshIndicator(
                     color: AppTheme.primaryColor,
@@ -181,25 +152,12 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                             }
                           },
                           onDelete: () async {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('위시 삭제'),
-                                content: const Text('이 위시를 삭제하시겠어요?'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text('취소'),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, true),
-                                    child: const Text(
-                                      '삭제',
-                                      style: TextStyle(color: Colors.red),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            final confirm = await showConfirmDialog(
+                              context,
+                              title: '위시 삭제',
+                              message: '이 위시를 삭제할까요?',
+                              confirmLabel: '삭제',
+                              destructive: true,
                             );
                             if (confirm == true) {
                               final success = await ref
@@ -258,7 +216,7 @@ class _FilterChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: isSelected ? Colors.white : AppTheme.textSecondary,
               ),
@@ -335,7 +293,7 @@ class _WishCard extends StatelessWidget {
                           child: Text(
                             item.category.label,
                             style: const TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: AppTheme.primaryColor,
                             ),
@@ -347,7 +305,7 @@ class _WishCard extends StatelessWidget {
                     Text(
                       item.title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w500,
                         decoration: item.isCompleted
                             ? TextDecoration.lineThrough
@@ -388,6 +346,7 @@ class _WishCard extends StatelessWidget {
                     onPressed: onFavoriteToggle,
                   ),
                   IconButton(
+                    tooltip: '삭제',
                     icon: Icon(
                       Icons.delete_outline,
                       size: 20,
@@ -477,7 +436,7 @@ class _AddWishSheetState extends State<_AddWishSheet> {
                 selectedColor: AppTheme.primaryColor,
                 labelStyle: TextStyle(
                   color: selected ? Colors.white : AppTheme.textSecondary,
-                  fontSize: 13,
+                  fontSize: 14,
                 ),
                 onSelected: (v) => setState(() => _category = cat),
               );

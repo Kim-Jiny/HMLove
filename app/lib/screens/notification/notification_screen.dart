@@ -5,9 +5,9 @@ import 'package:timeago/timeago.dart' as timeago;
 
 import '../../core/theme.dart';
 import '../../widgets/cute/loader.dart';
-import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
 import '../../providers/notification_provider.dart';
+import '../../widgets/common/state_views.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -158,31 +158,23 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
               onPressed: () {
                 ref.read(notificationProvider.notifier).markAllRead();
               },
-              child: const Text('모두 읽음', style: TextStyle(fontSize: 13)),
+              child: const Text('모두 읽음', style: TextStyle(fontSize: 14)),
             ),
         ],
       ),
-      body: nState.notifications.isEmpty && !nState.isLoading
-          ? const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  MoodFace(moodKey: 'peaceful', size: 80, pop: true),
-                  SizedBox(height: 16),
-                  Text(
-                    '알림이 없습니다',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.ink,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '새 소식이 오면 여기서 알려드릴게요',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textHint),
-                  ),
-                ],
+      body: nState.notifications.isEmpty && nState.isLoading
+          ? const Center(child: CuteLoader())
+          : nState.notifications.isEmpty
+          ? RefreshIndicator(
+              color: AppTheme.primaryColor,
+              onRefresh: () async {
+                await ref
+                    .read(notificationProvider.notifier)
+                    .fetchNotifications(refresh: true);
+              },
+              child: const EmptyState(
+                title: '알림이 없어요',
+                message: '새 소식이 오면 여기서 알려드릴게요',
               ),
             )
           : RefreshIndicator(
@@ -231,7 +223,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             height: 40,
                             decoration: BoxDecoration(
                               color: typeColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: AppTheme.ink,
                                 width: 1.3,
@@ -261,7 +253,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 Text(
                                   notification.body,
                                   style: const TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 14,
                                     color: AppTheme.textSecondary,
                                   ),
                                   maxLines: 2,

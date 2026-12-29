@@ -81,7 +81,7 @@ class _PrivacyPolicyScreenState extends ConsumerState<PrivacyPolicyScreen> {
               },
               styleSheet: MarkdownStyleSheet(
                 h1: const TextStyle(
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.ink,
                   height: 2,

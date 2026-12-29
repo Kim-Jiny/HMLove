@@ -80,7 +80,7 @@ class MessageBubble extends StatelessWidget {
                         const Text(
                           '읽음',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             color: AppTheme.primaryColor,
                           ),
                         ),
@@ -88,7 +88,7 @@ class MessageBubble extends StatelessWidget {
                         Text(
                           '수정됨',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 11,
                             color: AppTheme.textHint,
                           ),
                         ),
@@ -96,7 +96,7 @@ class MessageBubble extends StatelessWidget {
                     Text(
                       DateFormat('a h:mm', 'ko').format(message.createdAt),
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: AppTheme.textHint,
                       ),
                     ),
@@ -134,7 +134,7 @@ class MessageBubble extends StatelessWidget {
                       bottomLeft: Radius.circular(isMe ? 16 : 4),
                       bottomRight: Radius.circular(isMe ? 4 : 16),
                     ),
-                    border: Border.all(color: AppTheme.ink, width: 1.3),
+                    border: Border.all(color: AppTheme.softOutline, width: 1.3),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,14 +168,14 @@ class MessageBubble extends StatelessWidget {
                       Text(
                         '수정됨',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           color: AppTheme.textHint,
                         ),
                       ),
                     Text(
                       DateFormat('a h:mm', 'ko').format(message.createdAt),
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 11,
                         color: AppTheme.textHint,
                       ),
                     ),

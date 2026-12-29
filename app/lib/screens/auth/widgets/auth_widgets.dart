@@ -148,7 +148,7 @@ class ErrorBanner extends StatelessWidget {
               child: Text(
                 message,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   height: 1.4,
                   fontWeight: FontWeight.w500,
                   color: AppTheme.errorColor,

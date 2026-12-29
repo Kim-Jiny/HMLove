@@ -24,6 +24,8 @@ import 'minigame/ladder_screen.dart';
 import 'widgets/capture_preview_screen.dart';
 import 'widgets/date_header.dart';
 import 'widgets/message_bubble.dart';
+import '../../widgets/common/confirm_dialog.dart';
+import '../../widgets/common/sheet_handle.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -211,7 +213,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       });
     } catch (e) {
       if (mounted) {
-        showTopSnackBar(context, '이미지 전송 실패: $e', isError: true);
+        showTopSnackBar(context, '이미지를 보내지 못했어요. 다시 시도해 주세요', isError: true);
       }
     }
   }
@@ -246,22 +248,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
         if (!mounted) return;
-        final goSettings = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('위치 권한 필요'),
-            content: const Text('위치 공유를 위해 설정에서 위치 권한을 허용해주세요.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('취소'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('설정으로 이동'),
-              ),
-            ],
-          ),
+        final goSettings = await showConfirmDialog(
+          context,
+          title: '위치 권한 필요',
+          message: '위치 공유를 위해 설정에서 위치 권한을 허용해 주세요.',
+          confirmLabel: '설정으로 이동',
         );
         if (goSettings == true) {
           await Geolocator.openAppSettings();
@@ -298,7 +289,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       });
     } catch (e) {
       if (mounted) {
-        showTopSnackBar(context, '위치를 가져올 수 없습니다: $e', isError: true);
+        showTopSnackBar(context, '위치를 가져올 수 없어요. 다시 시도해 주세요', isError: true);
       }
     }
   }
@@ -418,15 +409,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                color: AppTheme.ink.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
+            const SheetHandle(),
             ListTile(
               leading: const Icon(Icons.search),
               title: const Text('검색하기'),
@@ -532,6 +515,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   PreferredSizeWidget _buildSearchAppBar(ChatState chatState) {
     return AppBar(
       leading: IconButton(
+        tooltip: '뒤로',
         icon: const Icon(Icons.arrow_back),
         onPressed: _exitSearch,
       ),
@@ -541,10 +525,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => _executeSearch(),
         onChanged: _onSearchChanged,
-        style: const TextStyle(fontSize: 15),
+        style: const TextStyle(fontSize: 16),
         decoration: const InputDecoration(
           hintText: '메시지 검색...',
           border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
         ),
       ),
       actions: [
@@ -562,12 +548,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             child: Text(
               '${chatState.currentSearchIndex + 1}/${chatState.searchResults.length}',
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 14,
                 color: AppTheme.textSecondary,
               ),
             ),
           ),
           IconButton(
+            tooltip: '이전 검색 결과',
             icon: const Icon(Icons.keyboard_arrow_up),
             onPressed: () async {
               final idx = await ref
@@ -577,6 +564,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             },
           ),
           IconButton(
+            tooltip: '다음 검색 결과',
             icon: const Icon(Icons.keyboard_arrow_down),
             onPressed: () async {
               final idx = await ref
@@ -591,7 +579,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Text(
                 '0건',
-                style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
               ),
             ),
           ),
@@ -777,32 +765,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     });
   }
 
-  void _confirmDeleteSelected() {
+  Future<void> _confirmDeleteSelected() async {
     if (_selectedForDelete.isEmpty) return;
     final count = _selectedForDelete.length;
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('메시지 삭제'),
-        content: Text('$count개의 메시지를 삭제하시겠습니까?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () {
-              for (final id in _selectedForDelete) {
-                ref.read(chatProvider.notifier).deleteMessage(messageId: id);
-              }
-              Navigator.pop(context);
-              _exitDeleteMode();
-            },
-            child: const Text('삭제', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '메시지 삭제',
+      message: '$count개의 메시지를 삭제할까요?',
+      confirmLabel: '삭제',
+      destructive: true,
     );
+    if (!ok || !mounted) return;
+    for (final id in _selectedForDelete) {
+      ref.read(chatProvider.notifier).deleteMessage(messageId: id);
+    }
+    _exitDeleteMode();
   }
 
   void _onTextChanged(String text) {
@@ -828,12 +805,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       appBar: _deleteMode
           ? AppBar(
               leading: IconButton(
+                tooltip: '닫기',
                 icon: const Icon(Icons.close),
                 onPressed: _exitDeleteMode,
               ),
               title: Text(
                 '${_selectedForDelete.length}개 선택됨',
-                style: const TextStyle(fontSize: 15),
+                style: const TextStyle(fontSize: 16),
               ),
               actions: [
                 TextButton(
@@ -845,7 +823,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     style: const TextStyle(
                       color: Colors.red,
                       fontWeight: FontWeight.bold,
-                      fontSize: 15,
+                      fontSize: 16,
                     ),
                   ),
                 ),
@@ -854,6 +832,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           : _captureMode
           ? AppBar(
               leading: IconButton(
+                tooltip: '닫기',
                 icon: const Icon(Icons.close),
                 onPressed: () => setState(() {
                   _captureMode = false;
@@ -867,7 +846,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     : _captureEndIndex == _captureStartIndex
                     ? '끝 메시지를 선택하세요'
                     : '캡처 범위 선택됨',
-                style: const TextStyle(fontSize: 15),
+                style: const TextStyle(fontSize: 16),
               ),
               actions: [
                 if (_captureStartIndex != null &&
@@ -879,7 +858,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       '캡처',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        fontSize: 15,
+                        fontSize: 16,
                       ),
                     ),
                   ),
@@ -891,7 +870,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
               title: Column(
                 children: [
                   Text(partnerName),
-                  if (isPartnerOnline)
+                  if (!chatState.isConnected)
+                    const Text(
+                      '연결 중…',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.textSecondary,
+                        fontWeight: FontWeight.normal,
+                      ),
+                    )
+                  else if (isPartnerOnline)
                     const Text(
                       '온라인',
                       style: TextStyle(
@@ -903,12 +891,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 ],
               ),
               actions: [
-                if (chatState.isConnected)
-                  const Padding(
-                    padding: EdgeInsets.only(right: 8),
-                    child: Icon(Icons.circle, size: 8, color: Colors.green),
-                  ),
                 IconButton(
+                  tooltip: '채팅 메뉴',
                   icon: const Icon(Icons.more_vert),
                   onPressed: _showChatMenu,
                 ),
@@ -940,7 +924,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         Text(
                           '첫 메시지를 보내보세요!',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 14,
                             color: AppTheme.textHint,
                           ),
                         ),
@@ -1098,7 +1082,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     color: Colors.white,
                     border: const Border(
                       top: BorderSide(
-                        color: AppTheme.ink,
+                        color: AppTheme.softOutline,
                         width: AppTheme.outlineWidth,
                       ),
                     ),
@@ -1106,6 +1090,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                   child: Row(
                     children: [
                       IconButton(
+                        tooltip: '첨부',
                         icon: AnimatedRotation(
                           turns: _showAttachPanel ? 0.125 : 0,
                           duration: const Duration(milliseconds: 200),
@@ -1124,7 +1109,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           decoration: BoxDecoration(
                             color: AppTheme.backgroundColor,
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: AppTheme.ink, width: 1.3),
+                            border: Border.all(
+                              color: AppTheme.softOutline,
+                              width: 1.3,
+                            ),
                           ),
                           child: TextField(
                             controller: _messageController,
@@ -1135,7 +1123,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                             onChanged: _onTextChanged,
                             decoration: const InputDecoration(
                               hintText: '메시지를 입력하세요...',
+                              // 바깥 컨테이너가 테두리를 그리므로 테마 테두리를 모두 끈다.
+                              filled: false,
                               border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
                               contentPadding: EdgeInsets.symmetric(
                                 horizontal: 16,
                                 vertical: 10,
@@ -1146,6 +1138,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       ),
                       const SizedBox(width: 4),
                       IconButton(
+                        tooltip: '보내기',
                         icon: const Icon(
                           Icons.send_rounded,
                           color: AppTheme.primaryColor,

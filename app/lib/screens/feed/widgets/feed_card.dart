@@ -81,6 +81,7 @@ class FeedCard extends StatelessWidget {
                 ),
                 if (isMyFeed)
                   IconButton(
+                    tooltip: '더보기',
                     icon: const Icon(Icons.more_horiz, size: 20),
                     color: AppTheme.textHint,
                     onPressed: onDelete,
@@ -146,6 +147,7 @@ class FeedCard extends StatelessWidget {
                   clipBehavior: Clip.none,
                   children: [
                     IconButton(
+                      tooltip: '댓글',
                       icon: const Icon(Icons.chat_bubble_outline),
                       onPressed: onComment,
                     ),
@@ -160,7 +162,7 @@ class FeedCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: AppTheme.primaryColor,
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppTheme.ink, width: 1),
                           ),
                           constraints: const BoxConstraints(minWidth: 16),
@@ -171,7 +173,7 @@ class FeedCard extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -193,7 +195,7 @@ class FeedCard extends StatelessWidget {
                   '좋아요 ${feed.likeCount}개',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
               ),
@@ -211,12 +213,12 @@ class FeedCard extends StatelessWidget {
                       text: '$authorName ',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: 14,
                       ),
                     ),
                     TextSpan(
                       text: feed.content,
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ],
                 ),
@@ -243,12 +245,12 @@ class FeedCard extends StatelessWidget {
                               text: '${comment.authorNickname ?? '알 수 없음'} ',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
-                                fontSize: 13,
+                                fontSize: 14,
                               ),
                             ),
                             TextSpan(
                               text: comment.content,
-                              style: const TextStyle(fontSize: 13),
+                              style: const TextStyle(fontSize: 14),
                             ),
                           ],
                         ),
@@ -268,7 +270,7 @@ class FeedCard extends StatelessWidget {
                   '댓글 ${feed.commentCount}개 모두 보기',
                   style: const TextStyle(
                     color: AppTheme.textSecondary,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
               ),

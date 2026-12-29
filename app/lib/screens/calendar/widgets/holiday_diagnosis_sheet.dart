@@ -73,7 +73,7 @@ class HolidayDiagnosisSheet extends StatelessWidget {
               const Text(
                 '기기 캘린더 목록',
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textSecondary,
                 ),
@@ -191,7 +191,7 @@ class HolidayDiagnosisSheet extends StatelessWidget {
                     Text(
                       '공휴일을 표시하려면',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

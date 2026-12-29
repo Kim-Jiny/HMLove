@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../providers/chat_provider.dart';
+import '../../widgets/cute/loader.dart';
 
 class ChatSearchScreen extends StatefulWidget {
   const ChatSearchScreen({super.key});
@@ -101,10 +102,13 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
           decoration: const InputDecoration(
             hintText: '메시지 검색...',
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
           ),
         ),
         actions: [
           IconButton(
+            tooltip: '검색',
             icon: const Icon(Icons.search),
             onPressed: () => _search(),
           ),
@@ -116,7 +120,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                 _lastQuery.isEmpty ? '검색어를 입력하세요' : '검색 결과가 없습니다',
                 style: const TextStyle(
                   color: AppTheme.textSecondary,
-                  fontSize: 15,
+                  fontSize: 16,
                 ),
               ),
             )
@@ -128,7 +132,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                   return const Center(
                     child: Padding(
                       padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CuteLoader(),
                     ),
                   );
                 }

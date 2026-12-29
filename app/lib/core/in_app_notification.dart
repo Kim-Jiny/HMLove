@@ -136,7 +136,7 @@ void showInAppNotification({
                             Text(
                               title,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.textPrimary,
                               ),
@@ -147,7 +147,7 @@ void showInAppNotification({
                             Text(
                               body,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 color: AppTheme.textSecondary,
                               ),
                               maxLines: 2,

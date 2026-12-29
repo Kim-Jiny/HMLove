@@ -8,6 +8,8 @@ import '../../core/theme.dart';
 import '../../providers/letter_provider.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/common/state_views.dart';
+import '../../widgets/cute/sticker.dart';
 
 class LetterListScreen extends ConsumerStatefulWidget {
   const LetterListScreen({super.key});
@@ -127,8 +129,13 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
           ],
         ),
       ),
-      body: letterState.isLoading
+      body: letterState.isLoading && letterState.letters.isEmpty
           ? const Center(child: CuteLoader())
+          : letterState.error != null && letterState.letters.isEmpty
+          ? ErrorState(
+              message: letterState.error!,
+              onRetry: () => ref.read(letterProvider.notifier).fetchLetters(),
+            )
           : TabBarView(
               controller: _tabController,
               children: [
@@ -182,43 +189,13 @@ class _LetterListTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (letters.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: AppTheme.primaryLight.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isSent
-                    ? Icons.outgoing_mail
-                    : Icons.markunread_mailbox_outlined,
-                size: 40,
-                color: AppTheme.primaryColor,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              emptyMessage,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              emptySubMessage,
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppTheme.textSecondary,
-              ),
-            ),
-          ],
+      return RefreshIndicator(
+        color: AppTheme.primaryColor,
+        onRefresh: onRefresh,
+        child: EmptyState(
+          art: const Sticker(StickerKind.gift, size: 72),
+          title: emptyMessage,
+          message: emptySubMessage,
         ),
       );
     }
@@ -356,7 +333,7 @@ class _LetterCard extends StatelessWidget {
                     Text(
                       letter.title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: isUnreadDelivered
                             ? FontWeight.bold
                             : FontWeight.w500,
@@ -388,12 +365,12 @@ class _LetterCard extends StatelessWidget {
                               color: AppTheme.warningColor.withValues(
                                 alpha: 0.1,
                               ),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
                               ddayText,
                               style: const TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.warningColor,
                               ),

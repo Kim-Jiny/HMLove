@@ -76,7 +76,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
         setState(() => _processing = false);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('인증마크 적용 실패: $e')));
+        ).showSnackBar(SnackBar(content: Text('인증마크를 넣지 못했어요')));
       }
     }
   }
@@ -193,6 +193,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
               child: Row(
                 children: [
                   IconButton(
+                    tooltip: '닫기',
                     icon: const Icon(Icons.close, color: Colors.white),
                     onPressed: () => Navigator.pop(context),
                   ),

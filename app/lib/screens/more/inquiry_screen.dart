@@ -202,7 +202,7 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
           // 카테고리 선택
           const Text(
             '문의 유형',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 10),
           Wrap(
@@ -221,7 +221,7 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
                 selectedColor: AppTheme.primaryColor,
                 labelStyle: TextStyle(
                   color: selected ? Colors.white : AppTheme.textPrimary,
-                  fontSize: 13,
+                  fontSize: 14,
                 ),
                 onSelected: (_) =>
                     setState(() => _category = cat['value'] as String),
@@ -233,7 +233,7 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
           // 제목
           const Text(
             '제목',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           TextField(
@@ -246,7 +246,7 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
           // 내용
           const Text(
             '내용',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
           TextField(
@@ -529,7 +529,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                           Text(
                             '관리자 답변',
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.primaryColor,
                             ),
@@ -653,7 +653,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                           Text(
                             inq['title'] ?? '',
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                             maxLines: 1,

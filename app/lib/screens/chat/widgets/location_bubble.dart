@@ -77,7 +77,7 @@ class LocationBubble extends StatelessWidget {
                           Text(
                             '${data.lat.toStringAsFixed(4)}, ${data.lng.toStringAsFixed(4)}',
                             style: const TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: AppTheme.textHint,
                             ),
                           ),
@@ -117,7 +117,7 @@ class LocationBubble extends StatelessWidget {
                           Text(
                             'N',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
                             ),
@@ -125,7 +125,7 @@ class LocationBubble extends StatelessWidget {
                           SizedBox(width: 3),
                           Text(
                             '지도 보기',
-                            style: TextStyle(fontSize: 10, color: Colors.white),
+                            style: TextStyle(fontSize: 11, color: Colors.white),
                           ),
                         ],
                       ),
@@ -144,7 +144,7 @@ class LocationBubble extends StatelessWidget {
                     child: Text(
                       data.label,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: AppTheme.textPrimary,
                       ),

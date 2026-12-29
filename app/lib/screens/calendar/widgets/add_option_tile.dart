@@ -34,7 +34,7 @@ class AddOptionTile extends StatelessWidget {
               height: 44,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: AppTheme.ink, width: 1.3),
               ),
               child: Icon(icon, color: color),
@@ -48,7 +48,7 @@ class AddOptionTile extends StatelessWidget {
                     title,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 15,
+                      fontSize: 16,
                     ),
                   ),
                   Text(

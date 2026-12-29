@@ -18,7 +18,7 @@ class DateHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
             color: AppTheme.butterSoft,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppTheme.ink, width: 1.2),
           ),
           child: Text(

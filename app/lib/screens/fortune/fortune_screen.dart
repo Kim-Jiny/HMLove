@@ -197,16 +197,13 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
             const SizedBox(height: 24),
             Text(
               _pendingGenerate ? '오늘의 운세를 만들고 있어요' : '운세를 확인하고 있어요',
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             if (_pendingGenerate) ...[
               const SizedBox(height: 8),
               const Text(
                 '처음 만들 땐 10초 정도 걸릴 수 있어요',
-                style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
               ),
             ],
           ],
@@ -237,7 +234,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 message,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   height: 1.5,
                   color: AppTheme.textSecondary,
                 ),

@@ -10,6 +10,7 @@ import '../../providers/calendar_provider.dart';
 import '../../widgets/banner_ad_widget.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class AnniversaryScreen extends ConsumerStatefulWidget {
   const AnniversaryScreen({super.key});
@@ -266,7 +267,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                         const SizedBox(width: 12),
                         Text(
                           DateFormat('yyyy년 M월 d일').format(selectedDate),
-                          style: const TextStyle(fontSize: 15),
+                          style: const TextStyle(fontSize: 16),
                         ),
                       ],
                     ),
@@ -361,44 +362,27 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
     }
   }
 
-  void _showDeleteConfirm(Map<String, dynamic> anniversary) {
+  Future<void> _showDeleteConfirm(Map<String, dynamic> anniversary) async {
     final id = anniversary['id'] as String?;
     if (id == null) return; // auto anniversaries can't be deleted
 
     // 다이얼로그 pop 후에도 유효한 화면 레벨 context (snackbar 용)
     final screenContext = context;
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('기념일 삭제'),
-        content: Text("'${anniversary['title']}'를 삭제하시겠습니까?"),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(dialogContext);
-              final success = await ref
-                  .read(calendarProvider.notifier)
-                  .deleteEvent(id);
-              if (success) {
-                _fetchAnniversaries();
-                if (screenContext.mounted) {
-                  showTopSnackBar(screenContext, '기념일이 삭제되었습니다.');
-                }
-              }
-            },
-            child: const Text(
-              '삭제',
-              style: TextStyle(color: AppTheme.errorColor),
-            ),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '기념일 삭제',
+      message: "'${anniversary['title']}'를 삭제할까요?",
+      confirmLabel: '삭제',
+      destructive: true,
     );
+    if (!ok) return;
+    final success = await ref.read(calendarProvider.notifier).deleteEvent(id);
+    if (success) {
+      _fetchAnniversaries();
+      if (screenContext.mounted) {
+        showTopSnackBar(screenContext, '기념일이 삭제되었습니다.');
+      }
+    }
   }
 
   @override
@@ -595,7 +579,7 @@ class _AnniversaryTile extends StatelessWidget {
                           child: Text(
                             title,
                             style: const TextStyle(
-                              fontSize: 15,
+                              fontSize: 16,
                               fontWeight: FontWeight.w600,
                             ),
                             overflow: TextOverflow.ellipsis,
@@ -617,7 +601,7 @@ class _AnniversaryTile extends StatelessWidget {
                             child: Text(
                               repeatLabel,
                               style: const TextStyle(
-                                fontSize: 10,
+                                fontSize: 11,
                                 color: AppTheme.primaryColor,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -630,7 +614,7 @@ class _AnniversaryTile extends StatelessWidget {
                     Text(
                       DateFormat('yyyy년 M월 d일 (E)', 'ko').format(date),
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         color: AppTheme.textSecondary,
                       ),
                     ),

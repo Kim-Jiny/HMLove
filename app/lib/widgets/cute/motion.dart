@@ -53,19 +53,23 @@ class _BouncyState extends State<Bouncy> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapDown: _down,
-      onTapUp: _up,
-      onTapCancel: _up,
-      onTap: widget.onTap == null
-          ? null
-          : () {
-              if (widget.haptic) HapticFeedback.selectionClick();
-              widget.onTap!();
-            },
-      onLongPress: widget.onLongPress,
-      child: ScaleTransition(scale: _scale, child: widget.child),
+    // 화면 낭독기가 '버튼'으로 읽도록 알려 준다.
+    return Semantics(
+      button: widget.onTap != null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: _down,
+        onTapUp: _up,
+        onTapCancel: _up,
+        onTap: widget.onTap == null
+            ? null
+            : () {
+                if (widget.haptic) HapticFeedback.selectionClick();
+                widget.onTap!();
+              },
+        onLongPress: widget.onLongPress,
+        child: ScaleTransition(scale: _scale, child: widget.child),
+      ),
     );
   }
 }

@@ -109,6 +109,7 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
       return Scaffold(
         appBar: AppBar(
           leading: IconButton(
+            tooltip: '뒤로',
             icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => context.go('/login'),
           ),
@@ -125,6 +126,7 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
+          tooltip: '뒤로',
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: _cancelAndPop,
         ),
@@ -171,7 +173,7 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
                           child: Text(
                             pending.email!,
                             style: const TextStyle(
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

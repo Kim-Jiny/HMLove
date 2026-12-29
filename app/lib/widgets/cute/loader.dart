@@ -72,7 +72,7 @@ class _CuteLoaderState extends State<CuteLoader>
         Text(
           widget.message!,
           style: const TextStyle(
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
             color: AppTheme.textSecondary,
           ),

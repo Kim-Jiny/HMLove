@@ -197,6 +197,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     hintText: '비밀번호를 입력하세요',
                     prefixIcon: const Icon(Icons.lock_outlined),
                     suffixIcon: IconButton(
+                      tooltip: '비밀번호 보기 전환',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_outlined
@@ -241,7 +242,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       '아직 계정이 없으신가요?',
                       style: TextStyle(
                         color: AppTheme.textSecondary,
-                        fontSize: 13,
+                        fontSize: 14,
                       ),
                     ),
                     TextButton(
@@ -256,7 +257,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         style: TextStyle(
                           color: AppTheme.primaryColor,
                           fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                          fontSize: 14,
                         ),
                       ),
                     ),

@@ -180,7 +180,7 @@ class _TodayQuestionCard extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: AppTheme.lavender.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.quiz_outlined,
@@ -191,7 +191,7 @@ class _TodayQuestionCard extends StatelessWidget {
                 const SizedBox(width: 10),
                 const Text(
                   '오늘의 질문',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 const Spacer(),
                 Text(
@@ -246,7 +246,7 @@ class _TodayQuestionCard extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppTheme.lavenderSoft,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppTheme.ink, width: 1.3),
                 ),
                 child: Row(
@@ -261,7 +261,7 @@ class _TodayQuestionCard extends StatelessWidget {
                       child: Text(
                         '$partnerName이(가) 답변했어요! 둘 다 답변하면 공개됩니다.',
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 14,
                           color: AppTheme.textSecondary,
                         ),
                       ),
@@ -275,13 +275,13 @@ class _TodayQuestionCard extends StatelessWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppTheme.lavenderSoft,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppTheme.ink, width: 1.3),
                 ),
                 child: Text(
                   '$partnerName의 답변을 기다리고 있어요...',
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: AppTheme.textSecondary,
                   ),
                   textAlign: TextAlign.center,
@@ -432,7 +432,7 @@ class _HistoryCard extends StatelessWidget {
               child: Text(
                 '$partnerName이(가) 답변했어요 (아직 미공개)',
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: 14,
                   color: AppTheme.textSecondary,
                 ),
               ),
@@ -442,7 +442,7 @@ class _HistoryCard extends StatelessWidget {
               !item.partnerAnswered)
             const Text(
               '답변 없음',
-              style: TextStyle(fontSize: 13, color: AppTheme.textHint),
+              style: TextStyle(fontSize: 14, color: AppTheme.textHint),
             ),
         ],
       ),

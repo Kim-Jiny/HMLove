@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../../core/theme.dart';
 import '../../widgets/cute/loader.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class LocationPickerResult {
   final double latitude;
@@ -61,22 +62,11 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           permission == LocationPermission.deniedForever) {
         setState(() => _isLoading = false);
         if (!mounted) return;
-        final goSettings = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('위치 권한 필요'),
-            content: const Text('위치 선택을 위해 설정에서 위치 권한을 허용해주세요.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('취소'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('설정으로 이동'),
-              ),
-            ],
-          ),
+        final goSettings = await showConfirmDialog(
+          context,
+          title: '위치 권한 필요',
+          message: '위치 선택을 위해 설정에서 위치 권한을 허용해 주세요.',
+          confirmLabel: '설정으로 이동',
         );
         if (goSettings == true) {
           await Geolocator.openAppSettings();
@@ -309,7 +299,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                               Text(
                                 _addressLabel,
                                 style: const TextStyle(
-                                  fontSize: 15,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                 ),
                                 maxLines: 2,

@@ -47,7 +47,7 @@ class _CapturePreviewScreenState extends State<CapturePreviewScreen> {
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
-        showTopSnackBar(context, '캡처 저장 실패: $e', isError: true);
+        showTopSnackBar(context, '캡처를 저장하지 못했어요', isError: true);
       }
     } finally {
       if (mounted) setState(() => _saving = false);

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../widgets/common/confirm_dialog.dart';
 
 class RouletteScreen extends StatefulWidget {
   const RouletteScreen({super.key});
@@ -81,30 +82,17 @@ class _RouletteScreenState extends State<RouletteScreen>
         .toList();
   }
 
-  void _confirmAndSpin() {
+  Future<void> _confirmAndSpin() async {
     final options = _getOptions();
     if (options.length < 2) return;
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('룰렛 돌리기'),
-        content: const Text('결과가 바로 채팅방에 전송됩니다.\n돌리시겠습니까?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _spin();
-            },
-            child: const Text('돌리기'),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '룰렛 돌리기',
+      message: '결과가 바로 채팅방에 전송돼요.\n돌릴까요?',
+      confirmLabel: '돌리기',
     );
+    if (ok && mounted) _spin();
   }
 
   void _spin() {
@@ -157,7 +145,7 @@ class _RouletteScreenState extends State<RouletteScreen>
             children: [
               const Text(
                 '옵션을 입력하세요 (2~8개)',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
               ...List.generate(_controllers.length, (i) {
@@ -194,13 +182,14 @@ class _RouletteScreenState extends State<RouletteScreen>
                               vertical: 10,
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                         ),
                       ),
                       if (_controllers.length > 2)
                         IconButton(
+                          tooltip: '항목 삭제',
                           icon: const Icon(
                             Icons.remove_circle_outline,
                             color: Colors.red,
@@ -357,7 +346,7 @@ class _WheelPainter extends CustomPainter {
           text: options[i],
           style: const TextStyle(
             color: Colors.white,
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
         ),

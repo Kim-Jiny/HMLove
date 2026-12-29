@@ -9,6 +9,8 @@ import '../../models/diary_entry.dart';
 import '../../providers/diary_provider.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
+import '../../widgets/common/unsaved_guard.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 /// 일기 쓰기/고치기. 교환일기는 바로 함께 보이고, 개인일기는 공개 시점을 고를 수 있다.
 class DiaryWriteScreen extends ConsumerStatefulWidget {
@@ -72,24 +74,14 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('일기 삭제'),
-        content: const Text('이 일기를 삭제할까요?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '일기 삭제',
+      message: '이 일기를 삭제할까요?',
+      confirmLabel: '삭제',
+      destructive: true,
     );
-    if (ok != true) return;
+    if (!ok) return;
     final error = await ref
         .read(diaryProvider.notifier)
         .delete(widget.existing!);
@@ -101,8 +93,23 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
     Navigator.pop(context);
   }
 
+  bool get _isDirty {
+    final original = widget.existing;
+    return _text.text != (original?.content ?? '') ||
+        _mood != original?.mood ||
+        (original != null && _date != original.entryDate);
+  }
+
   @override
   Widget build(BuildContext context) {
+    return UnsavedGuard(
+      isDirty: () => _isDirty,
+      watch: [_text],
+      child: _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     final fmt = DateFormat('yyyy.MM.dd (E)', 'ko');
     return Scaffold(
       appBar: AppBar(
@@ -110,6 +117,7 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
         actions: [
           if (widget.existing != null)
             IconButton(
+              tooltip: '삭제',
               onPressed: _delete,
               icon: const Icon(Icons.delete_outline_rounded),
             ),
@@ -148,7 +156,7 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
           const SizedBox(height: 16),
           const Text(
             '오늘 기분은?',
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -177,7 +185,11 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
                             width: AppTheme.outlineWidth,
                           ),
                         ),
-                        child: MoodFace(moodKey: key, size: 48),
+                        child: Semantics(
+                          label: moodLabels[key],
+                          selected: _mood == key,
+                          child: MoodFace(moodKey: key, size: 48),
+                        ),
                       ),
                     ),
                   ),
@@ -188,7 +200,7 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
           // 줄 공책 느낌의 종이
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEF),
+              color: AppTheme.paperColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               border: Border.all(
                 color: AppTheme.ink,

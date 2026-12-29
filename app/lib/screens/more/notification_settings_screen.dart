@@ -377,7 +377,7 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         title,
         style: const TextStyle(
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: AppTheme.primaryColor,
         ),
@@ -444,7 +444,7 @@ class _NotificationCategory extends StatelessWidget {
             height: 36,
             decoration: BoxDecoration(
               color: iconColor.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: iconColor, size: 20),
           ),
@@ -913,7 +913,7 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
                   child: Text(
                     '${widget.categoryTitle} 알림음',
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -1074,6 +1074,7 @@ class _SoundTile extends StatelessWidget {
             ),
           if (onDelete != null)
             IconButton(
+              tooltip: '삭제',
               icon: Icon(
                 Icons.delete_outline,
                 size: 20,
@@ -1177,15 +1178,15 @@ class _RecordingIndicator extends StatelessWidget {
 
 /// 알림음 id → 아이콘. 목록에 없는 id(사용자 녹음 등)는 마이크.
 IconData soundIcon(String? id) => switch (id) {
-      'none' => Icons.notifications_off_rounded,
-      'default' => Icons.notifications_rounded,
-      'bell' => Icons.notifications_active_rounded,
-      'heart' => Icons.favorite_rounded,
-      'star' => Icons.star_rounded,
-      'droplet' => Icons.water_drop_rounded,
-      'chime' => Icons.music_note_rounded,
-      'pop' => Icons.bubble_chart_rounded,
-      'ding' => Icons.volume_up_rounded,
-      null => Icons.notifications_rounded,
-      _ => Icons.mic_rounded,
-    };
+  'none' => Icons.notifications_off_rounded,
+  'default' => Icons.notifications_rounded,
+  'bell' => Icons.notifications_active_rounded,
+  'heart' => Icons.favorite_rounded,
+  'star' => Icons.star_rounded,
+  'droplet' => Icons.water_drop_rounded,
+  'chime' => Icons.music_note_rounded,
+  'pop' => Icons.bubble_chart_rounded,
+  'ding' => Icons.volume_up_rounded,
+  null => Icons.notifications_rounded,
+  _ => Icons.mic_rounded,
+};

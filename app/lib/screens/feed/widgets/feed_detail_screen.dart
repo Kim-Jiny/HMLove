@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../providers/feed_provider.dart';
 import 'comments_screen.dart';
 import 'feed_card.dart';
+import '../../../widgets/common/confirm_dialog.dart';
 
 // ─── Feed Detail Screen (scroll through posts from grid) ───
 
@@ -60,36 +61,17 @@ class _FeedDetailScreenState extends ConsumerState<FeedDetailScreen> {
                   MaterialPageRoute(builder: (_) => CommentsScreen(feed: feed)),
                 );
               },
-              onDelete: () {
-                showDialog(
-                  context: context,
-                  builder: (ctx) => AlertDialog(
-                    title: const Text('게시물 삭제', style: TextStyle(fontSize: 16)),
-                    content: const Text('이 게시물을 삭제하시겠습니까?'),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(ctx),
-                        child: const Text('취소'),
-                      ),
-                      TextButton(
-                        onPressed: () async {
-                          Navigator.pop(ctx);
-                          await ref
-                              .read(feedProvider.notifier)
-                              .deleteFeed(feed.id);
-                          if (context.mounted) Navigator.pop(context);
-                        },
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.red,
-                        ),
-                        child: const Text('삭제'),
-                      ),
-                    ],
-                  ),
+              onDelete: () async {
+                final ok = await showConfirmDialog(
+                  context,
+                  title: '게시물 삭제',
+                  message: '이 게시물을 삭제할까요?',
+                  confirmLabel: '삭제',
+                  destructive: true,
                 );
+                if (!ok) return;
+                await ref.read(feedProvider.notifier).deleteFeed(feed.id);
+                if (context.mounted) Navigator.pop(context);
               },
             ),
           );

@@ -161,7 +161,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                       ? DateFormat('yyyy년 M월 d일').format(photo.createdAt!)
                       : '',
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     color: AppTheme.textSecondary,
                   ),
                 ),
@@ -182,7 +182,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                     child: Text(
                       photo.address!,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 14,
                         color: AppTheme.textSecondary,
                       ),
                       maxLines: 1,

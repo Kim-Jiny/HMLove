@@ -148,7 +148,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   child: const Text(
                     '우리만의 사랑 이야기',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 16,
                       color: AppTheme.textSecondary,
                       letterSpacing: 0.5,
                     ),

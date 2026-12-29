@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api_client.dart';
 import '../../../providers/couple_provider.dart';
 import '../../../core/theme.dart';
+import '../../../widgets/common/confirm_dialog.dart';
 
 class LadderScreen extends ConsumerStatefulWidget {
   const LadderScreen({super.key});
@@ -106,29 +107,16 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
         goals.every((s) => s.isNotEmpty);
   }
 
-  void _confirmAndStart() {
+  Future<void> _confirmAndStart() async {
     if (!_canStart()) return;
 
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('사다리타기'),
-        content: const Text('결과가 바로 채팅방에 전송됩니다.\n시작하시겠습니까?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _start();
-            },
-            child: const Text('시작'),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '사다리타기',
+      message: '결과가 바로 채팅방에 전송돼요.\n시작할까요?',
+      confirmLabel: '시작',
     );
+    if (ok && mounted) _start();
   }
 
   void _start() {
@@ -236,7 +224,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
             children: [
               const Text(
                 '참가자와 목표를 입력하세요 (2~8명)',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 12),
               ...List.generate(_playerCount, (i) {
@@ -273,7 +261,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                               vertical: 10,
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           onChanged: (_) => setState(() {}),
@@ -296,7 +284,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                               vertical: 10,
                             ),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           onChanged: (_) => setState(() {}),
@@ -304,6 +292,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                       ),
                       if (_playerCount > 2)
                         IconButton(
+                          tooltip: '항목 삭제',
                           icon: const Icon(
                             Icons.remove_circle_outline,
                             color: Colors.red,
@@ -394,7 +383,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                       child: Text(
                         '${e.key}  →  ${e.value}',
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -488,7 +477,7 @@ class _LadderPainter extends CustomPainter {
         players[i],
         Offset(x, topPadding - 10),
         colors[i % colors.length],
-        fontSize: 13,
+        fontSize: 14,
         above: true,
       );
     }

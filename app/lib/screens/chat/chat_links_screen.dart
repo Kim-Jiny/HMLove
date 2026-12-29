@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
+import '../../widgets/cute/loader.dart';
 
 class ChatLinksScreen extends StatefulWidget {
   const ChatLinksScreen({super.key});
@@ -132,7 +133,7 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                   Text(
                     '주고받은 링크가 없어요',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 16,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -149,9 +150,7 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                 if (index == _items.length) {
                   return const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
+                    child: Center(child: CuteLoader()),
                   );
                 }
 
@@ -162,7 +161,7 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: AppTheme.primaryColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.link,

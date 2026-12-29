@@ -184,12 +184,12 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                                           text: '$name ',
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w600,
-                                            fontSize: 13,
+                                            fontSize: 14,
                                           ),
                                         ),
                                         TextSpan(
                                           text: c.content,
-                                          style: const TextStyle(fontSize: 13),
+                                          style: const TextStyle(fontSize: 14),
                                         ),
                                       ],
                                     ),
@@ -275,6 +275,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                 ),
                 const SizedBox(width: 4),
                 IconButton(
+                  tooltip: '보내기',
                   icon: const Icon(
                     Icons.send_rounded,
                     color: AppTheme.primaryColor,

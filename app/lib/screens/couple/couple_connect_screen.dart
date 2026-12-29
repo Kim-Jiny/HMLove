@@ -11,6 +11,7 @@ import '../../core/top_snackbar.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/couple_provider.dart';
 import '../../providers/session_reset.dart';
+import '../../widgets/common/confirm_dialog.dart';
 
 class CoupleConnectScreen extends ConsumerStatefulWidget {
   const CoupleConnectScreen({super.key});
@@ -80,23 +81,12 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
   }
 
   Future<void> _handleLeaveCouple() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('커플 해제'),
-        content: const Text('생성된 커플을 해제하시겠습니까?\n초대 코드도 무효화됩니다.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: AppTheme.errorColor),
-            child: const Text('해제'),
-          ),
-        ],
-      ),
+    final confirmed = await showConfirmDialog(
+      context,
+      title: '커플 해제',
+      message: '생성된 커플을 해제할까요?\n초대 코드도 무효화돼요.',
+      confirmLabel: '해제',
+      destructive: true,
     );
 
     if (confirmed != true || !mounted) return;
@@ -345,6 +335,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                             ),
                             const SizedBox(width: 12),
                             IconButton(
+                              tooltip: '복사',
                               icon: const Icon(
                                 Icons.copy,
                                 color: AppTheme.primaryColor,
@@ -547,7 +538,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                   coupleState.error!,
                   style: const TextStyle(
                     color: AppTheme.errorColor,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -570,7 +561,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                 const Text(
                   '이미 생성한 커플이 있습니다.\n해제 후 다시 시도해주세요.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                  style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

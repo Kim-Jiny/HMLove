@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show HttpClient, Platform;
+import 'dart:io' show HttpClient;
 import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:firebase_core/firebase_core.dart';
@@ -364,20 +364,18 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        // 큰 글씨 설정은 따르되, 레이아웃이 깨지지 않는 범위로 제한한다.
         builder: (context, child) {
-          if (Platform.isAndroid) {
-            final mediaQuery = MediaQuery.of(context);
-            return MediaQuery(
-              data: mediaQuery.copyWith(
-                textScaler: mediaQuery.textScaler.clamp(
-                  minScaleFactor: 0.8,
-                  maxScaleFactor: 1.2,
-                ),
+          final mediaQuery = MediaQuery.of(context);
+          return MediaQuery(
+            data: mediaQuery.copyWith(
+              textScaler: mediaQuery.textScaler.clamp(
+                minScaleFactor: 0.8,
+                maxScaleFactor: 1.3,
               ),
-              child: child!,
-            );
-          }
-          return child!;
+            ),
+            child: child!,
+          );
         },
       ),
     );

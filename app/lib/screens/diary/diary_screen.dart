@@ -13,6 +13,7 @@ import '../../widgets/cute/motion.dart';
 import '../../widgets/cute/sticker.dart';
 import '../../widgets/soft_ui.dart';
 import 'diary_write_screen.dart';
+import '../../widgets/common/state_views.dart';
 
 class DiaryScreen extends ConsumerStatefulWidget {
   const DiaryScreen({super.key});
@@ -118,9 +119,14 @@ class _DiaryList extends ConsumerWidget {
     required this.onTap,
   });
 
+  String get _emptyTitle => switch (scope) {
+    DiaryScope.shared => '아직 교환일기가 비어 있어요',
+    DiaryScope.mine => '나만 볼 수 있는 일기장이에요',
+  };
+
   String get _emptyText => switch (scope) {
-    DiaryScope.shared => '아직 교환일기가 비어 있어요\n먼저 한 장 써 볼까요?\n순서 상관없이 언제든 쓸 수 있어요',
-    DiaryScope.mine => '나만 볼 수 있는 일기장이에요\n오늘 하루를 편하게 적어 보세요',
+    DiaryScope.shared => '먼저 한 장 써 볼까요?\n순서 상관없이 언제든 쓸 수 있어요',
+    DiaryScope.mine => '오늘 하루를 편하게 적어 보세요',
   };
 
   @override
@@ -130,28 +136,17 @@ class _DiaryList extends ConsumerWidget {
       color: AppTheme.primaryColor,
       onRefresh: () => ref.read(diaryProvider.notifier).fetch(scope),
       child: entries.isEmpty
-          ? ListView(
-              children: [
-                SizedBox(height: MediaQuery.sizeOf(context).height * 0.18),
-                Column(
-                  children: [
-                    const Sticker(StickerKind.heart, size: 64),
-                    const SizedBox(height: 14),
-                    Text(
-                      error != null
-                          ? '불러오지 못했어요\n아래로 당겨 다시 시도해 주세요'
-                          : _emptyText,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.6,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            )
+          ? (error != null
+                ? ErrorState(
+                    message: error!,
+                    onRetry: () =>
+                        ref.read(diaryProvider.notifier).fetch(scope),
+                  )
+                : EmptyState(
+                    art: const Sticker(StickerKind.heart, size: 64),
+                    title: _emptyTitle,
+                    message: _emptyText,
+                  ))
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
               itemCount: entries.length,
@@ -187,7 +182,7 @@ class _DiaryCard extends StatelessWidget {
       onTap: mine ? onTap : null,
       pressedScale: 0.98,
       child: CartoonCard(
-        color: const Color(0xFFFFFBEF),
+        color: AppTheme.paperColor,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -235,7 +230,7 @@ class _DiaryCard extends StatelessWidget {
                 entry.content,
                 maxLines: 8,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 15, height: 1.8),
+                style: const TextStyle(fontSize: 16, height: 1.8),
               ),
             ],
           ),

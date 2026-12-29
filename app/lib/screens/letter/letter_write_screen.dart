@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/letter_provider.dart';
+import '../../widgets/common/unsaved_guard.dart';
 
 class LetterWriteScreen extends ConsumerStatefulWidget {
   final Letter? letter; // Optional letter data for edit mode
@@ -120,37 +121,12 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
     }
 
     setState(() => _isSaving = true);
-    try {
-      if (_isEditMode) {
-        await ref
-            .read(letterProvider.notifier)
-            .updateLetter(
-              id: widget.letter!.id,
-              title: _titleController.text.trim(),
-              content: _contentController.text.trim(),
-              deliveryDate: _combinedDeliveryUtc(),
-            );
-      } else {
-        await ref
-            .read(letterProvider.notifier)
-            .createLetter(
-              title: _titleController.text.trim(),
-              content: _contentController.text.trim(),
-              deliveryDate: _combinedDeliveryUtc(),
-            );
-      }
-
-      if (mounted) {
-        showTopSnackBar(context, '임시저장되었습니다');
-        context.pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        showTopSnackBar(context, '저장에 실패했습니다: $e', isError: true);
-      }
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
+    final ok = await _submit(_combinedDeliveryUtc());
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (!ok) return _showSaveError();
+    showTopSnackBar(context, '임시저장되었습니다');
+    context.pop();
   }
 
   Future<void> _schedule() async {
@@ -168,49 +144,68 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
     }
 
     setState(() => _isSaving = true);
-    try {
-      if (_isEditMode) {
-        await ref
-            .read(letterProvider.notifier)
-            .updateLetter(
-              id: widget.letter!.id,
-              title: _titleController.text.trim(),
-              content: _contentController.text.trim(),
-              deliveryDate: deliveryUtc,
-            );
-      } else {
-        await ref
-            .read(letterProvider.notifier)
-            .createLetter(
-              title: _titleController.text.trim(),
-              content: _contentController.text.trim(),
-              deliveryDate: deliveryUtc,
-            );
-      }
+    final ok = await _submit(deliveryUtc);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (!ok) return _showSaveError();
 
-      if (mounted) {
-        final time = _deliveryTime ?? const TimeOfDay(hour: 9, minute: 0);
-        showTopSnackBar(
-          context,
-          '${DateFormat('M월 d일').format(_deliveryDate!)} ${time.hour}시 ${time.minute.toString().padLeft(2, '0')}분에 전달될 예정이에요',
-        );
-        context.pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        showTopSnackBar(context, '저장에 실패했습니다: $e', isError: true);
-      }
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
-    }
+    final time = _deliveryTime ?? const TimeOfDay(hour: 9, minute: 0);
+    showTopSnackBar(
+      context,
+      '${DateFormat('M월 d일').format(_deliveryDate!)} ${time.hour}시 ${time.minute.toString().padLeft(2, '0')}분에 전달될 예정이에요',
+    );
+    context.pop();
   }
+
+  /// 새 편지면 만들고, 수정이면 고친다. 실패하면 false.
+  Future<bool> _submit(DateTime? deliveryUtc) {
+    final notifier = ref.read(letterProvider.notifier);
+    final title = _titleController.text.trim();
+    final content = _contentController.text.trim();
+    return _isEditMode
+        ? notifier.updateLetter(
+            id: widget.letter!.id,
+            title: title,
+            content: content,
+            deliveryDate: deliveryUtc,
+          )
+        : notifier.createLetter(
+            title: title,
+            content: content,
+            deliveryDate: deliveryUtc,
+          );
+  }
+
+  void _showSaveError() {
+    showTopSnackBar(
+      context,
+      ref.read(letterProvider).error ?? '저장에 실패했습니다',
+      isError: true,
+    );
+  }
+
+  bool get _isDirty {
+    final original = widget.letter;
+    if (original == null) {
+      return _titleController.text.isNotEmpty ||
+          _contentController.text.isNotEmpty ||
+          _deliveryDate != null;
+    }
+    return _titleController.text != original.title ||
+        _contentController.text != (original.content ?? '') ||
+        _combinedDeliveryUtc() != _toMinute(original.deliveryDate.toUtc());
+  }
+
+  static DateTime _toMinute(DateTime d) =>
+      DateTime.utc(d.year, d.month, d.day, d.hour, d.minute);
 
   @override
   Widget build(BuildContext context) {
-    if (_isPreview) {
-      return _buildPreview();
-    }
-    return _buildEditor();
+    return UnsavedGuard(
+      isDirty: () => _isDirty,
+      watch: [_titleController, _contentController],
+      child: _isPreview ? _buildPreview() : _buildEditor(),
+    );
   }
 
   Widget _buildEditor() {
@@ -279,6 +274,8 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
                           filled: false,
                           contentPadding: EdgeInsets.zero,
                         ),
@@ -309,6 +306,8 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                             fontSize: 16,
                           ),
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
                           filled: false,
                           contentPadding: EdgeInsets.zero,
                         ),
@@ -485,6 +484,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
       appBar: AppBar(
         title: const Text('미리보기'),
         leading: IconButton(
+          tooltip: '뒤로',
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             setState(() => _isPreview = false);
@@ -523,7 +523,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       ? _titleController.text
                       : '제목 없음',
                   style: const TextStyle(
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimary,
                   ),
@@ -537,7 +537,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       return '${DateFormat('yyyy년 M월 d일').format(_deliveryDate!)} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
                     }(),
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       color: AppTheme.textSecondary,
                     ),
                   ),

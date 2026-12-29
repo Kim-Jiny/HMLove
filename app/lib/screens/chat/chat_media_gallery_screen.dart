@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import 'full_screen_image_viewer.dart';
+import '../../widgets/cute/loader.dart';
 
 class ChatMediaGalleryScreen extends StatefulWidget {
   const ChatMediaGalleryScreen({super.key});
@@ -115,7 +116,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen> {
                   Text(
                     '주고받은 사진이 없어요',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 16,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -133,9 +134,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen> {
               itemCount: _items.length + (_isLoading ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == _items.length) {
-                  return const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  );
+                  return const Center(child: CuteLoader());
                 }
 
                 final item = _items[index];

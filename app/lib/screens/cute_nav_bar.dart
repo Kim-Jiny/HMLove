@@ -44,7 +44,10 @@ class CuteNavBar extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Colors.white,
         border: Border(
-          top: BorderSide(color: AppTheme.ink, width: AppTheme.outlineWidth),
+          top: BorderSide(
+            color: AppTheme.softOutline,
+            width: AppTheme.outlineWidth,
+          ),
         ),
       ),
       child: Row(
@@ -79,55 +82,60 @@ class _NavItem extends StatelessWidget {
     final icon = Icon(
       selected ? entry.activeIcon : entry.icon,
       size: 23,
-      color: selected ? AppTheme.primaryColor : AppTheme.textHint,
+      color: selected ? AppTheme.primaryColor : AppTheme.textSecondary,
     );
-    return Bouncy(
-      onTap: onTap,
-      pressedScale: 0.88,
-      haptic: false,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOut,
-            width: 50,
-            height: 30,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: selected ? AppTheme.primarySoft : Colors.transparent,
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(
-                color: selected ? AppTheme.ink : Colors.transparent,
-                width: 1.3,
+    return Semantics(
+      selected: selected,
+      child: Bouncy(
+        onTap: onTap,
+        pressedScale: 0.88,
+        haptic: false,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+              width: 50,
+              height: 30,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: selected ? AppTheme.primarySoft : Colors.transparent,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  color: selected ? AppTheme.ink : Colors.transparent,
+                  width: 1.3,
+                ),
+              ),
+              child: AnimatedScale(
+                scale: selected ? 1.12 : 1,
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.elasticOut,
+                child: entry.badge > 0
+                    ? Badge(
+                        label: Text(
+                          entry.badge > 99 ? '99+' : '${entry.badge}',
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        backgroundColor: AppTheme.primaryColor,
+                        child: icon,
+                      )
+                    : icon,
               ),
             ),
-            child: AnimatedScale(
-              scale: selected ? 1.12 : 1,
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.elasticOut,
-              child: entry.badge > 0
-                  ? Badge(
-                      label: Text(
-                        entry.badge > 99 ? '99+' : '${entry.badge}',
-                        style: const TextStyle(fontSize: 9),
-                      ),
-                      backgroundColor: AppTheme.primaryColor,
-                      child: icon,
-                    )
-                  : icon,
+            const SizedBox(height: 3),
+            Text(
+              entry.label,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected
+                    ? AppTheme.primaryColor
+                    : AppTheme.textSecondary,
+              ),
             ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            entry.label,
-            style: TextStyle(
-              fontSize: 10.5,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? AppTheme.primaryColor : AppTheme.textHint,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

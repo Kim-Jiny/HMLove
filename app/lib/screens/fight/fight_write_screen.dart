@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/fight_provider.dart';
 import '../../widgets/soft_ui.dart';
+import '../../widgets/common/unsaved_guard.dart';
 
 class FightWriteScreen extends ConsumerStatefulWidget {
   final Fight? fight; // Optional fight data for edit mode
@@ -81,54 +82,58 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
 
     setState(() => _isSaving = true);
 
-    try {
-      if (_isEditMode) {
-        await ref
-            .read(fightProvider.notifier)
-            .updateFight(
-              id: widget.fight!.id,
-              date: _selectedDate,
-              reason: _reasonController.text.trim(),
-              resolution: _resolutionController.text.trim().isEmpty
-                  ? null
-                  : _resolutionController.text.trim(),
-              reflection: _reflectionController.text.trim().isEmpty
-                  ? null
-                  : _reflectionController.text.trim(),
-              isResolved: _isResolved,
-            );
-      } else {
-        await ref
-            .read(fightProvider.notifier)
-            .createFight(
-              date: _selectedDate,
-              reason: _reasonController.text.trim(),
-              resolution: _resolutionController.text.trim().isEmpty
-                  ? null
-                  : _resolutionController.text.trim(),
-              reflection: _reflectionController.text.trim().isEmpty
-                  ? null
-                  : _reflectionController.text.trim(),
-              isResolved: _isResolved,
-            );
-      }
+    final notifier = ref.read(fightProvider.notifier);
+    String? optional(TextEditingController c) =>
+        c.text.trim().isEmpty ? null : c.text.trim();
+    final ok = _isEditMode
+        ? await notifier.updateFight(
+            id: widget.fight!.id,
+            date: _selectedDate,
+            reason: _reasonController.text.trim(),
+            resolution: optional(_resolutionController),
+            reflection: optional(_reflectionController),
+            isResolved: _isResolved,
+          )
+        : await notifier.createFight(
+            date: _selectedDate,
+            reason: _reasonController.text.trim(),
+            resolution: optional(_resolutionController),
+            reflection: optional(_reflectionController),
+            isResolved: _isResolved,
+          );
 
-      if (mounted) {
-        context.pop();
-      }
-    } catch (e) {
-      if (mounted) {
-        showTopSnackBar(context, '저장에 실패했습니다: $e', isError: true);
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (!ok) {
+      showTopSnackBar(
+        context,
+        ref.read(fightProvider).error ?? '저장에 실패했습니다',
+        isError: true,
+      );
+      return;
     }
+    context.pop();
+  }
+
+  bool get _isDirty {
+    final original = widget.fight;
+    return _reasonController.text != (original?.reason ?? '') ||
+        _resolutionController.text != (original?.resolution ?? '') ||
+        _reflectionController.text != (original?.reflection ?? '') ||
+        _isResolved != (original?.isResolved ?? false) ||
+        (original != null && _selectedDate != original.date);
   }
 
   @override
   Widget build(BuildContext context) {
+    return UnsavedGuard(
+      isDirty: () => _isDirty,
+      watch: [_reasonController, _resolutionController, _reflectionController],
+      child: _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditMode ? '수정하기' : '다툼 기록하기'),
@@ -193,7 +198,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                           'ko',
                         ).format(_selectedDate),
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 16,
                           color: AppTheme.textPrimary,
                         ),
                       ),
@@ -260,7 +265,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                           color: _isResolved
                               ? AppTheme.successColor.withValues(alpha: 0.1)
                               : AppTheme.errorColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
                           _isResolved
@@ -280,7 +285,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                             const Text(
                               '해결 여부',
                               style: TextStyle(
-                                fontSize: 15,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),

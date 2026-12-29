@@ -7,6 +7,7 @@ import '../../../core/theme.dart';
 import '../../../providers/calendar_provider.dart';
 import '../../../widgets/cute/loader.dart';
 import 'holiday_diagnosis_sheet.dart';
+import '../../../widgets/common/confirm_dialog.dart';
 
 // 기기 캘린더 설정 바텀시트
 class DeviceCalendarSettingsSheet extends StatefulWidget {
@@ -78,26 +79,11 @@ class _DeviceCalendarSettingsSheetState
 
     // 거부됨 → 설정 이동 팝업
     if (!mounted) return false;
-    final goToSettings = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('캘린더 권한 필요'),
-        content: const Text(
-          '캘린더를 연동하려면 캘린더 접근 권한이 필요합니다.\n'
-          '설정에서 캘린더 권한을 허용해주세요.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('설정으로 이동'),
-          ),
-        ],
-      ),
+    final goToSettings = await showConfirmDialog(
+      context,
+      title: '캘린더 권한 필요',
+      message: '캘린더를 연동하려면 설정에서 캘린더 접근 권한을 허용해 주세요.',
+      confirmLabel: '설정으로 이동',
     );
 
     if (goToSettings == true) {
@@ -151,7 +137,7 @@ class _DeviceCalendarSettingsSheetState
             const SizedBox(height: 8),
             const Text(
               '구글/애플 캘린더와 일정을 동기화합니다',
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 20),
 
@@ -264,7 +250,7 @@ class _DeviceCalendarSettingsSheetState
                   child: Text(
                     '일정 기록 캘린더',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
                     ),
@@ -370,7 +356,7 @@ class _DeviceCalendarSettingsSheetState
                 child: Text(
                   '표시할 캘린더',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textSecondary,
                   ),
