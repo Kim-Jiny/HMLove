@@ -105,7 +105,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         const SizedBox(width: 8),
                         Transform.translate(
                           offset: Offset(0, _bob(0.5) - 24),
-                          child: const Heartbeat(
+                          child: Heartbeat(
                             child: Icon(
                               Icons.favorite_rounded,
                               color: AppTheme.primaryColor,
@@ -132,7 +132,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 const SizedBox(height: 16),
                 FadeSlideIn(
                   index: 1,
-                  child: const Text(
+                  child: Text(
                     '우리연애',
                     style: TextStyle(
                       fontSize: 38,
@@ -145,7 +145,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                 const SizedBox(height: 8),
                 FadeSlideIn(
                   index: 2,
-                  child: const Text(
+                  child: Text(
                     '우리만의 사랑 이야기',
                     style: TextStyle(
                       fontSize: 16,

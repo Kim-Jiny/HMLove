@@ -139,8 +139,7 @@ class MissionNotifier extends Notifier<MissionState> {
       _refreshCalendar();
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '미션 완료에 실패했습니다.');
+      final message = extractDioErrorMessage(e, fallback: '미션 완료에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {
@@ -163,8 +162,7 @@ class MissionNotifier extends Notifier<MissionState> {
       _refreshCalendar();
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '미션 취소에 실패했습니다.');
+      final message = extractDioErrorMessage(e, fallback: '미션 취소에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {

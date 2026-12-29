@@ -91,8 +91,7 @@ class QuestionNotifier extends Notifier<QuestionState> {
       state = state.copyWith(today: question);
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '답변 제출에 실패했습니다.');
+      final message = extractDioErrorMessage(e, fallback: '답변 제출에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {

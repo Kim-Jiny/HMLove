@@ -228,7 +228,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
         ],
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -247,13 +247,8 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.cardColor,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppTheme.ink,
-                      width: AppTheme.outlineWidth,
-                    ),
-                    boxShadow: AppTheme.cartoonShadow,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,12 +256,12 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       // Title
                       TextFormField(
                         controller: _titleController,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textPrimary,
                         ),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: '편지 제목',
                           hintStyle: TextStyle(
                             color: AppTheme.textHint,
@@ -287,19 +282,19 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                         },
                       ),
 
-                      const Divider(color: AppTheme.borderColor, height: 24),
+                      Divider(color: AppTheme.borderColor, height: 24),
 
                       // Content
                       TextFormField(
                         controller: _contentController,
                         maxLines: null,
                         minLines: 12,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           height: 2.0,
                           color: AppTheme.textPrimary,
                         ),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           hintText: '마음을 담아 편지를 써보세요...',
                           hintStyle: TextStyle(
                             color: AppTheme.textHint,
@@ -325,7 +320,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                 const SizedBox(height: 24),
 
                 // Delivery date & time
-                const Text(
+                Text(
                   '전달 일시',
                   style: TextStyle(
                     fontSize: 14,
@@ -334,7 +329,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   '선택한 날짜와 시간에 상대방에게 편지가 전달됩니다',
                   style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                 ),
@@ -353,13 +348,13 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppTheme.cardColor,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppTheme.borderColor),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.calendar_today_outlined,
                                 size: 18,
                                 color: AppTheme.primaryColor,
@@ -400,13 +395,13 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                             vertical: 14,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppTheme.cardColor,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppTheme.borderColor),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.access_time_outlined,
                                 size: 18,
                                 color: AppTheme.primaryColor,
@@ -452,12 +447,12 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       child: ElevatedButton.icon(
                         onPressed: _isSaving ? null : _schedule,
                         icon: _isSaving
-                            ? const SizedBox(
+                            ? SizedBox(
                                 width: 18,
                                 height: 18,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: AppTheme.onPrimary,
                                 ),
                               )
                             : const Icon(Icons.send_outlined, size: 18),
@@ -493,7 +488,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
       ),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -506,13 +501,8 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.cardColor,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppTheme.ink,
-                width: AppTheme.outlineWidth,
-              ),
-              boxShadow: AppTheme.cartoonShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -522,7 +512,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                   _titleController.text.isNotEmpty
                       ? _titleController.text
                       : '제목 없음',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimary,
@@ -536,18 +526,18 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                           _deliveryTime ?? const TimeOfDay(hour: 9, minute: 0);
                       return '${DateFormat('yyyy년 M월 d일').format(_deliveryDate!)} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
                     }(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppTheme.textSecondary,
                     ),
                   ),
-                const Divider(color: AppTheme.borderColor, height: 32),
+                Divider(color: AppTheme.borderColor, height: 32),
                 // Content
                 Text(
                   _contentController.text.isNotEmpty
                       ? _contentController.text
                       : '내용 없음',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     height: 2.0,
                     color: AppTheme.textPrimary,

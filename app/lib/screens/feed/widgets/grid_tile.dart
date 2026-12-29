@@ -74,7 +74,7 @@ class FeedGridTile extends StatelessWidget {
             fit: BoxFit.cover,
             errorWidget: (_, _, _) => Container(
               color: AppTheme.primarySoft,
-              child: const Icon(
+              child: Icon(
                 Icons.image_not_supported_outlined,
                 color: AppTheme.textHint,
               ),

@@ -61,7 +61,7 @@ class FeedCard extends StatelessWidget {
                   child: authorImage == null
                       ? Text(
                           authorName.isNotEmpty ? authorName[0] : '?',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppTheme.primaryColor,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -163,7 +163,6 @@ class FeedCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppTheme.primaryColor,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppTheme.ink, width: 1),
                           ),
                           constraints: const BoxConstraints(minWidth: 16),
                           child: Text(
@@ -171,8 +170,8 @@ class FeedCard extends StatelessWidget {
                                 ? '99+'
                                 : '${feed.commentCount}',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: AppTheme.onPrimary,
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
                             ),
@@ -268,10 +267,7 @@ class FeedCard extends StatelessWidget {
                 onTap: onComment,
                 child: Text(
                   '댓글 ${feed.commentCount}개 모두 보기',
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 14),
                 ),
               ),
             ),
@@ -281,7 +277,7 @@ class FeedCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Text(
               _formatTimeAgo(feed.createdAt),
-              style: const TextStyle(fontSize: 11, color: AppTheme.textHint),
+              style: TextStyle(fontSize: 11, color: AppTheme.textHint),
             ),
           ),
         ],

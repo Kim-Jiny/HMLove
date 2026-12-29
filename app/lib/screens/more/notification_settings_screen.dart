@@ -266,7 +266,7 @@ class _NotificationSettingsScreenState
               padding: const EdgeInsets.only(left: 56, right: 16, bottom: 12),
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     '생일 알림',
                     style: TextStyle(
                       fontSize: 12,
@@ -376,7 +376,7 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,
           color: AppTheme.primaryColor,
@@ -507,14 +507,14 @@ class _NotificationCategory extends StatelessWidget {
                         const SizedBox(width: 4),
                         Text(
                           _currentSound?.label ?? '기본',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                             color: AppTheme.primaryColor,
                           ),
                         ),
                         const SizedBox(width: 2),
-                        const Icon(
+                        Icon(
                           Icons.expand_more,
                           size: 14,
                           color: AppTheme.primaryColor,
@@ -569,7 +569,7 @@ class _AnniversaryMilestoneSelector extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: AppTheme.textSecondary,
@@ -587,7 +587,9 @@ class _AnniversaryMilestoneSelector extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: isSelected ? Colors.white : AppTheme.textSecondary,
+                    color: isSelected
+                        ? AppTheme.onPrimary
+                        : AppTheme.textSecondary,
                   ),
                 ),
                 selected: isSelected,
@@ -603,8 +605,8 @@ class _AnniversaryMilestoneSelector extends StatelessWidget {
                   onChanged(newValues);
                 },
                 selectedColor: AppTheme.primaryColor,
-                backgroundColor: Colors.white,
-                checkmarkColor: Colors.white,
+                backgroundColor: AppTheme.cardColor,
+                checkmarkColor: AppTheme.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
@@ -649,7 +651,7 @@ class _AnniversaryRemindDaysSelector extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             '며칠 전 알림',
             style: TextStyle(
               fontSize: 12,
@@ -669,7 +671,9 @@ class _AnniversaryRemindDaysSelector extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: isSelected ? Colors.white : AppTheme.textSecondary,
+                    color: isSelected
+                        ? AppTheme.onPrimary
+                        : AppTheme.textSecondary,
                   ),
                 ),
                 selected: isSelected,
@@ -686,8 +690,8 @@ class _AnniversaryRemindDaysSelector extends StatelessWidget {
                   onChanged(newDays);
                 },
                 selectedColor: AppTheme.primaryColor,
-                backgroundColor: Colors.white,
-                checkmarkColor: Colors.white,
+                backgroundColor: AppTheme.cardColor,
+                checkmarkColor: AppTheme.onPrimary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
@@ -727,7 +731,7 @@ class _SubToggle extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: value ? AppTheme.primarySoft : Colors.white,
+          color: value ? AppTheme.primarySoft : AppTheme.cardColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: value ? AppTheme.ink : AppTheme.borderColor,
@@ -931,7 +935,7 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
               controller: scrollController,
               children: [
                 // 내장 사운드
-                const Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Text(
                     '내장 알림음',
@@ -957,7 +961,7 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
 
                 // 녹음 섹션
                 const Divider(),
-                const Padding(
+                Padding(
                   padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                   child: Text(
                     '직접 녹음',
@@ -1005,9 +1009,7 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
                           label: const Text('새로 녹음하기 (최대 5초)'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppTheme.primaryColor,
-                            side: const BorderSide(
-                              color: AppTheme.primaryColor,
-                            ),
+                            side: BorderSide(color: AppTheme.primaryColor),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -1083,11 +1085,7 @@ class _SoundTile extends StatelessWidget {
               onPressed: onDelete,
             ),
           if (isSelected)
-            const Icon(
-              Icons.check_circle,
-              color: AppTheme.primaryColor,
-              size: 22,
-            )
+            Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22)
           else
             Icon(
               Icons.radio_button_unchecked,
@@ -1167,7 +1165,7 @@ class _RecordingIndicator extends StatelessWidget {
                 color: Colors.red,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.stop, color: Colors.white, size: 20),
+              child: Icon(Icons.stop, color: AppTheme.onPrimary, size: 20),
             ),
           ),
         ],

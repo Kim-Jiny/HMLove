@@ -14,6 +14,8 @@ import 'package:hive/hive.dart';
 import 'package:hmlove/core/api_client.dart';
 import 'package:hmlove/core/constants.dart';
 import 'package:hmlove/core/theme.dart';
+import 'package:hmlove/widgets/cute/mood_face.dart';
+import 'package:hmlove/screens/more/appearance_screen.dart';
 import 'package:hmlove/providers/auth_provider.dart';
 import 'package:hmlove/screens/calendar/calendar_screen.dart';
 import 'package:hmlove/screens/cute_nav_bar.dart';
@@ -98,7 +100,7 @@ Widget _app(Widget screen, {double textScale = 1}) {
       key: _shot,
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
+        theme: AppTheme.theme,
         routerConfig: router,
         locale: const Locale('ko', 'KR'),
         supportedLocales: const [Locale('ko', 'KR')],
@@ -156,6 +158,37 @@ Future<void> _loadFont(String family, List<String> paths) async {
     );
   }
   await loader.load();
+}
+
+class _Faces extends StatelessWidget {
+  const _Faces();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          for (final k in [
+            'happy',
+            'love',
+            'excited',
+            'grateful',
+            'peaceful',
+            'proud',
+            'missing',
+            'bored',
+            'sad',
+            'angry',
+            'tired',
+            'stressed',
+          ])
+            MoodFace(moodKey: k, size: 72),
+        ],
+      ),
+    ),
+  );
 }
 
 void main() {
@@ -317,6 +350,43 @@ void main() {
       expect(find.text('2 weeks'), findsNothing);
       await _capture(tester, 'calendar');
     });
+  });
+
+  group('색 설정', () {
+    tearDown(() {
+      AppTheme.isDark = false;
+      AppTheme.palette = AppPalette.all.first;
+    });
+
+    testWidgets('고른 색과 모드를 저장한다', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_app(const AppearanceScreen()));
+      await _settle(tester);
+      await tester.tap(find.text('보라와 초록'));
+      await tester.tap(find.text('어둡게'));
+      await _settle(tester);
+
+      final box = Hive.box(AppConstants.settingsBox);
+      expect(box.get('palette'), 'violet_green');
+      expect(box.get('themeMode'), 'dark');
+      await _capture(tester, 'appearance');
+    });
+
+    for (final (name, screen) in <(String, Widget)>[
+      ('home', const HomeScreen()),
+      ('more', const MoreScreen()),
+      ('calendar', const CalendarScreen()),
+      ('letter', const LetterWriteScreen()),
+      ('faces', const _Faces()),
+    ]) {
+      testWidgets('다크 $name', (tester) async {
+        AppTheme.isDark = true;
+        _phone(tester);
+        await tester.pumpWidget(_app(screen));
+        await _settle(tester);
+        await _capture(tester, 'dark_$name');
+      });
+    }
   });
 
   // 작은 폰 + 가장 큰 글씨에서 넘침(overflow)이 나면 테스트가 실패한다.

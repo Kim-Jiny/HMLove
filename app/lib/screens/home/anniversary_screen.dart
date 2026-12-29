@@ -251,15 +251,11 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      border: Border.all(
-                        color: AppTheme.ink,
-                        width: AppTheme.outlineWidth,
-                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.calendar_today,
                           size: 20,
                           color: AppTheme.textSecondary,
@@ -278,10 +274,6 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: AppTheme.ink,
-                      width: AppTheme.outlineWidth,
-                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -336,7 +328,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppTheme.primaryColor,
-                      foregroundColor: Colors.white,
+                      foregroundColor: AppTheme.onPrimary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -404,7 +396,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddAnniversary,
         backgroundColor: AppTheme.primaryColor,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: AppTheme.onPrimary),
       ),
       body: _isLoading
           ? const Center(child: CuteLoader())
@@ -419,7 +411,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
     final upcoming = _getUpcoming();
 
     if (upcoming.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -471,7 +463,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
     final past = _getPast();
 
     if (past.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -600,7 +592,7 @@ class _AnniversaryTile extends StatelessWidget {
                             ),
                             child: Text(
                               repeatLabel,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 color: AppTheme.primaryColor,
                                 fontWeight: FontWeight.w600,
@@ -613,7 +605,7 @@ class _AnniversaryTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       DateFormat('yyyy년 M월 d일 (E)', 'ko').format(date),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppTheme.textSecondary,
                       ),
@@ -622,7 +614,7 @@ class _AnniversaryTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppTheme.textHint,
                         ),
@@ -654,10 +646,7 @@ class _AnniversaryTile extends StatelessWidget {
                   if (!isPast && daysLeft > 0)
                     Text(
                       '${date.month}/${date.day}',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textHint,
-                      ),
+                      style: TextStyle(fontSize: 11, color: AppTheme.textHint),
                     ),
                 ],
               ),

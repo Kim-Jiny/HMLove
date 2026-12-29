@@ -230,7 +230,7 @@ class _DoodleGridTile extends StatelessWidget {
               ),
               errorWidget: (_, _, _) => Container(
                 color: AppTheme.backgroundColor,
-                child: const Icon(
+                child: Icon(
                   Icons.broken_image_outlined,
                   color: AppTheme.textHint,
                   size: 20,
@@ -389,7 +389,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               color: AppTheme.textSecondary,
               height: 1.5,

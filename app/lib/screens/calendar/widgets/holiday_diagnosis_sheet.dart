@@ -70,7 +70,7 @@ class HolidayDiagnosisSheet extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             if (calendars.isNotEmpty) ...[
-              const Text(
+              Text(
                 '기기 캘린더 목록',
                 style: TextStyle(
                   fontSize: 14,
@@ -129,7 +129,7 @@ class HolidayDiagnosisSheet extends StatelessWidget {
                               ).withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Text(
+                            child: Text(
                               '공휴일',
                               style: TextStyle(
                                 fontSize: 11,

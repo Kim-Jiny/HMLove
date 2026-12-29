@@ -124,7 +124,7 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
     return Scaffold(
       appBar: AppBar(title: Text('링크 모아보기 (${_items.length})')),
       body: _items.isEmpty && !_isLoading
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -163,7 +163,7 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                       color: AppTheme.primaryColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.link,
                       color: AppTheme.primaryColor,
                       size: 20,
@@ -181,10 +181,7 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                   ),
                   subtitle: Text(
                     '${item.senderName} · ${DateFormat('M/d a h:mm', 'ko').format(item.createdAt)}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppTheme.textHint),
                   ),
                   onTap: () => _openUrl(item.url),
                 );

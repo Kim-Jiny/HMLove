@@ -42,9 +42,8 @@ class MinigameSelectSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppTheme.lavenderSoft,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.ink, width: 1.3),
               ),
-              child: const Icon(Icons.casino, color: AppTheme.lavender),
+              child: Icon(Icons.casino, color: AppTheme.lavender),
             ),
             title: const Text('룰렛돌리기'),
             subtitle: const Text(
@@ -61,9 +60,8 @@ class MinigameSelectSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppTheme.skySoft,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.ink, width: 1.3),
               ),
-              child: const Icon(Icons.shuffle, color: AppTheme.sky),
+              child: Icon(Icons.shuffle, color: AppTheme.sky),
             ),
             title: const Text('사다리타기'),
             subtitle: const Text(

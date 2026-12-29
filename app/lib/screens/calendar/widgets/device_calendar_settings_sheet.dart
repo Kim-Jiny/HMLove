@@ -135,7 +135,7 @@ class _DeviceCalendarSettingsSheetState
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '구글/애플 캘린더와 일정을 동기화합니다',
               style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
             ),
@@ -245,7 +245,7 @@ class _DeviceCalendarSettingsSheetState
 
               // 기본 쓰기 캘린더 선택
               if (_writableCalendars.isNotEmpty) ...[
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '일정 기록 캘린더',
@@ -257,7 +257,7 @@ class _DeviceCalendarSettingsSheetState
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Align(
+                Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '앱에서 추가한 일정이 저장될 캘린더',
@@ -269,10 +269,6 @@ class _DeviceCalendarSettingsSheetState
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: AppTheme.ink,
-                      width: AppTheme.outlineWidth,
-                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: DropdownButtonHideUnderline(
@@ -334,7 +330,7 @@ class _DeviceCalendarSettingsSheetState
                   '상대방 일정도 동기화',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                 ),
-                subtitle: const Text(
+                subtitle: Text(
                   '상대방이 추가한 일정도 기기 캘린더에 저장',
                   style: TextStyle(fontSize: 11, color: AppTheme.textHint),
                 ),
@@ -351,7 +347,7 @@ class _DeviceCalendarSettingsSheetState
               const SizedBox(height: 8),
 
               // 표시할 캘린더 선택
-              const Align(
+              Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   '표시할 캘린더',
@@ -418,7 +414,7 @@ class _DeviceCalendarSettingsSheetState
               ),
             ],
             if (_isEnabled && !_isLoading && _calendars.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(20),
                 child: Text(
                   '사용 가능한 캘린더가 없습니다',

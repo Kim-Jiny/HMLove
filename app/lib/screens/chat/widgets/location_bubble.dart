@@ -41,14 +41,13 @@ class LocationBubble extends StatelessWidget {
           maxWidth: MediaQuery.of(context).size.width * 0.65,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardColor,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isMe ? 16 : 4),
             bottomRight: Radius.circular(isMe ? 4 : 16),
           ),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -76,7 +75,7 @@ class LocationBubble extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             '${data.lat.toStringAsFixed(4)}, ${data.lng.toStringAsFixed(4)}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppTheme.textHint,
                             ),
@@ -111,7 +110,7 @@ class LocationBubble extends StatelessWidget {
                         color: const Color(0xFF1EC800),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
@@ -119,13 +118,16 @@ class LocationBubble extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                              color: AppTheme.onPrimary,
                             ),
                           ),
                           SizedBox(width: 3),
                           Text(
                             '지도 보기',
-                            style: TextStyle(fontSize: 11, color: Colors.white),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppTheme.onPrimary,
+                            ),
                           ),
                         ],
                       ),
@@ -143,7 +145,7 @@ class LocationBubble extends StatelessWidget {
                   Expanded(
                     child: Text(
                       data.label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                         color: AppTheme.textPrimary,
@@ -152,11 +154,7 @@ class LocationBubble extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: AppTheme.textHint,
-                  ),
+                  Icon(Icons.chevron_right, size: 18, color: AppTheme.textHint),
                 ],
               ),
             ),

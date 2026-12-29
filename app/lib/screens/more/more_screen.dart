@@ -100,7 +100,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 color: AppTheme.primaryColor,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Icon(Icons.favorite, color: Colors.white, size: 20),
+              child: Icon(Icons.favorite, color: AppTheme.onPrimary, size: 20),
             ),
             const SizedBox(width: 12),
             const Text('우리연애', style: TextStyle(fontSize: 18)),
@@ -114,7 +114,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             const SizedBox(height: 8),
             const _InfoRow(label: '개발', value: '지니'),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               '커플을 위한 올인원 앱\n함께하는 모든 순간을 기록하세요.',
               style: TextStyle(
                 fontSize: 14,
@@ -171,9 +171,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   },
                   child: Container(
                     padding: const EdgeInsets.all(20),
-                    decoration: const BoxDecoration(
-                      gradient: AppTheme.heroGradient,
-                    ),
+                    decoration: BoxDecoration(gradient: AppTheme.heroGradient),
                     child: Row(
                       children: [
                         ProfileAvatar(
@@ -201,7 +199,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                                 user?.email ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   color: AppTheme.textSecondary,
                                 ),
@@ -219,7 +217,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                             ],
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
                           color: AppTheme.textHint,
                         ),
@@ -246,7 +244,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                           color: AppTheme.primaryColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.person_add,
                           color: AppTheme.primaryColor,
                         ),
@@ -287,7 +285,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                                       child: Text(
                                         '상대 이름: ${coupleState.couple?.pendingPartnerName ?? '미설정'}',
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           color: AppTheme.primaryColor,
@@ -295,7 +293,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                                       ),
                                     ),
                                     const SizedBox(width: 4),
-                                    const Icon(
+                                    Icon(
                                       Icons.edit_rounded,
                                       size: 13,
                                       color: AppTheme.primaryColor,
@@ -337,7 +335,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 _GridTile(
                   label: '일기',
                   background: AppTheme.mintSoft,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.menu_book_rounded,
                     color: AppTheme.mint,
                     size: 30,
@@ -366,11 +364,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 _GridTile(
                   label: '오늘의 질문',
                   background: AppTheme.skySoft,
-                  icon: const Icon(
-                    Icons.quiz_rounded,
-                    color: AppTheme.sky,
-                    size: 30,
-                  ),
+                  icon: Icon(Icons.quiz_rounded, color: AppTheme.sky, size: 30),
                   onTap: () => context.push('/question'),
                 ),
                 _GridTile(
@@ -383,7 +377,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   _GridTile(
                     label: '그림 보내기',
                     background: AppTheme.mintSoft,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.brush_rounded,
                       color: AppTheme.mint,
                       size: 30,
@@ -399,7 +393,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 _GridTile(
                   label: '기념일',
                   background: AppTheme.primarySoft,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.celebration_rounded,
                     color: AppTheme.primaryColor,
                     size: 30,
@@ -432,6 +426,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             CartoonCard(
               child: Column(
                 children: [
+                  MenuTile(
+                    icon: Icons.palette_outlined,
+                    title: '화면과 색',
+                    subtitle: '두 사람의 색, 어두운 화면',
+                    color: AppTheme.usColor,
+                    onTap: () => context.push('/appearance'),
+                  ),
+                  const Divider(height: 1, indent: 72),
                   MenuTile(
                     icon: Icons.notifications_outlined,
                     title: '알림 설정',
@@ -521,13 +523,13 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     }
                   }
                 },
-                icon: const Icon(Icons.logout, color: AppTheme.errorColor),
-                label: const Text(
+                icon: Icon(Icons.logout, color: AppTheme.errorColor),
+                label: Text(
                   '로그아웃',
                   style: TextStyle(color: AppTheme.errorColor),
                 ),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: AppTheme.errorColor),
+                  side: BorderSide(color: AppTheme.errorColor),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),
               ),
@@ -552,7 +554,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
         ),
         const SizedBox(width: 12),
         Text(
@@ -587,9 +589,8 @@ class _RelationChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.ink, width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -604,7 +605,7 @@ class _RelationChip extends StatelessWidget {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryColor,

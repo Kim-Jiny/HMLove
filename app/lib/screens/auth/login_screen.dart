@@ -238,7 +238,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       '아직 계정이 없으신가요?',
                       style: TextStyle(
                         color: AppTheme.textSecondary,
@@ -252,7 +252,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      child: const Text(
+                      child: Text(
                         '회원가입',
                         style: TextStyle(
                           color: AppTheme.primaryColor,
@@ -280,9 +280,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildSocialDivider() {
     return Row(
       children: [
-        const Expanded(
-          child: Divider(thickness: 0.6, color: AppTheme.borderColor),
-        ),
+        Expanded(child: Divider(thickness: 0.6, color: AppTheme.borderColor)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Text(
@@ -295,9 +293,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
         ),
-        const Expanded(
-          child: Divider(thickness: 0.6, color: AppTheme.borderColor),
-        ),
+        Expanded(child: Divider(thickness: 0.6, color: AppTheme.borderColor)),
       ],
     );
   }
@@ -307,7 +303,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _SocialCircleButton(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           borderColor: AppTheme.borderColor,
           semanticLabel: '구글 로그인',
           disabled: disabled,
@@ -329,7 +325,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             semanticLabel: '애플 로그인',
             disabled: disabled,
             onPressed: () => _handleSocialLogin(SocialProvider.apple),
-            child: const Icon(Icons.apple, size: 28, color: Colors.white),
+            child: Icon(Icons.apple, size: 28, color: AppTheme.onPrimary),
           ),
         ],
       ],
@@ -371,11 +367,6 @@ class _SocialCircleButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: backgroundColor,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: AppTheme.ink,
-                width: AppTheme.outlineWidth,
-              ),
-              boxShadow: AppTheme.cartoonShadow,
             ),
             child: Center(child: child),
           ),

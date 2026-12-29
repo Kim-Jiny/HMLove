@@ -29,6 +29,7 @@ import 'core/store_mode.dart';
 import 'core/theme.dart';
 import 'core/widget_service.dart';
 import 'firebase_options.dart';
+import 'providers/appearance_provider.dart';
 import 'providers/auth_provider.dart';
 
 String _defaultWidgetEventColor(String eventType, bool isAnniversary) {
@@ -156,16 +157,6 @@ Future<void> _guardedInit(
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 홈 히어로·스플래시처럼 AppBar 없이 연한 배경이 상태바까지 올라오는 화면에서도
-  // 상태바 아이콘이 보이도록 어두운 아이콘으로 고정한다. (Android: Icon, iOS: Status)
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ),
-  );
-
   // 필수: Hive + 로케일은 스플래시/라우터가 바로 의존하므로 runApp 이전에 완료.
   // Hive는 타임아웃 없이 반드시 완료해야 함 (auth 체크에 필수).
   try {
@@ -330,6 +321,31 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
   }
 
   @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  /// 색 토큰은 getter 라 위젯이 구독하지 못한다. 색이 바뀌면 화면 상태는 둔 채
+  /// 전체를 한 번 다시 그린다.
+  void _applyColors(Appearance appearance) {
+    final dark = appearance.isDark(
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    );
+    if (AppTheme.isDark == dark && AppTheme.palette == appearance.palette) {
+      return;
+    }
+    AppTheme.isDark = dark;
+    AppTheme.palette = appearance.palette;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      void rebuild(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(rebuild);
+      }
+
+      (context as Element).visitChildren(rebuild);
+    });
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
@@ -347,6 +363,7 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    _applyColors(ref.watch(appearanceProvider));
 
     return GestureDetector(
       onTap: () {
@@ -354,7 +371,7 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
       },
       child: MaterialApp.router(
         title: AppConstants.appName,
-        theme: AppTheme.lightTheme,
+        theme: AppTheme.theme,
         routerConfig: router,
         debugShowCheckedModeBanner: false,
         locale: const Locale('ko', 'KR'),
@@ -367,14 +384,17 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
         // 큰 글씨 설정은 따르되, 레이아웃이 깨지지 않는 범위로 제한한다.
         builder: (context, child) {
           final mediaQuery = MediaQuery.of(context);
-          return MediaQuery(
-            data: mediaQuery.copyWith(
-              textScaler: mediaQuery.textScaler.clamp(
-                minScaleFactor: 0.8,
-                maxScaleFactor: 1.3,
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppTheme.overlayStyle,
+            child: MediaQuery(
+              data: mediaQuery.copyWith(
+                textScaler: mediaQuery.textScaler.clamp(
+                  minScaleFactor: 0.8,
+                  maxScaleFactor: 1.3,
+                ),
               ),
+              child: child!,
             ),
-            child: child!,
           );
         },
       ),

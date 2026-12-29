@@ -3,12 +3,12 @@ import 'package:hmlove/core/holiday_utils.dart';
 import 'package:hmlove/providers/calendar_provider.dart';
 
 CalendarEvent ev(String id, String title, int month, int day) => CalendarEvent(
-      id: id,
-      title: title,
-      date: DateTime(2026, month, day),
-      eventType: 'holiday',
-      color: '#D32F2F',
-    );
+  id: id,
+  title: title,
+  date: DateTime(2026, month, day),
+  eventType: 'holiday',
+  color: '#D32F2F',
+);
 
 void main() {
   group('isObservanceDescription (구글 휴일 캘린더의 설명)', () {
@@ -23,7 +23,9 @@ void main() {
     test('기념일 설명(안내문 포함)은 기념일이다', () {
       expect(isObservanceDescription('기념일'), isTrue);
       expect(
-        isObservanceDescription('기념일\n기념일을 숨기려면 Google Calendar 설정 > 대한민국의 휴일 캘린더로 이동하세요.'),
+        isObservanceDescription(
+          '기념일\n기념일을 숨기려면 Google Calendar 설정 > 대한민국의 휴일 캘린더로 이동하세요.',
+        ),
         isTrue,
       );
       expect(isObservanceDescription('Observance'), isTrue);
@@ -47,8 +49,11 @@ void main() {
         ev('g_oct5', '쉬는 날 개천절', 10, 5),
         ev('g_oct9', '한글날', 10, 9),
       ]);
-      expect(out.map((e) => '${e.date.day}:${e.title}').toList(),
-          ['3:개천절', '5:대체공휴일(개천절)', '9:한글날']);
+      expect(out.map((e) => '${e.date.day}:${e.title}').toList(), [
+        '3:개천절',
+        '5:대체공휴일(개천절)',
+        '9:한글날',
+      ]);
     });
 
     test('같은 날 같은 이름(구글 계정 2개)은 하나', () {

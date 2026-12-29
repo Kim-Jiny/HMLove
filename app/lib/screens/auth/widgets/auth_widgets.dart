@@ -67,7 +67,7 @@ class _AuthHeroState extends State<AuthHero>
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Heartbeat(
+                Heartbeat(
                   child: Icon(
                     Icons.favorite_rounded,
                     color: AppTheme.primaryColor,
@@ -107,7 +107,7 @@ class _AuthHeroState extends State<AuthHero>
         Text(
           widget.subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             height: 1.5,
             color: AppTheme.textSecondary,
@@ -138,7 +138,6 @@ class ErrorBanner extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFFFFEEEE),
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
         ),
         child: Row(
           children: [
@@ -147,7 +146,7 @@ class ErrorBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.4,
                   fontWeight: FontWeight.w500,
@@ -241,7 +240,6 @@ class AuthPrimaryButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          boxShadow: onPressed == null ? null : AppTheme.cartoonShadow,
         ),
         child: SizedBox(
           height: 54,
@@ -250,13 +248,13 @@ class AuthPrimaryButton extends StatelessWidget {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: loading
-                  ? const SizedBox(
+                  ? SizedBox(
                       key: ValueKey('loading'),
                       width: 22,
                       height: 22,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.4,
-                        color: Colors.white,
+                        color: AppTheme.onPrimary,
                       ),
                     )
                   : Text(label, key: const ValueKey('label')),

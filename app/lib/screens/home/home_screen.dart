@@ -349,20 +349,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   ),
                   ShortcutItem(
                     label: '일기',
-                    icon: const Icon(
-                      Icons.menu_book_rounded,
-                      color: AppTheme.mint,
-                    ),
+                    icon: Icon(Icons.menu_book_rounded, color: AppTheme.mint),
                     background: AppTheme.mintSoft,
                     onTap: () => context.push('/diary'),
                   ),
                   if (!isSolo)
                     ShortcutItem(
                       label: '그림',
-                      icon: const Icon(
-                        Icons.brush_rounded,
-                        color: AppTheme.sky,
-                      ),
+                      icon: Icon(Icons.brush_rounded, color: AppTheme.sky),
                       background: AppTheme.skySoft,
                       onTap: () => context.push('/doodle'),
                     ),

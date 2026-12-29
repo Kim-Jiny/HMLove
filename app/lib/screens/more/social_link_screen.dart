@@ -136,10 +136,6 @@ class _SocialLinkScreenState extends ConsumerState<SocialLinkScreen> {
                     decoration: BoxDecoration(
                       color: AppTheme.primarySoft,
                       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                      border: Border.all(
-                        color: AppTheme.ink,
-                        width: AppTheme.outlineWidth,
-                      ),
                     ),
                     child: const Text(
                       '연동된 소셜 계정으로도 로그인할 수 있어요. '

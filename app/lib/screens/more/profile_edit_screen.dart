@@ -193,7 +193,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             onPressed: _isSaving ? null : _saveProfile,
             child: _isSaving
                 ? const CuteLoader(size: 12)
-                : const Text(
+                : Text(
                     '저장',
                     style: TextStyle(
                       color: AppTheme.primaryColor,
@@ -238,14 +238,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                         decoration: BoxDecoration(
                           color: AppTheme.primaryColor,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppTheme.ink,
-                            width: AppTheme.outlineWidth,
-                          ),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.camera_alt_rounded,
-                          color: Colors.white,
+                          color: AppTheme.onPrimary,
                           size: 16,
                         ),
                       ),
@@ -255,7 +251,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               '사진이 없으면 귀여운 기본 얼굴이 보여요',
               style: TextStyle(fontSize: 12, color: AppTheme.textHint),
             ),
@@ -276,8 +272,8 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
             TextFormField(
               initialValue: user?.email ?? '',
               readOnly: true,
-              style: const TextStyle(color: AppTheme.textSecondary),
-              decoration: const InputDecoration(
+              style: TextStyle(color: AppTheme.textSecondary),
+              decoration: InputDecoration(
                 labelText: '이메일',
                 helperText: '이메일은 변경할 수 없어요',
                 prefixIcon: Icon(Icons.email_outlined),
@@ -308,7 +304,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Align(
+            Align(
               alignment: Alignment.centerLeft,
               child: Padding(
                 padding: EdgeInsets.only(left: 4),

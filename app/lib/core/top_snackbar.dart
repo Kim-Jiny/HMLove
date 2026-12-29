@@ -41,13 +41,8 @@ void showTopSnackBar(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: isError ? AppTheme.errorColor : Colors.white,
+              color: isError ? AppTheme.errorColor : AppTheme.cardColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              border: Border.all(
-                color: AppTheme.ink,
-                width: AppTheme.outlineWidth,
-              ),
-              boxShadow: AppTheme.cartoonShadow,
             ),
             child: Row(
               children: [
@@ -55,9 +50,8 @@ void showTopSnackBar(
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: isError ? Colors.white : AppTheme.mintSoft,
+                    color: isError ? AppTheme.onPrimary : AppTheme.mintSoft,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.ink, width: 1.2),
                   ),
                   child: Icon(
                     isError ? Icons.priority_high_rounded : Icons.check_rounded,
@@ -72,7 +66,9 @@ void showTopSnackBar(
                   child: Text(
                     message,
                     style: TextStyle(
-                      color: isError ? Colors.white : AppTheme.textPrimary,
+                      color: isError
+                          ? AppTheme.onPrimary
+                          : AppTheme.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),

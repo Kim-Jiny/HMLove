@@ -196,7 +196,7 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 14,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-            color: isSelected ? Colors.white : AppTheme.textSecondary,
+            color: isSelected ? AppTheme.onPrimary : AppTheme.textSecondary,
           ),
         ),
       ),
@@ -245,7 +245,7 @@ class _FightCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     DateFormat('yyyy년 M월 d일').format(fight.date),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppTheme.textSecondary,
                     ),
@@ -262,7 +262,6 @@ class _FightCard extends StatelessWidget {
                           ? AppTheme.successColor.withValues(alpha: 0.1)
                           : AppTheme.errorColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppTheme.ink, width: 1.2),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -313,7 +312,7 @@ class _FightCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     fight.resolution!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppTheme.textPrimary,
                       height: 1.5,
@@ -332,7 +331,7 @@ class _FightCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     fight.reflection!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppTheme.textPrimary,
                       height: 1.5,
@@ -400,7 +399,7 @@ class _SectionLabel extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppTheme.primaryColor,

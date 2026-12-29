@@ -128,7 +128,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
             child: _isLoading
                 ? const Center(child: CuteLoader())
                 : _comments.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       '아직 댓글이 없어요\n첫 댓글을 남겨보세요!',
                       textAlign: TextAlign.center,
@@ -163,7 +163,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                               child: avatar == null
                                   ? Text(
                                       name.isNotEmpty ? name[0] : '?',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 12,
                                         color: AppTheme.primaryColor,
                                         fontWeight: FontWeight.bold,
@@ -199,7 +199,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                                     children: [
                                       Text(
                                         _formatTime(c.createdAt),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 11,
                                           color: AppTheme.textHint,
                                         ),
@@ -208,7 +208,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                                         const SizedBox(width: 12),
                                         GestureDetector(
                                           onTap: () => _deleteComment(c),
-                                          child: const Text(
+                                          child: Text(
                                             '삭제',
                                             style: TextStyle(
                                               fontSize: 11,
@@ -232,13 +232,8 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
           // Comment input
           Container(
             decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: AppTheme.ink,
-                  width: AppTheme.outlineWidth,
-                ),
-              ),
-              color: Colors.white,
+              border: Border(top: BorderSide.none),
+              color: AppTheme.cardColor,
             ),
             padding: EdgeInsets.fromLTRB(
               16,
@@ -254,16 +249,13 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                     focusNode: _focusNode,
                     decoration: InputDecoration(
                       hintText: '댓글 달기...',
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                         color: AppTheme.textHint,
                         fontSize: 14,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(
-                          color: AppTheme.ink,
-                          width: AppTheme.outlineWidth,
-                        ),
+                        borderSide: BorderSide.none,
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -276,10 +268,7 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                 const SizedBox(width: 4),
                 IconButton(
                   tooltip: '보내기',
-                  icon: const Icon(
-                    Icons.send_rounded,
-                    color: AppTheme.primaryColor,
-                  ),
+                  icon: Icon(Icons.send_rounded, color: AppTheme.primaryColor),
                   onPressed: _addComment,
                 ),
               ],

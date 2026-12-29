@@ -245,9 +245,9 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             bottom: 116,
             child: FloatingActionButton.small(
               heroTag: 'myLoc',
-              backgroundColor: Colors.white,
+              backgroundColor: AppTheme.cardColor,
               onPressed: _goToMyLocation,
-              child: const Icon(Icons.my_location, color: AppTheme.textPrimary),
+              child: Icon(Icons.my_location, color: AppTheme.textPrimary),
             ),
           ),
           if (_isLoading) const Center(child: CuteLoader()),
@@ -263,14 +263,9 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 top: 16,
                 bottom: MediaQuery.of(context).padding.bottom + 16,
               ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  top: BorderSide(
-                    color: AppTheme.ink,
-                    width: AppTheme.outlineWidth,
-                  ),
-                ),
+              decoration: BoxDecoration(
+                color: AppTheme.cardColor,
+                border: Border(top: BorderSide.none),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -288,7 +283,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (_isGeocoding)
-                              const Text(
+                              Text(
                                 '주소를 찾는 중...',
                                 style: TextStyle(
                                   fontSize: 14,
@@ -308,7 +303,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                             const SizedBox(height: 2),
                             Text(
                               '${_currentCenter.latitude.toStringAsFixed(5)}, ${_currentCenter.longitude.toStringAsFixed(5)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: AppTheme.textHint,
                               ),
@@ -325,7 +320,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                       onPressed: _confirmLocation,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.primaryColor,
-                        foregroundColor: Colors.white,
+                        foregroundColor: AppTheme.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

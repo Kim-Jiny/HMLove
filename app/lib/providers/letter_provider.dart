@@ -53,7 +53,8 @@ class Letter {
       writerNickname:
           writer?['nickname'] as String? ?? json['writerNickname'] as String?,
       receiverId: json['receiverId'] as String,
-      receiverNickname: receiver?['nickname'] as String? ??
+      receiverNickname:
+          receiver?['nickname'] as String? ??
           json['receiverNickname'] as String?,
       coupleId: json['coupleId'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
@@ -116,14 +117,10 @@ class LetterNotifier extends Notifier<LetterState> {
           .toList();
       state = state.copyWith(letters: letters, isLoading: false);
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '편지를 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '편지를 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
     }
   }
 
@@ -137,14 +134,10 @@ class LetterNotifier extends Notifier<LetterState> {
       final letter = Letter.fromJson(data['letter'] as Map<String, dynamic>);
       state = state.copyWith(selectedLetter: letter, isLoading: false);
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '편지를 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '편지를 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
     }
   }
 
@@ -157,12 +150,15 @@ class LetterNotifier extends Notifier<LetterState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _dio.post('/letter', data: {
-        'title': title,
-        'content': content,
-        if (deliveryDate != null)
-          'deliveryDate': deliveryDate.toIso8601String(),
-      });
+      final response = await _dio.post(
+        '/letter',
+        data: {
+          'title': title,
+          'content': content,
+          if (deliveryDate != null)
+            'deliveryDate': deliveryDate.toIso8601String(),
+        },
+      );
 
       final data = response.data as Map<String, dynamic>;
       final letter = Letter.fromJson(data['letter'] as Map<String, dynamic>);
@@ -172,15 +168,11 @@ class LetterNotifier extends Notifier<LetterState> {
       );
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '편지 작성에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '편지 작성에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -195,37 +187,38 @@ class LetterNotifier extends Notifier<LetterState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _dio.put('/letter/$id', data: {
-        'title': ?title,
-        'content': ?content,
-        if (deliveryDate != null)
-          'deliveryDate': deliveryDate.toIso8601String(),
-      });
+      final response = await _dio.put(
+        '/letter/$id',
+        data: {
+          'title': ?title,
+          'content': ?content,
+          if (deliveryDate != null)
+            'deliveryDate': deliveryDate.toIso8601String(),
+        },
+      );
 
       final data = response.data as Map<String, dynamic>;
-      final updatedLetter =
-          Letter.fromJson(data['letter'] as Map<String, dynamic>);
+      final updatedLetter = Letter.fromJson(
+        data['letter'] as Map<String, dynamic>,
+      );
       final updatedLetters = state.letters.map((letter) {
         return letter.id == id ? updatedLetter : letter;
       }).toList();
 
       state = state.copyWith(
         letters: updatedLetters,
-        selectedLetter:
-            state.selectedLetter?.id == id ? updatedLetter : state.selectedLetter,
+        selectedLetter: state.selectedLetter?.id == id
+            ? updatedLetter
+            : state.selectedLetter,
         isLoading: false,
       );
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '편지 수정에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '편지 수정에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -236,25 +229,23 @@ class LetterNotifier extends Notifier<LetterState> {
 
     try {
       await _dio.delete('/letter/$id');
-      final updatedLetters =
-          state.letters.where((letter) => letter.id != id).toList();
+      final updatedLetters = state.letters
+          .where((letter) => letter.id != id)
+          .toList();
       state = state.copyWith(
         letters: updatedLetters,
-        selectedLetter:
-            state.selectedLetter?.id == id ? null : state.selectedLetter,
+        selectedLetter: state.selectedLetter?.id == id
+            ? null
+            : state.selectedLetter,
         isLoading: false,
       );
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '편지 삭제에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '편지 삭제에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -264,22 +255,21 @@ class LetterNotifier extends Notifier<LetterState> {
     try {
       final response = await _dio.patch('/letter/$id/read');
       final data = response.data as Map<String, dynamic>;
-      final updatedLetter =
-          Letter.fromJson(data['letter'] as Map<String, dynamic>);
+      final updatedLetter = Letter.fromJson(
+        data['letter'] as Map<String, dynamic>,
+      );
       final updatedLetters = state.letters.map((letter) {
         return letter.id == id ? updatedLetter : letter;
       }).toList();
 
       state = state.copyWith(
         letters: updatedLetters,
-        selectedLetter:
-            state.selectedLetter?.id == id ? updatedLetter : null,
+        selectedLetter: state.selectedLetter?.id == id ? updatedLetter : null,
         error: null,
       );
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '읽음 처리에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '읽음 처리에 실패했습니다');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {
@@ -290,8 +280,7 @@ class LetterNotifier extends Notifier<LetterState> {
 }
 
 // Providers
-final letterProvider =
-    NotifierProvider<LetterNotifier, LetterState>(
+final letterProvider = NotifierProvider<LetterNotifier, LetterState>(
   LetterNotifier.new,
 );
 

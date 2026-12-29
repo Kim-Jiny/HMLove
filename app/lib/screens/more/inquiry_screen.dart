@@ -214,13 +214,13 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
                 avatar: Icon(
                   cat['icon'] as IconData,
                   size: 18,
-                  color: selected ? Colors.white : AppTheme.textSecondary,
+                  color: selected ? AppTheme.onPrimary : AppTheme.textSecondary,
                 ),
                 label: Text(cat['label'] as String),
                 selected: selected,
                 selectedColor: AppTheme.primaryColor,
                 labelStyle: TextStyle(
-                  color: selected ? Colors.white : AppTheme.textPrimary,
+                  color: selected ? AppTheme.onPrimary : AppTheme.textPrimary,
                   fontSize: 14,
                 ),
                 onSelected: (_) =>
@@ -268,12 +268,11 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
               decoration: BoxDecoration(
                 color: AppTheme.butterSoft,
                 borderRadius: BorderRadius.circular(AppTheme.radiusSm),
-                border: Border.all(color: AppTheme.ink, width: 1.2),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     '자동 수집 정보',
                     style: TextStyle(
                       fontSize: 11,
@@ -284,18 +283,12 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
                   const SizedBox(height: 6),
                   Text(
                     '앱 버전: $_appVersion',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppTheme.textHint),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '기기: $_deviceInfo',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppTheme.textHint),
                   ),
                 ],
               ),
@@ -309,12 +302,12 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
             child: ElevatedButton(
               onPressed: _isSubmitting ? null : _submit,
               child: _isSubmitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Colors.white,
+                        color: AppTheme.onPrimary,
                       ),
                     )
                   : const Text('문의 접수'),
@@ -472,7 +465,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                     ),
                     child: Text(
                       _categoryLabel(inq['category'] ?? ''),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppTheme.textSecondary,
                       ),
@@ -492,7 +485,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
               const SizedBox(height: 4),
               Text(
                 _formatDate(inq['createdAt']),
-                style: const TextStyle(fontSize: 12, color: AppTheme.textHint),
+                style: TextStyle(fontSize: 12, color: AppTheme.textHint),
               ),
               const SizedBox(height: 16),
               const Divider(),
@@ -518,7 +511,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(
                             Icons.support_agent,
@@ -545,7 +538,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                         const SizedBox(height: 8),
                         Text(
                           _formatDate(inq['repliedAt']),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             color: AppTheme.textHint,
                           ),
@@ -583,12 +576,12 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
           children: [
             const Sticker(StickerKind.gift, size: 72),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               '문의 내역이 없습니다',
               style: TextStyle(color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               '궁금한 점은 언제든 남겨주세요',
               style: TextStyle(fontSize: 12, color: AppTheme.textHint),
             ),
@@ -642,7 +635,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                               const SizedBox(width: 6),
                               Text(
                                 _categoryLabel(inq['category'] ?? ''),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   color: AppTheme.textHint,
                                 ),
@@ -662,7 +655,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                           const SizedBox(height: 4),
                           Text(
                             _formatDate(inq['createdAt']),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppTheme.textHint,
                             ),
@@ -671,13 +664,13 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                       ),
                     ),
                     if (inq['adminReply'] != null)
-                      const Icon(
+                      Icon(
                         Icons.chat_bubble,
                         size: 18,
                         color: AppTheme.primaryColor,
                       ),
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       color: AppTheme.textHint,
                       size: 20,

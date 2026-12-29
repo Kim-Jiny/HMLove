@@ -44,8 +44,12 @@ class Fight {
       coupleId: json['coupleId'] as String? ?? '',
       authorId: json['authorId'] as String? ?? '',
       authorNickname: author?['nickname'] as String?,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }
@@ -92,26 +96,19 @@ class FightNotifier extends Notifier<FightState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final queryParams = <String, dynamic>{
-        'isResolved': ?isResolved,
-      };
+      final queryParams = <String, dynamic>{'isResolved': ?isResolved};
 
-      final response =
-          await _dio.get('/fight', queryParameters: queryParams);
+      final response = await _dio.get('/fight', queryParameters: queryParams);
       final data = response.data as Map<String, dynamic>;
       final fights = (data['fights'] as List<dynamic>)
           .map((e) => Fight.fromJson(e as Map<String, dynamic>))
           .toList();
       state = state.copyWith(fights: fights, isLoading: false);
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '다툼 기록을 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '다툼 기록을 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
     }
   }
 
@@ -126,13 +123,16 @@ class FightNotifier extends Notifier<FightState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _dio.post('/fight', data: {
-        'date': date.toIso8601String(),
-        'reason': reason,
-        'resolution': ?resolution,
-        'reflection': ?reflection,
-        'isResolved': ?isResolved,
-      });
+      final response = await _dio.post(
+        '/fight',
+        data: {
+          'date': date.toIso8601String(),
+          'reason': reason,
+          'resolution': ?resolution,
+          'reflection': ?reflection,
+          'isResolved': ?isResolved,
+        },
+      );
 
       final data = response.data as Map<String, dynamic>;
       final fight = Fight.fromJson(data['fight'] as Map<String, dynamic>);
@@ -142,15 +142,11 @@ class FightNotifier extends Notifier<FightState> {
       );
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '다툼 기록 생성에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '다툼 기록 생성에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -167,17 +163,21 @@ class FightNotifier extends Notifier<FightState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _dio.put('/fight/$id', data: {
-        if (date != null) 'date': date.toIso8601String(),
-        'reason': ?reason,
-        'resolution': ?resolution,
-        'reflection': ?reflection,
-        'isResolved': ?isResolved,
-      });
+      final response = await _dio.put(
+        '/fight/$id',
+        data: {
+          if (date != null) 'date': date.toIso8601String(),
+          'reason': ?reason,
+          'resolution': ?resolution,
+          'reflection': ?reflection,
+          'isResolved': ?isResolved,
+        },
+      );
 
       final data = response.data as Map<String, dynamic>;
-      final updatedFight =
-          Fight.fromJson(data['fight'] as Map<String, dynamic>);
+      final updatedFight = Fight.fromJson(
+        data['fight'] as Map<String, dynamic>,
+      );
       final updatedFights = state.fights.map((fight) {
         return fight.id == id ? updatedFight : fight;
       }).toList();
@@ -185,15 +185,11 @@ class FightNotifier extends Notifier<FightState> {
       state = state.copyWith(fights: updatedFights, isLoading: false);
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '다툼 기록 수정에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '다툼 기록 수정에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -205,8 +201,9 @@ class FightNotifier extends Notifier<FightState> {
     try {
       final response = await _dio.patch('/fight/$id/resolve');
       final data = response.data as Map<String, dynamic>;
-      final updatedFight =
-          Fight.fromJson(data['fight'] as Map<String, dynamic>);
+      final updatedFight = Fight.fromJson(
+        data['fight'] as Map<String, dynamic>,
+      );
       final updatedFights = state.fights.map((fight) {
         return fight.id == id ? updatedFight : fight;
       }).toList();
@@ -214,15 +211,11 @@ class FightNotifier extends Notifier<FightState> {
       state = state.copyWith(fights: updatedFights, isLoading: false);
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '다툼 해결 처리에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '다툼 해결 처리에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -233,20 +226,17 @@ class FightNotifier extends Notifier<FightState> {
 
     try {
       await _dio.delete('/fight/$id');
-      final updatedFights =
-          state.fights.where((fight) => fight.id != id).toList();
+      final updatedFights = state.fights
+          .where((fight) => fight.id != id)
+          .toList();
       state = state.copyWith(fights: updatedFights, isLoading: false);
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '다툼 기록 삭제에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '다툼 기록 삭제에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }

@@ -127,10 +127,7 @@ class WishlistNotifier extends Notifier<WishlistState> {
       }
       return true;
     } on DioException catch (e) {
-      final message = extractDioErrorMessage(
-        e,
-        fallback: '위시리스트 추가에 실패했습니다.',
-      );
+      final message = extractDioErrorMessage(e, fallback: '위시리스트 추가에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {
@@ -162,10 +159,7 @@ class WishlistNotifier extends Notifier<WishlistState> {
       );
       return true;
     } on DioException catch (e) {
-      final message = extractDioErrorMessage(
-        e,
-        fallback: '위시리스트 수정에 실패했습니다.',
-      );
+      final message = extractDioErrorMessage(e, fallback: '위시리스트 수정에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {
@@ -188,10 +182,7 @@ class WishlistNotifier extends Notifier<WishlistState> {
       );
       return true;
     } on DioException catch (e) {
-      final message = extractDioErrorMessage(
-        e,
-        fallback: '즐겨찾기 변경에 실패했습니다.',
-      );
+      final message = extractDioErrorMessage(e, fallback: '즐겨찾기 변경에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {
@@ -214,10 +205,7 @@ class WishlistNotifier extends Notifier<WishlistState> {
       );
       return true;
     } on DioException catch (e) {
-      final message = extractDioErrorMessage(
-        e,
-        fallback: '완료 상태 변경에 실패했습니다.',
-      );
+      final message = extractDioErrorMessage(e, fallback: '완료 상태 변경에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {
@@ -235,10 +223,7 @@ class WishlistNotifier extends Notifier<WishlistState> {
       );
       return true;
     } on DioException catch (e) {
-      final message = extractDioErrorMessage(
-        e,
-        fallback: '위시리스트 삭제에 실패했습니다.',
-      );
+      final message = extractDioErrorMessage(e, fallback: '위시리스트 삭제에 실패했습니다.');
       state = state.copyWith(error: message);
       return false;
     } catch (e) {

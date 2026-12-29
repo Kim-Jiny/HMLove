@@ -408,7 +408,6 @@ class _ViewerButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: AppTheme.ink, width: 1.4),
           ),
           child: busy
               ? const Center(child: CuteLoader(size: 8))
@@ -430,11 +429,10 @@ class _Pill extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.ink, width: 1.3),
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppTheme.ink,
           fontSize: 14,
           fontWeight: FontWeight.w700,

@@ -232,10 +232,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                                 Container(
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: AppTheme.ink,
-                                      width: 1.3,
-                                    ),
                                   ),
                                   clipBehavior: Clip.antiAlias,
                                   child: CachedNetworkImage(
@@ -255,14 +251,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                                     child: Container(
                                       padding: const EdgeInsets.all(2),
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
+                                        color: AppTheme.cardColor,
                                         shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: AppTheme.ink,
-                                          width: 1.2,
-                                        ),
                                       ),
-                                      child: const Icon(
+                                      child: Icon(
                                         Icons.close_rounded,
                                         color: AppTheme.ink,
                                         size: 14,
@@ -278,7 +270,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                     ),
                   if (imageUrls.isNotEmpty) const SizedBox(height: 12),
                   if (_isUploadingImages)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.symmetric(vertical: 10),
                       child: Row(
                         children: [
@@ -302,7 +294,6 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                     decoration: BoxDecoration(
                       color: AppTheme.backgroundColor,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppTheme.ink, width: 1.3),
                     ),
                     child: TextField(
                       controller: contentController,
@@ -438,7 +429,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
       floatingActionButton: FloatingActionButton(
         onPressed: _showCreatePostSheet,
         backgroundColor: AppTheme.primaryColor,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: AppTheme.onPrimary),
       ),
     );
   }
@@ -521,7 +512,6 @@ class _AttachChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppTheme.primarySoft,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.ink, width: 1.3),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

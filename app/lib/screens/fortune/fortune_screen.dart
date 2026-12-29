@@ -201,7 +201,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
             ),
             if (_pendingGenerate) ...[
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 '처음 만들 땐 10초 정도 걸릴 수 있어요',
                 style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
               ),
@@ -233,7 +233,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   height: 1.5,
                   color: AppTheme.textSecondary,
@@ -241,7 +241,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
               ),
               if (_pendingGenerate) ...[
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   '광고는 이미 보셨으니 다시 보지 않아도 돼요',
                   style: TextStyle(fontSize: 12, color: AppTheme.mint),
                 ),
@@ -253,7 +253,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 label: const Text('다시 시도'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.lavender,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.onPrimary,
                 ),
               ),
             ],
@@ -286,7 +286,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                   ],
                 ),
               ),
-              child: const Center(
+              child: Center(
                 child: Icon(
                   Icons.auto_awesome,
                   size: 56,
@@ -295,7 +295,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
               ),
             ),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               '오늘의 운세를 확인해보세요',
               style: TextStyle(
                 fontSize: 20,
@@ -306,10 +306,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
             const SizedBox(height: 8),
             Text(
               adsRemoved ? '둘만의 특별한 운세가 기다리고 있어요' : '짧은 광고를 보고 오늘의 운세를 확인하세요',
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppTheme.textSecondary,
-              ),
+              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 32),
             if (adsRemoved)
@@ -320,7 +317,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 label: const Text('운세 확인하기'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.lavender,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.onPrimary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 32,
                     vertical: 14,
@@ -346,7 +343,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.lavender,
-                  foregroundColor: Colors.white,
+                  foregroundColor: AppTheme.onPrimary,
                   disabledBackgroundColor: AppTheme.borderColor,
                   disabledForegroundColor: AppTheme.textHint,
                   padding: const EdgeInsets.symmetric(
@@ -361,7 +358,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 padding: const EdgeInsets.only(top: 12),
                 child: TextButton(
                   onPressed: _loadRewardedAd,
-                  child: const Text(
+                  child: Text(
                     '다시 시도',
                     style: TextStyle(color: AppTheme.lavender),
                   ),
@@ -389,7 +386,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [AppTheme.lavender, AppTheme.lavender],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
@@ -414,15 +411,15 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                         painter: _CircularScorePainter(
                           score: luckyScore.toDouble(),
                           backgroundColor: Colors.white.withValues(alpha: 0.2),
-                          progressColor: Colors.white,
+                          progressColor: AppTheme.onPrimary,
                         ),
                         child: Center(
                           child: Text(
                             '$luckyScore',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 42,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                              color: AppTheme.onPrimary,
                             ),
                           ),
                         ),
@@ -431,10 +428,10 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                     const SizedBox(height: 12),
                     Text(
                       _getScoreLabel(luckyScore),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.white,
+                        color: AppTheme.onPrimary,
                       ),
                     ),
                   ],
@@ -590,7 +587,7 @@ class _FortuneCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textPrimary,
@@ -599,7 +596,7 @@ class _FortuneCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     content,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       color: AppTheme.textSecondary,
                       height: 1.5,

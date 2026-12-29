@@ -75,9 +75,7 @@ class SocialAuthService {
   static GoogleSignIn? _googleSignIn;
 
   static GoogleSignIn _google() {
-    return _googleSignIn ??= GoogleSignIn(
-      scopes: const ['email', 'profile'],
-    );
+    return _googleSignIn ??= GoogleSignIn(scopes: const ['email', 'profile']);
   }
 
   /// 카카오 SDK 초기화 — main() 에서 한 번 호출.
@@ -216,9 +214,13 @@ class SocialAuthService {
   }
 
   static String _generateNonce([int length = 32]) {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._';
+    const chars =
+        'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._';
     final rnd = Random.secure();
-    return List.generate(length, (_) => chars[rnd.nextInt(chars.length)]).join();
+    return List.generate(
+      length,
+      (_) => chars[rnd.nextInt(chars.length)],
+    ).join();
   }
 
   static String _sha256(String input) {

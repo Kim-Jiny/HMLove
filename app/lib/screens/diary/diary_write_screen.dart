@@ -137,7 +137,7 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
             onTap: _pickDate,
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.calendar_today_rounded,
                   size: 18,
                   color: AppTheme.primaryColor,
@@ -154,7 +154,7 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             '오늘 기분은?',
             style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
           ),
@@ -202,11 +202,6 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
             decoration: BoxDecoration(
               color: AppTheme.paperColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              border: Border.all(
-                color: AppTheme.ink,
-                width: AppTheme.outlineWidth,
-              ),
-              boxShadow: AppTheme.cartoonShadow,
             ),
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             child: TextField(
@@ -228,7 +223,7 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
           ),
           if (_isPrivate) ...[
             const SizedBox(height: 12),
-            const Row(
+            Row(
               children: [
                 Icon(
                   Icons.lock_rounded,

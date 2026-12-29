@@ -118,10 +118,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
           ? Center(
               child: Text(
                 _lastQuery.isEmpty ? '검색어를 입력하세요' : '검색 결과가 없습니다',
-                style: const TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 16,
-                ),
+                style: TextStyle(color: AppTheme.textSecondary, fontSize: 16),
               ),
             )
           : ListView.builder(
@@ -164,10 +161,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                   ),
                   subtitle: Text(
                     '$name · ${DateFormat('M/d a h:mm', 'ko').format(msg.createdAt)}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textHint,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppTheme.textHint),
                   ),
                 );
               },

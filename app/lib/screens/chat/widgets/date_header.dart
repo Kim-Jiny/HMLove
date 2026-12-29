@@ -19,11 +19,10 @@ class DateHeader extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppTheme.butterSoft,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppTheme.ink, width: 1.2),
           ),
           child: Text(
             DateFormat('yyyy년 M월 d일 EEEE', 'ko').format(date),
-            style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
           ),
         ),
       ),

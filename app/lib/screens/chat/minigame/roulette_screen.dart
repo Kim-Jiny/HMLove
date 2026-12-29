@@ -29,7 +29,7 @@ class _RouletteScreenState extends State<RouletteScreen>
   int _resultIndex = 0;
   List<String> _spinOptions = []; // spin 시점의 옵션 스냅샷
 
-  static const _colors = [
+  static final _colors = [
     AppTheme.primaryColor,
     AppTheme.lavender,
     AppTheme.lavender,
@@ -240,7 +240,7 @@ class _RouletteScreenState extends State<RouletteScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   // Arrow
-                  const Icon(
+                  Icon(
                     Icons.arrow_drop_down,
                     size: 40,
                     color: AppTheme.primaryColor,
@@ -263,7 +263,7 @@ class _RouletteScreenState extends State<RouletteScreen>
                   ),
                   const SizedBox(height: 24),
                   if (_phase == _RoulettePhase.result) ...[
-                    const Text(
+                    Text(
                       '결과는...',
                       style: TextStyle(
                         fontSize: 14,
@@ -273,7 +273,7 @@ class _RouletteScreenState extends State<RouletteScreen>
                     const SizedBox(height: 8),
                     Text(
                       result,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.primaryColor,

@@ -39,7 +39,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
           errorWidget: (_, _, _) => Container(
             height: 300,
             color: AppTheme.primarySoft,
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.image_not_supported_outlined,
                 color: AppTheme.textHint,
@@ -74,7 +74,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
                     fit: BoxFit.cover,
                     errorWidget: (_, _, _) => Container(
                       color: AppTheme.primarySoft,
-                      child: const Center(
+                      child: Center(
                         child: Icon(
                           Icons.image_not_supported_outlined,
                           color: AppTheme.textHint,

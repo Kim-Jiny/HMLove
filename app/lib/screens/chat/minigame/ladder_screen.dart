@@ -329,7 +329,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
     );
   }
 
-  static const _ladderColors = [
+  static final _ladderColors = [
     AppTheme.primaryColor,
     AppTheme.sky,
     AppTheme.mint,

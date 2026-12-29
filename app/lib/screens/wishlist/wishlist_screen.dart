@@ -64,7 +64,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddSheet,
         backgroundColor: AppTheme.primaryColor,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: AppTheme.onPrimary),
       ),
       body: Column(
         children: [
@@ -204,10 +204,8 @@ class _FilterChip extends StatelessWidget {
         curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryColor : Colors.white,
+          color: isSelected ? AppTheme.primaryColor : AppTheme.cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
-          boxShadow: isSelected ? AppTheme.cartoonShadow : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -218,7 +216,7 @@ class _FilterChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : AppTheme.textSecondary,
+                color: isSelected ? AppTheme.onPrimary : AppTheme.textSecondary,
               ),
             ),
           ],
@@ -268,7 +266,7 @@ class _WishCard extends StatelessWidget {
                   ),
                 ),
                 child: item.isCompleted
-                    ? const Icon(Icons.check, color: Colors.white, size: 16)
+                    ? Icon(Icons.check, color: AppTheme.onPrimary, size: 16)
                     : null,
               ),
               const SizedBox(width: 14),
@@ -292,7 +290,7 @@ class _WishCard extends StatelessWidget {
                           ),
                           child: Text(
                             item.category.label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: AppTheme.primaryColor,
@@ -319,7 +317,7 @@ class _WishCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         item.memo!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppTheme.textSecondary,
                         ),
@@ -435,7 +433,7 @@ class _AddWishSheetState extends State<_AddWishSheet> {
                 selected: selected,
                 selectedColor: AppTheme.primaryColor,
                 labelStyle: TextStyle(
-                  color: selected ? Colors.white : AppTheme.textSecondary,
+                  color: selected ? AppTheme.onPrimary : AppTheme.textSecondary,
                   fontSize: 14,
                 ),
                 onSelected: (v) => setState(() => _category = cat),

@@ -34,7 +34,7 @@ class DoodleCanvasScreen extends ConsumerStatefulWidget {
 }
 
 class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
-  static const _palette = <Color>[
+  static final _palette = <Color>[
     Color(0xFF333333),
     AppTheme.primaryColor,
     AppTheme.errorColor,
@@ -208,7 +208,7 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Text(
+                : Text(
                     '보내기',
                     style: TextStyle(
                       color: AppTheme.primaryColor,
@@ -235,11 +235,6 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: AppTheme.ink,
-                          width: AppTheme.outlineWidth,
-                        ),
-                        boxShadow: AppTheme.cartoonShadow,
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(20),
@@ -374,7 +369,6 @@ class _QuietSendOption extends StatelessWidget {
         decoration: BoxDecoration(
           color: value ? AppTheme.lavenderSoft : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
         ),
         child: Row(
           children: [
@@ -401,7 +395,7 @@ class _QuietSendOption extends StatelessWidget {
                     value
                         ? '알림 없이 위젯만 바꿔요. 상대 기기 상태에 따라 반영이 늦을 수 있어요'
                         : '켜면 알림 없이 상대 위젯에만 보여요',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       height: 1.4,
                       color: AppTheme.textSecondary,

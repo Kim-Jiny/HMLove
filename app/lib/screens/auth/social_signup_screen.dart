@@ -114,7 +114,7 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
             onPressed: () => context.go('/login'),
           ),
         ),
-        body: const Center(
+        body: Center(
           child: Text(
             '가입 정보가 만료되었어요. 다시 시도해주세요.',
             style: TextStyle(color: AppTheme.textSecondary),
@@ -159,11 +159,10 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
                     decoration: BoxDecoration(
                       color: AppTheme.primarySoft,
                       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                      border: Border.all(color: AppTheme.ink, width: 1.3),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.email_outlined,
                           size: 18,
                           color: AppTheme.primaryColor,

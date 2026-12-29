@@ -23,13 +23,19 @@ class DeviceCalendarService {
   static Future<bool> hasPermission() async {
     try {
       final result = await _plugin.hasPermissions();
-      debugPrint('[DeviceCalendar] hasPermissions: isSuccess=${result.isSuccess}, data=${result.data}');
+      debugPrint(
+        '[DeviceCalendar] hasPermissions: isSuccess=${result.isSuccess}, data=${result.data}',
+      );
       if (result.isSuccess && (result.data ?? false)) return true;
 
       // fallback: 실제로 캘린더 접근 가능한지 확인
       final calendars = await _plugin.retrieveCalendars();
-      if (calendars.isSuccess && calendars.data != null && calendars.data!.isNotEmpty) {
-        debugPrint('[DeviceCalendar] hasPermission fallback: calendars accessible');
+      if (calendars.isSuccess &&
+          calendars.data != null &&
+          calendars.data!.isNotEmpty) {
+        debugPrint(
+          '[DeviceCalendar] hasPermission fallback: calendars accessible',
+        );
         return true;
       }
     } catch (e) {
@@ -43,13 +49,19 @@ class DeviceCalendarService {
     try {
       // 1. 플러그인 권한 요청
       final result = await _plugin.requestPermissions();
-      debugPrint('[DeviceCalendar] requestPermissions: isSuccess=${result.isSuccess}, data=${result.data}');
+      debugPrint(
+        '[DeviceCalendar] requestPermissions: isSuccess=${result.isSuccess}, data=${result.data}',
+      );
       if (result.isSuccess && (result.data ?? false)) return true;
 
       // 2. fallback: 실제 캘린더 접근 확인 (일부 기기에서 플러그인 API가 부정확)
       final calendars = await _plugin.retrieveCalendars();
-      if (calendars.isSuccess && calendars.data != null && calendars.data!.isNotEmpty) {
-        debugPrint('[DeviceCalendar] requestPermission fallback: calendars accessible');
+      if (calendars.isSuccess &&
+          calendars.data != null &&
+          calendars.data!.isNotEmpty) {
+        debugPrint(
+          '[DeviceCalendar] requestPermission fallback: calendars accessible',
+        );
         return true;
       }
     } catch (e) {
@@ -66,7 +78,9 @@ class DeviceCalendarService {
       if (result.isSuccess && result.data != null) {
         return result.data!.where((c) => c.id != null).toList();
       }
-      debugPrint('[DeviceCalendar] getCalendars: isSuccess=${result.isSuccess}, errors=${result.errors}');
+      debugPrint(
+        '[DeviceCalendar] getCalendars: isSuccess=${result.isSuccess}, errors=${result.errors}',
+      );
     } catch (e) {
       debugPrint('[DeviceCalendar] getCalendars error: $e');
     }
@@ -96,19 +110,41 @@ class DeviceCalendarService {
   /// `isReadOnly` 가 null로 오는 OEM(샤오미·일부 삼성 등)도 있어 명시적으로
   /// `false`인 경우만 배제한다 (null은 통과).
   static const _holidayKeywords = [
-    'holiday', 'holidays', 'public holiday',
-    '공휴일', '휴일',
-    '祝日', '祝祭日', '節日', '节日',
-    'feriado', 'feriados', 'feriados nacionales',
-    'férié', 'fériés', 'jour férié', 'jours fériés',
-    'feiertag', 'feiertage',
-    'festivo', 'festivi', 'festività',
-    'helgdag', 'helgdagar', 'helligdag', 'helligdage',
-    'święto', 'święta',
-    'feestdag', 'feestdagen',
-    'праздник', 'праздники',
-    'חג', 'חגים',
-    'hari libur', 'hari raya',
+    'holiday',
+    'holidays',
+    'public holiday',
+    '공휴일',
+    '휴일',
+    '祝日',
+    '祝祭日',
+    '節日',
+    '节日',
+    'feriado',
+    'feriados',
+    'feriados nacionales',
+    'férié',
+    'fériés',
+    'jour férié',
+    'jours fériés',
+    'feiertag',
+    'feiertage',
+    'festivo',
+    'festivi',
+    'festività',
+    'helgdag',
+    'helgdagar',
+    'helligdag',
+    'helligdage',
+    'święto',
+    'święta',
+    'feestdag',
+    'feestdagen',
+    'праздник',
+    'праздники',
+    'חג',
+    'חגים',
+    'hari libur',
+    'hari raya',
     'วันหยุด',
     'ngày lễ',
   ];
@@ -320,18 +356,22 @@ class DeviceCalendarService {
   }
 
   static Future<void> saveEventMapping(
-      String appEventId, String deviceEventId) async {
+    String appEventId,
+    String deviceEventId,
+  ) async {
     final box = Hive.box(AppConstants.authBox);
-    final map =
-        Map<String, String>.from(box.get('deviceEventMap', defaultValue: {}) as Map);
+    final map = Map<String, String>.from(
+      box.get('deviceEventMap', defaultValue: {}) as Map,
+    );
     map[appEventId] = deviceEventId;
     await box.put('deviceEventMap', map);
   }
 
   static Future<void> deleteEventMapping(String appEventId) async {
     final box = Hive.box(AppConstants.authBox);
-    final map =
-        Map<String, String>.from(box.get('deviceEventMap', defaultValue: {}) as Map);
+    final map = Map<String, String>.from(
+      box.get('deviceEventMap', defaultValue: {}) as Map,
+    );
     map.remove(appEventId);
     await box.put('deviceEventMap', map);
   }
@@ -358,10 +398,13 @@ class DeviceCalendarService {
 
   /// 해당 월의 동기화된 앱 이벤트 ID 목록 저장
   static Future<void> saveSyncedIdsForMonth(
-      String yearMonth, List<String> ids) async {
+    String yearMonth,
+    List<String> ids,
+  ) async {
     final box = Hive.box(AppConstants.authBox);
     final map = Map<String, dynamic>.from(
-        box.get('deviceSyncMonthMap', defaultValue: {}) as Map);
+      box.get('deviceSyncMonthMap', defaultValue: {}) as Map,
+    );
     map[yearMonth] = ids;
     await box.put('deviceSyncMonthMap', map);
   }

@@ -19,7 +19,7 @@ class IconBadge extends StatelessWidget {
   });
 
   /// 자주 쓰는 파스텔 조합.
-  const IconBadge.rose(IconData icon, {Key? key, double size = 48})
+  IconBadge.rose(IconData icon, {Key? key, double size = 48})
     : this(
         key: key,
         icon: icon,
@@ -27,7 +27,7 @@ class IconBadge extends StatelessWidget {
         background: AppTheme.primarySoft,
         size: size,
       );
-  const IconBadge.lavender(IconData icon, {Key? key, double size = 48})
+  IconBadge.lavender(IconData icon, {Key? key, double size = 48})
     : this(
         key: key,
         icon: icon,
@@ -35,7 +35,7 @@ class IconBadge extends StatelessWidget {
         background: AppTheme.lavenderSoft,
         size: size,
       );
-  const IconBadge.mint(IconData icon, {Key? key, double size = 48})
+  IconBadge.mint(IconData icon, {Key? key, double size = 48})
     : this(
         key: key,
         icon: icon,
@@ -43,7 +43,7 @@ class IconBadge extends StatelessWidget {
         background: AppTheme.mintSoft,
         size: size,
       );
-  const IconBadge.peach(IconData icon, {Key? key, double size = 48})
+  IconBadge.peach(IconData icon, {Key? key, double size = 48})
     : this(
         key: key,
         icon: icon,
@@ -51,7 +51,7 @@ class IconBadge extends StatelessWidget {
         background: AppTheme.peachSoft,
         size: size,
       );
-  const IconBadge.sky(IconData icon, {Key? key, double size = 48})
+  IconBadge.sky(IconData icon, {Key? key, double size = 48})
     : this(
         key: key,
         icon: icon,
@@ -59,7 +59,7 @@ class IconBadge extends StatelessWidget {
         background: AppTheme.skySoft,
         size: size,
       );
-  const IconBadge.butter(IconData icon, {Key? key, double size = 48})
+  IconBadge.butter(IconData icon, {Key? key, double size = 48})
     : this(
         key: key,
         icon: icon,
@@ -76,7 +76,6 @@ class IconBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(size * 0.34),
-        border: Border.all(color: AppTheme.ink, width: 1.4),
       ),
       child: Icon(icon, color: color, size: size * 0.5),
     );
@@ -134,10 +133,7 @@ class SoftTile extends StatelessWidget {
                 ),
               ),
               trailing ??
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppTheme.textHint,
-                  ),
+                  Icon(Icons.chevron_right_rounded, color: AppTheme.textHint),
             ],
           ),
         ),
@@ -161,7 +157,6 @@ class CartoonShadow extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppTheme.radiusMd + 4),
-            boxShadow: AppTheme.cartoonShadow,
           ),
           // 안쪽 Card 의 기본 마진은 이 위젯이 대신 가진다.
           child: Theme(
@@ -200,7 +195,6 @@ class CartoonCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTheme.radiusMd + 4),
-          boxShadow: AppTheme.cartoonShadow,
         ),
         child: Theme(
           data: theme.copyWith(

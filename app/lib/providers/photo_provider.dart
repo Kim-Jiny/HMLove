@@ -35,7 +35,8 @@ class Photo {
   });
 
   factory Photo.fromJson(Map<String, dynamic> json) {
-    final imageUrl = (json['imageUrl'] ?? json['thumbnailUrl']) as String? ?? '';
+    final imageUrl =
+        (json['imageUrl'] ?? json['thumbnailUrl']) as String? ?? '';
     final createdAtRaw = json['createdAt'] ?? json['takenAt'];
     final updatedAtRaw = json['updatedAt'];
 
@@ -126,21 +127,17 @@ class PhotoNotifier extends Notifier<PhotoState> {
         if (to != null) 'to': to.toIso8601String(),
       };
 
-      final response =
-          await _dio.get('/photo', queryParameters: queryParams);
+      final response = await _dio.get('/photo', queryParameters: queryParams);
       final data = response.data as Map<String, dynamic>;
       final photos = (data['photos'] as List<dynamic>)
-          .map((e) => Photo.fromJson(e as Map<String, dynamic>)).toList();
+          .map((e) => Photo.fromJson(e as Map<String, dynamic>))
+          .toList();
       state = state.copyWith(photos: photos, isLoading: false);
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '사진을 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '사진을 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
     }
   }
 
@@ -152,17 +149,14 @@ class PhotoNotifier extends Notifier<PhotoState> {
       final response = await _dio.get('/photo/map');
       final data = response.data as Map<String, dynamic>;
       final mapPhotos = (data['photos'] as List<dynamic>)
-          .map((e) => Photo.fromJson(e as Map<String, dynamic>)).toList();
+          .map((e) => Photo.fromJson(e as Map<String, dynamic>))
+          .toList();
       state = state.copyWith(mapPhotos: mapPhotos, isLoading: false);
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '지도 사진을 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '지도 사진을 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
     }
   }
 
@@ -192,9 +186,7 @@ class PhotoNotifier extends Notifier<PhotoState> {
       final response = await _dio.post(
         '/photo',
         data: formData,
-        options: Options(
-          contentType: 'multipart/form-data',
-        ),
+        options: Options(contentType: 'multipart/form-data'),
       );
 
       final data = response.data as Map<String, dynamic>;
@@ -209,15 +201,11 @@ class PhotoNotifier extends Notifier<PhotoState> {
       );
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '사진 업로드에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '사진 업로드에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -228,10 +216,12 @@ class PhotoNotifier extends Notifier<PhotoState> {
 
     try {
       await _dio.delete('/photo/$id');
-      final updatedPhotos =
-          state.photos.where((photo) => photo.id != id).toList();
-      final updatedMapPhotos =
-          state.mapPhotos.where((photo) => photo.id != id).toList();
+      final updatedPhotos = state.photos
+          .where((photo) => photo.id != id)
+          .toList();
+      final updatedMapPhotos = state.mapPhotos
+          .where((photo) => photo.id != id)
+          .toList();
       state = state.copyWith(
         photos: updatedPhotos,
         mapPhotos: updatedMapPhotos,
@@ -239,15 +229,11 @@ class PhotoNotifier extends Notifier<PhotoState> {
       );
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '사진 삭제에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '사진 삭제에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }

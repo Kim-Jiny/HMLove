@@ -12,9 +12,9 @@ class PokeState {
   const PokeState({this.isSending = false, this.lastSentAt});
 
   PokeState copyWith({bool? isSending, DateTime? lastSentAt}) => PokeState(
-        isSending: isSending ?? this.isSending,
-        lastSentAt: lastSentAt ?? this.lastSentAt,
-      );
+    isSending: isSending ?? this.isSending,
+    lastSentAt: lastSentAt ?? this.lastSentAt,
+  );
 }
 
 /// 보낸 결과. [error] 가 null 이면 성공.
@@ -42,7 +42,8 @@ class PokeNotifier extends Notifier<PokeState> {
     final last = state.lastSentAt;
     if (state.isSending ||
         (last != null &&
-            DateTime.now().difference(last) < const Duration(milliseconds: 1500))) {
+            DateTime.now().difference(last) <
+                const Duration(milliseconds: 1500))) {
       return const PokeResult.fail('조금만 천천히 보내주세요');
     }
     state = state.copyWith(isSending: true);

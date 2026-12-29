@@ -20,7 +20,7 @@ Future<PokeKind?> showPokePickerSheet(BuildContext context) {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               '고르면 바로 상대에게 콕이 가요',
               style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
             ),

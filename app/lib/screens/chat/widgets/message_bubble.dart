@@ -77,7 +77,7 @@ class MessageBubble extends StatelessWidget {
                       )
                     else ...[
                       if (message.isRead)
-                        const Text(
+                        Text(
                           '읽음',
                           style: TextStyle(
                             fontSize: 11,
@@ -95,10 +95,7 @@ class MessageBubble extends StatelessWidget {
                     ],
                     Text(
                       DateFormat('a h:mm', 'ko').format(message.createdAt),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textHint,
-                      ),
+                      style: TextStyle(fontSize: 11, color: AppTheme.textHint),
                     ),
                   ],
                 ),
@@ -127,7 +124,7 @@ class MessageBubble extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: isMe ? AppTheme.primarySoft : Colors.white,
+                    color: isMe ? AppTheme.primarySoft : AppTheme.cardColor,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(16),
                       topRight: const Radius.circular(16),
@@ -174,10 +171,7 @@ class MessageBubble extends StatelessWidget {
                       ),
                     Text(
                       DateFormat('a h:mm', 'ko').format(message.createdAt),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppTheme.textHint,
-                      ),
+                      style: TextStyle(fontSize: 11, color: AppTheme.textHint),
                     ),
                   ],
                 ),

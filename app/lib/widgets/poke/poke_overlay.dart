@@ -109,7 +109,7 @@ class _PokeOverlayState extends State<_PokeOverlay>
                         const SizedBox(height: 16),
                         Text(
                           widget.senderName,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textSecondary,
@@ -118,7 +118,7 @@ class _PokeOverlayState extends State<_PokeOverlay>
                         const SizedBox(height: 4),
                         Text(
                           '${widget.kind.label}!',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 30,
                             fontWeight: FontWeight.w800,
                             color: AppTheme.primaryColor,

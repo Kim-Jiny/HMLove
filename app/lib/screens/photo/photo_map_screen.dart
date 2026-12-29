@@ -108,7 +108,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                         width: double.infinity,
                         height: 200,
                         color: AppTheme.primaryLight.withValues(alpha: 0.1),
-                        child: const Center(
+                        child: Center(
                           child: CircularProgressIndicator(
                             color: AppTheme.primaryColor,
                           ),
@@ -118,7 +118,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                         width: double.infinity,
                         height: 200,
                         color: AppTheme.primaryLight.withValues(alpha: 0.1),
-                        child: const Icon(
+                        child: Icon(
                           Icons.broken_image_outlined,
                           size: 48,
                           color: AppTheme.textHint,
@@ -129,7 +129,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                       width: double.infinity,
                       height: 200,
                       color: AppTheme.primaryLight.withValues(alpha: 0.1),
-                      child: const Icon(
+                      child: Icon(
                         Icons.photo,
                         size: 48,
                         color: AppTheme.textHint,
@@ -150,7 +150,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
             // Date
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.calendar_today_outlined,
                   size: 14,
                   color: AppTheme.textSecondary,
@@ -160,10 +160,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                   photo.createdAt != null
                       ? DateFormat('yyyy년 M월 d일').format(photo.createdAt!)
                       : '',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
                 ),
               ],
             ),
@@ -172,7 +169,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
             if (photo.address != null && photo.address!.isNotEmpty)
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
                     size: 14,
                     color: AppTheme.textSecondary,
@@ -181,7 +178,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                   Expanded(
                     child: Text(
                       photo.address!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: AppTheme.textSecondary,
                       ),
@@ -234,7 +231,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, captionController.text),
-              child: const Text(
+              child: Text(
                 '업로드',
                 style: TextStyle(
                   color: AppTheme.primaryColor,
@@ -288,7 +285,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
             if (photos.isNotEmpty)
               Text(
                 '${photos.length}개의 추억',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.normal,
                   color: AppTheme.textSecondary,
@@ -373,7 +370,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                   fit: BoxFit.cover,
                   placeholder: (context, url) => Container(
                     color: AppTheme.primaryLight.withValues(alpha: 0.1),
-                    child: const Center(
+                    child: Center(
                       child: SizedBox(
                         width: 20,
                         height: 20,
@@ -386,7 +383,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                   ),
                   errorWidget: (context, url, error) => Container(
                     color: AppTheme.primaryLight.withValues(alpha: 0.1),
-                    child: const Icon(
+                    child: Icon(
                       Icons.broken_image_outlined,
                       color: AppTheme.textHint,
                     ),
@@ -394,7 +391,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                 )
               : Container(
                   color: AppTheme.primaryLight.withValues(alpha: 0.1),
-                  child: const Icon(Icons.photo, color: AppTheme.textHint),
+                  child: Icon(Icons.photo, color: AppTheme.textHint),
                 ),
         );
       },
@@ -420,7 +417,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
                   ? CachedNetworkImage(
                       imageUrl: photo.imageUrl!,
                       fit: BoxFit.contain,
-                      placeholder: (context, url) => const Center(
+                      placeholder: (context, url) => Center(
                         child: CircularProgressIndicator(
                           color: AppTheme.primaryColor,
                         ),
@@ -446,14 +443,14 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
               color: AppTheme.primaryLight.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.photo_camera_outlined,
               size: 40,
               color: AppTheme.primaryColor,
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             '아직 추억이 없어요',
             style: TextStyle(
               fontSize: 18,
@@ -462,7 +459,7 @@ class _PhotoMapScreenState extends ConsumerState<PhotoMapScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             '사진을 올려 우리만의 지도를 채워보세요',
             style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
           ),

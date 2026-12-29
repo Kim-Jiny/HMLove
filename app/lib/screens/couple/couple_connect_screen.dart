@@ -166,7 +166,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
               await ref.read(authProvider.notifier).logout();
               if (context.mounted) context.go('/login');
             },
-            child: const Text(
+            child: Text(
               '로그아웃',
               style: TextStyle(color: AppTheme.textSecondary),
             ),
@@ -183,11 +183,11 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                 child: Container(
                   width: 96,
                   height: 96,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppTheme.primarySoft,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.favorite_rounded,
                     size: 44,
                     color: AppTheme.primaryColor,
@@ -206,7 +206,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 '상대방이 아직 앱을 설치하지 않았어도\n먼저 시작해서 기록을 남길 수 있어요.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -243,7 +243,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: _showCreateView
-                                  ? Colors.white
+                                  ? AppTheme.onPrimary
                                   : AppTheme.textSecondary,
                             ),
                           ),
@@ -267,7 +267,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: !_showCreateView
-                                  ? Colors.white
+                                  ? AppTheme.onPrimary
                                   : AppTheme.textSecondary,
                             ),
                           ),
@@ -290,7 +290,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle,
                         color: AppTheme.primaryColor,
                         size: 48,
@@ -304,7 +304,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         '상대방에게 아래 초대 코드를 보내주세요',
                         style: TextStyle(
                           fontSize: 14,
@@ -318,7 +318,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                           vertical: 16,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppTheme.cardColor,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -326,7 +326,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                           children: [
                             Text(
                               coupleState.generatedInviteCode!,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                                 color: AppTheme.primaryColor,
@@ -336,7 +336,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                             const SizedBox(width: 12),
                             IconButton(
                               tooltip: '복사',
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.copy,
                                 color: AppTheme.primaryColor,
                               ),
@@ -353,7 +353,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         '상대방이 연결하면 자동으로 시작됩니다',
                         style: TextStyle(
                           fontSize: 12,
@@ -389,11 +389,11 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                     decoration: BoxDecoration(
                       border: Border.all(color: AppTheme.borderColor),
                       borderRadius: BorderRadius.circular(12),
-                      color: Colors.white,
+                      color: AppTheme.cardColor,
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.calendar_today_outlined,
                           color: AppTheme.primaryColor,
                         ),
@@ -403,7 +403,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                           style: const TextStyle(fontSize: 16),
                         ),
                         const Spacer(),
-                        const Icon(
+                        Icon(
                           Icons.arrow_drop_down,
                           color: AppTheme.textSecondary,
                         ),
@@ -419,12 +419,12 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                         ? null
                         : _handleCreateCouple,
                     child: coupleState.isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppTheme.onPrimary,
                             ),
                           )
                         : const Text('커플 만들기'),
@@ -462,12 +462,12 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                   child: ElevatedButton(
                     onPressed: coupleState.isLoading ? null : _handleJoinCouple,
                     child: coupleState.isLoading
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppTheme.onPrimary,
                             ),
                           )
                         : const Text('연결하기'),
@@ -493,7 +493,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                   ),
                   const SizedBox(height: 12),
                 ] else ...[
-                  const Row(
+                  Row(
                     children: [
                       Expanded(child: Divider()),
                       Padding(
@@ -521,7 +521,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   '일기·편지·일정을 먼저 남겨두고,\n더보기에서 언제든 상대방을 초대할 수 있어요.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -536,10 +536,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                 const SizedBox(height: 16),
                 Text(
                   coupleState.error!,
-                  style: const TextStyle(
-                    color: AppTheme.errorColor,
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: AppTheme.errorColor, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -558,7 +555,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
+                Text(
                   '이미 생성한 커플이 있습니다.\n해제 후 다시 시도해주세요.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
@@ -570,7 +567,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
                   label: const Text('기존 커플 해제'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppTheme.errorColor,
-                    side: const BorderSide(color: AppTheme.errorColor),
+                    side: BorderSide(color: AppTheme.errorColor),
                   ),
                 ),
               ],

@@ -78,10 +78,13 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen>
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _write(),
         backgroundColor: AppTheme.primaryColor,
-        icon: const Icon(Icons.edit_rounded, color: Colors.white),
-        label: const Text(
+        icon: Icon(Icons.edit_rounded, color: AppTheme.onPrimary),
+        label: Text(
           '쓰기',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+          style: TextStyle(
+            color: AppTheme.onPrimary,
+            fontWeight: FontWeight.w800,
+          ),
         ),
       ),
       body: TabBarView(
@@ -215,7 +218,7 @@ class _DiaryCard extends StatelessWidget {
                               if (entry.mood != null)
                                 moodLabels[entry.mood] ?? '',
                             ].join(' · '),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               color: AppTheme.textSecondary,
                             ),

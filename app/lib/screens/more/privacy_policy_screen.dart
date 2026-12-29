@@ -57,7 +57,7 @@ class _PrivacyPolicyScreenState extends ConsumerState<PrivacyPolicyScreen> {
                   const SizedBox(height: 12),
                   Text(
                     _error!,
-                    style: const TextStyle(color: AppTheme.textSecondary),
+                    style: TextStyle(color: AppTheme.textSecondary),
                   ),
                   const SizedBox(height: 16),
                   TextButton(
@@ -80,35 +80,35 @@ class _PrivacyPolicyScreenState extends ConsumerState<PrivacyPolicyScreen> {
                 if (href != null) launchUrl(Uri.parse(href));
               },
               styleSheet: MarkdownStyleSheet(
-                h1: const TextStyle(
+                h1: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.ink,
                   height: 2,
                 ),
-                h2: const TextStyle(
+                h2: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.ink,
                   height: 2.5,
                 ),
-                h3: const TextStyle(
+                h3: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textPrimary,
                   height: 2.2,
                 ),
-                p: const TextStyle(
+                p: TextStyle(
                   fontSize: 14,
                   height: 1.8,
                   color: AppTheme.textPrimary,
                 ),
-                listBullet: const TextStyle(
+                listBullet: TextStyle(
                   fontSize: 14,
                   height: 1.8,
                   color: AppTheme.textPrimary,
                 ),
-                a: const TextStyle(
+                a: TextStyle(
                   fontSize: 14,
                   color: AppTheme.primaryColor,
                   decoration: TextDecoration.underline,

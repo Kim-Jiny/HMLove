@@ -547,10 +547,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           Center(
             child: Text(
               '${chatState.currentSearchIndex + 1}/${chatState.searchResults.length}',
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppTheme.textSecondary,
-              ),
+              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
             ),
           ),
           IconButton(
@@ -574,7 +571,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             },
           ),
         ] else if (_searchController.text.isNotEmpty && !chatState.isSearching)
-          const Center(
+          Center(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Text(
@@ -871,7 +868,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 children: [
                   Text(partnerName),
                   if (!chatState.isConnected)
-                    const Text(
+                    Text(
                       '연결 중…',
                       style: TextStyle(
                         fontSize: 11,
@@ -880,7 +877,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       ),
                     )
                   else if (isPartnerOnline)
-                    const Text(
+                    Text(
                       '온라인',
                       style: TextStyle(
                         fontSize: 11,
@@ -903,7 +900,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           // Messages List
           Expanded(
             child: messages.isEmpty && !chatState.isLoading
-                ? const Center(
+                ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -942,7 +939,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     itemBuilder: (context, index) {
                       // Loading indicator at the end (oldest messages)
                       if (index == messages.length) {
-                        return const Center(
+                        return Center(
                           child: Padding(
                             padding: EdgeInsets.all(16),
                             child: CircularProgressIndicator(
@@ -1043,7 +1040,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
               alignment: Alignment.centerLeft,
-              child: const Text(
+              child: Text(
                 '상대방이 입력 중...',
                 style: TextStyle(
                   fontSize: 12,
@@ -1079,8 +1076,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         : MediaQuery.of(context).padding.bottom + 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: const Border(
+                    color: AppTheme.cardColor,
+                    border: Border(
                       top: BorderSide(
                         color: AppTheme.softOutline,
                         width: AppTheme.outlineWidth,
@@ -1139,7 +1136,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       const SizedBox(width: 4),
                       IconButton(
                         tooltip: '보내기',
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.send_rounded,
                           color: AppTheme.primaryColor,
                         ),
@@ -1157,7 +1154,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                       top: 16,
                       bottom: MediaQuery.of(context).padding.bottom + 16,
                     ),
-                    decoration: const BoxDecoration(color: Colors.white),
+                    decoration: BoxDecoration(color: AppTheme.cardColor),
                     child: Column(
                       children: [
                         Row(
@@ -1257,17 +1254,13 @@ class _AttachButtonExpanded extends StatelessWidget {
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.18),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppTheme.ink, width: 1.3),
               ),
               child: Icon(icon, color: color, size: 26),
             ),
             const SizedBox(height: 8),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppTheme.textSecondary,
-              ),
+              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
           ],
         ),

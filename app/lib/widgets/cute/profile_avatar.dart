@@ -41,8 +41,6 @@ class ProfileAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AppTheme.primarySoft,
-        border: Border.all(color: AppTheme.ink, width: AppTheme.outlineWidth),
-        boxShadow: AppTheme.cartoonShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: imageUrl != null

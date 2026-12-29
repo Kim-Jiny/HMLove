@@ -68,7 +68,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
         ),
       ],
     );
@@ -214,7 +214,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       color: AppTheme.primarySoft,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text(
+                    child: Text(
                       '자동',
                       style: TextStyle(
                         fontSize: 11,
@@ -450,12 +450,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             }
                           },
                     child: isSubmitting
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 16,
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: AppTheme.onPrimary,
                             ),
                           )
                         : const Text('수정'),
@@ -656,12 +656,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                         }
                                       },
                                 child: isSubmitting
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 16,
                                         height: 16,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Colors.white,
+                                          color: AppTheme.onPrimary,
                                         ),
                                       )
                                     : const Text('추가'),
@@ -737,22 +737,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   // 누르면 바뀔 형식이 아니라 지금 보고 있는 형식을 적는다.
                   formatButtonShowsNext: false,
                   titleCentered: true,
-                  titleTextStyle: const TextStyle(
+                  titleTextStyle: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.ink,
                   ),
-                  formatButtonTextStyle: const TextStyle(
+                  formatButtonTextStyle: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.ink,
                   ),
                   formatButtonDecoration: BoxDecoration(
                     color: AppTheme.primarySoft,
-                    border: Border.all(
-                      color: AppTheme.ink,
-                      width: AppTheme.outlineWidth,
-                    ),
                     borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                 ),
@@ -765,20 +761,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       width: 1.5,
                     ),
                   ),
-                  todayTextStyle: const TextStyle(
+                  todayTextStyle: TextStyle(
                     color: AppTheme.ink,
                     fontWeight: FontWeight.bold,
                   ),
                   selectedDecoration: BoxDecoration(
                     color: AppTheme.primaryColor,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppTheme.ink,
-                      width: AppTheme.outlineWidth,
-                    ),
                   ),
-                  selectedTextStyle: const TextStyle(
-                    color: Colors.white,
+                  selectedTextStyle: TextStyle(
+                    color: AppTheme.onPrimary,
                     fontWeight: FontWeight.bold,
                   ),
                   markersMaxCount: 0, // 기본 마커 숨김 (커스텀 사용)
@@ -790,7 +782,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     return Center(
                       child: Text(
                         '${day.day}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppTheme.errorColor,
                           fontWeight: FontWeight.w600,
                         ),
@@ -814,7 +806,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         alignment: Alignment.center,
                         child: Text(
                           '${day.day}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppTheme.errorColor,
                             fontWeight: FontWeight.bold,
                           ),
@@ -897,7 +889,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 _buildLegend(AppTheme.peach, '피드'),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
+                  children: [
                     Text('\u2764\uFE0F', style: TextStyle(fontSize: 8)),
                     SizedBox(width: 4),
                     Text(
@@ -920,7 +912,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
           // Loading indicator
           if (calendarState.isLoading)
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               color: AppTheme.primaryColor,
               backgroundColor: Colors.transparent,
             ),
@@ -943,7 +935,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                             const SizedBox(width: 6),
                             Text(
                               mood.nickname,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppTheme.textSecondary,
                               ),
@@ -998,7 +990,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     _selectedDay != null
                         ? '${DateFormat('M월 d일').format(_selectedDay!)}에 일정이 없습니다'
                         : '날짜를 선택하세요',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppTheme.textSecondary,
                       fontSize: 14,
                     ),
@@ -1093,7 +1085,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                       color: AppTheme.primarySoft,
                       borderRadius: BorderRadius.circular(4),
                     ),
-                    child: const Text(
+                    child: Text(
                       '자동',
                       style: TextStyle(
                         fontSize: 11,
@@ -1114,18 +1106,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               children: [
                 Text(
                   DateFormat('M/d').format(event.date),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                 ),
                 if (event.repeatType != null && event.repeatType != 'NONE')
                   Text(
                     event.repeatType == 'YEARLY' ? '매년' : '매월',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppTheme.textHint,
-                    ),
+                    style: TextStyle(fontSize: 11, color: AppTheme.textHint),
                   ),
               ],
             ),

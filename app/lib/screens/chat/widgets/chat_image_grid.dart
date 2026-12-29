@@ -50,7 +50,7 @@ class ChatImageGrid extends StatelessWidget {
                 color: isMe
                     ? Colors.pink.shade200.withValues(alpha: 0.3)
                     : AppTheme.borderColor,
-                child: const Center(
+                child: Center(
                   child: SizedBox(
                     width: 24,
                     height: 24,
@@ -63,7 +63,7 @@ class ChatImageGrid extends StatelessWidget {
               ),
               errorWidget: (_, _, _) => Container(
                 color: AppTheme.borderColor,
-                child: const Center(
+                child: Center(
                   child: Icon(Icons.broken_image, color: AppTheme.textHint),
                 ),
               ),

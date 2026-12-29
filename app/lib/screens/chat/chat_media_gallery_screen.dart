@@ -103,7 +103,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen> {
     return Scaffold(
       appBar: AppBar(title: Text('사진/영상 (${_items.length})')),
       body: _items.isEmpty && !_isLoading
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -145,10 +145,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen> {
                     fit: BoxFit.cover,
                     errorWidget: (_, _, _) => Container(
                       color: AppTheme.lavenderSoft,
-                      child: const Icon(
-                        Icons.broken_image,
-                        color: AppTheme.textHint,
-                      ),
+                      child: Icon(Icons.broken_image, color: AppTheme.textHint),
                     ),
                   ),
                 );

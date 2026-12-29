@@ -141,7 +141,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
           TextButton(
             onPressed: _isSaving ? null : _save,
             child: _isSaving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
@@ -149,7 +149,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                       color: AppTheme.primaryColor,
                     ),
                   )
-                : const Text(
+                : Text(
                     '저장',
                     style: TextStyle(
                       color: AppTheme.primaryColor,
@@ -180,13 +180,13 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                     vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.cardColor,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppTheme.borderColor),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_outlined,
                         size: 18,
                         color: AppTheme.primaryColor,
@@ -197,7 +197,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                           'yyyy년 M월 d일 (E)',
                           'ko',
                         ).format(_selectedDate),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           color: AppTheme.textPrimary,
                         ),
@@ -291,7 +291,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                             ),
                             Text(
                               _isResolved ? '해결되었어요' : '아직 해결하지 못했어요',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: AppTheme.textSecondary,
                               ),
@@ -331,7 +331,7 @@ class _FieldLabel extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppTheme.textPrimary,
@@ -339,7 +339,7 @@ class _FieldLabel extends StatelessWidget {
         ),
         if (optional) ...[
           const SizedBox(width: 4),
-          const Text(
+          Text(
             '(선택)',
             style: TextStyle(fontSize: 12, color: AppTheme.textHint),
           ),

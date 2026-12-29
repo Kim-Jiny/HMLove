@@ -14,7 +14,7 @@ class SectionTitle extends StatelessWidget {
         padding: const EdgeInsets.only(left: 4, bottom: 8),
         child: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppTheme.textSecondary,
@@ -71,7 +71,7 @@ class MenuTile extends StatelessWidget {
                     right: -4,
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppTheme.errorColor,
                         shape: BoxShape.circle,
                       ),
@@ -81,8 +81,8 @@ class MenuTile extends StatelessWidget {
                       ),
                       child: Text(
                         badge > 9 ? '9+' : '$badge',
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: AppTheme.onPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -106,7 +106,7 @@ class MenuTile extends StatelessWidget {
                   ),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppTheme.textSecondary,
                     ),
@@ -114,7 +114,7 @@ class MenuTile extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               color: AppTheme.textHint,
               size: 22,

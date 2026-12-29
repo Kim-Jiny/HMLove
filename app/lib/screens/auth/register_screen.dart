@@ -264,7 +264,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         _confirmPasswordController.text.isNotEmpty &&
         _confirmPasswordController.text == _passwordController.text;
     if (matches) {
-      return const Icon(Icons.check_circle_rounded, color: AppTheme.mint);
+      return Icon(Icons.check_circle_rounded, color: AppTheme.mint);
     }
     return IconButton(
       tooltip: '비밀번호 보기 전환',
@@ -290,7 +290,7 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 10),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
           color: AppTheme.textSecondary,

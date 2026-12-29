@@ -66,11 +66,10 @@ class HomeHero extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppTheme.cardColor,
                         shape: BoxShape.circle,
-                        border: Border.all(color: AppTheme.ink, width: 1.2),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.edit_rounded,
                         size: 11,
                         color: AppTheme.primaryColor,
@@ -91,7 +90,7 @@ class HomeHero extends StatelessWidget {
             mood == null
                 ? (mine ? '기분을 알려주세요' : '아직이에요')
                 : (moodLabels[mood] ?? ''),
-            style: const TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+            style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
           ),
         ],
       ),
@@ -104,18 +103,16 @@ class HomeHero extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(20, top + 8, 20, 24),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppTheme.heroGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
-        border: Border(
-          bottom: BorderSide(color: AppTheme.ink, width: AppTheme.outlineWidth),
-        ),
+        border: Border(bottom: BorderSide.none),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const Text(
+              Text(
                 '우리연애',
                 style: TextStyle(
                   fontSize: 20,
@@ -161,7 +158,7 @@ class HomeHero extends StatelessWidget {
                           ),
                           if (onPoke != null) ...[
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               '콕 보내기',
                               style: TextStyle(
                                 fontSize: 11,
@@ -169,7 +166,7 @@ class HomeHero extends StatelessWidget {
                                 color: AppTheme.primaryDark,
                               ),
                             ),
-                            const Text(
+                            Text(
                               '꾹: 스티커',
                               style: TextStyle(
                                 fontSize: 11,
@@ -194,7 +191,7 @@ class HomeHero extends StatelessWidget {
               children: [
                 Text(
                   daysTogether != null ? 'D+$daysTogether' : 'D+-',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 54,
                     height: 1.05,
                     fontWeight: FontWeight.w800,
@@ -207,10 +204,7 @@ class HomeHero extends StatelessWidget {
                   startDate != null
                       ? '${DateFormat('yyyy.MM.dd').format(startDate!)} 부터 함께'
                       : '',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
                 ),
               ],
             ),
@@ -258,10 +252,8 @@ class _HeroPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
-          boxShadow: AppTheme.cartoonShadow,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -270,7 +262,7 @@ class _HeroPill extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryColor,
@@ -301,9 +293,8 @@ class HeroIconButton extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         shape: BoxShape.circle,
-        border: Border.all(color: AppTheme.ink, width: 1.3),
       ),
       child: Icon(icon, size: 20, color: AppTheme.ink),
     );
@@ -359,7 +350,7 @@ class SectionHeader extends StatelessWidget {
               onTap: onAction,
               child: Text(
                 '$actionLabel ›',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textSecondary,
@@ -418,11 +409,6 @@ class ShortcutRow extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: e.background,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppTheme.ink,
-                            width: AppTheme.outlineWidth,
-                          ),
-                          boxShadow: AppTheme.cartoonShadow,
                         ),
                         child: e.icon,
                       ),
@@ -491,11 +477,6 @@ class QuestionBubble extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppTheme.lavenderSoft,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: AppTheme.ink,
-                  width: AppTheme.outlineWidth,
-                ),
-                boxShadow: AppTheme.cartoonShadow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -520,7 +501,7 @@ class QuestionBubble extends StatelessWidget {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppTheme.cardColor,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -535,7 +516,7 @@ class QuestionBubble extends StatelessWidget {
                       const Spacer(),
                       Text(
                         action,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.lavender,
@@ -615,7 +596,7 @@ class MissionSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final missions = [(daily, '오늘'), (weekly, '이번 주')];
     if (isLoading && daily == null) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 12),
         child: Center(
           child: Text('불러오는 중...', style: TextStyle(color: AppTheme.textHint)),
@@ -641,9 +622,10 @@ class MissionSection extends StatelessWidget {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: m.isCompleted ? AppTheme.mintSoft : Colors.white,
+                      color: m.isCompleted
+                          ? AppTheme.mintSoft
+                          : AppTheme.cardColor,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppTheme.ink, width: 1.3),
                     ),
                     child: Row(
                       children: [
@@ -653,15 +635,16 @@ class MissionSection extends StatelessWidget {
                           width: 30,
                           height: 30,
                           decoration: BoxDecoration(
-                            color: m.isCompleted ? AppTheme.mint : Colors.white,
+                            color: m.isCompleted
+                                ? AppTheme.mint
+                                : AppTheme.cardColor,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppTheme.ink, width: 1.5),
                           ),
                           child: m.isCompleted
-                              ? const Icon(
+                              ? Icon(
                                   Icons.check_rounded,
                                   size: 18,
-                                  color: Colors.white,
+                                  color: AppTheme.onPrimary,
                                 )
                               : null,
                         ),
@@ -672,7 +655,7 @@ class MissionSection extends StatelessWidget {
                             children: [
                               Text(
                                 '$label 미션',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: AppTheme.textSecondary,

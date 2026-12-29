@@ -1,3 +1,4 @@
+import '../screens/more/appearance_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -245,6 +246,10 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Notifications
       GoRoute(
+        path: '/appearance',
+        builder: (context, state) => const AppearanceScreen(),
+      ),
+      GoRoute(
         path: '/notifications',
         builder: (context, state) => const NotificationScreen(),
       ),
@@ -256,10 +261,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Diary
-      GoRoute(
-        path: '/diary',
-        builder: (context, state) => const DiaryScreen(),
-      ),
+      GoRoute(path: '/diary', builder: (context, state) => const DiaryScreen()),
 
       // Question
       GoRoute(

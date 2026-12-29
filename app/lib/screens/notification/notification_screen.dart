@@ -208,7 +208,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                       ),
                       decoration: AppTheme.cardDecoration(
                         color: notification.isRead
-                            ? Colors.white
+                            ? AppTheme.onPrimary
                             : AppTheme.primarySoft,
                       ),
                       padding: const EdgeInsets.symmetric(
@@ -224,10 +224,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             decoration: BoxDecoration(
                               color: typeColor.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppTheme.ink,
-                                width: 1.3,
-                              ),
                             ),
                             child: Icon(
                               _iconForType(notification.type),
@@ -252,7 +248,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   notification.body,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     color: AppTheme.textSecondary,
                                   ),
@@ -265,7 +261,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                     notification.createdAt,
                                     locale: 'ko',
                                   ),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     color: AppTheme.textHint,
                                   ),
@@ -279,7 +275,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                               child: Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppTheme.primaryColor,
                                   shape: BoxShape.circle,
                                 ),

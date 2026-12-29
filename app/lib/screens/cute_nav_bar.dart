@@ -41,8 +41,8 @@ class CuteNavBar extends StatelessWidget {
     return Container(
       height: _barHeight + bottom,
       padding: EdgeInsets.only(bottom: bottom),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: AppTheme.cardColor,
         border: Border(
           top: BorderSide(
             color: AppTheme.softOutline,

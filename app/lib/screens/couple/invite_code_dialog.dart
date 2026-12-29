@@ -9,7 +9,7 @@ void showInviteCodeDialog(BuildContext context, String code) {
   showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
           Icon(Icons.link_rounded, color: AppTheme.primaryColor, size: 24),
           SizedBox(width: 8),
@@ -19,7 +19,7 @@ void showInviteCodeDialog(BuildContext context, String code) {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             '아래 코드를 상대방에게 공유하세요.\n상대방이 코드를 입력하면 자동으로 연결됩니다.',
             style: TextStyle(
               fontSize: 14,
@@ -40,7 +40,7 @@ void showInviteCodeDialog(BuildContext context, String code) {
               children: [
                 Text(
                   code,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: AppTheme.primaryColor,
@@ -53,7 +53,7 @@ void showInviteCodeDialog(BuildContext context, String code) {
                     Clipboard.setData(ClipboardData(text: code));
                     showTopSnackBar(ctx, '초대 코드가 복사되었습니다');
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.copy_rounded,
                     color: AppTheme.primaryColor,
                     size: 20,

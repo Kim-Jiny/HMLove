@@ -182,7 +182,7 @@ class _TodayQuestionCard extends StatelessWidget {
                     color: AppTheme.lavender.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.quiz_outlined,
                     color: AppTheme.lavender,
                     size: 20,
@@ -196,10 +196,7 @@ class _TodayQuestionCard extends StatelessWidget {
                 const Spacer(),
                 Text(
                   question.date,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppTheme.textHint,
-                  ),
+                  style: TextStyle(fontSize: 12, color: AppTheme.textHint),
                 ),
               ],
             ),
@@ -247,11 +244,10 @@ class _TodayQuestionCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppTheme.lavenderSoft,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.ink, width: 1.3),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.lock_outline,
                       size: 16,
                       color: AppTheme.textHint,
@@ -260,7 +256,7 @@ class _TodayQuestionCard extends StatelessWidget {
                     Expanded(
                       child: Text(
                         '$partnerName이(가) 답변했어요! 둘 다 답변하면 공개됩니다.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppTheme.textSecondary,
                         ),
@@ -276,14 +272,10 @@ class _TodayQuestionCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppTheme.lavenderSoft,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.ink, width: 1.3),
                 ),
                 child: Text(
                   '$partnerName의 답변을 기다리고 있어요...',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppTheme.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -317,12 +309,12 @@ class _TodayQuestionCard extends StatelessWidget {
                     ),
                   ),
                   child: isSubmitting
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppTheme.onPrimary,
                           ),
                         )
                       : const Text('답변 제출'),
@@ -367,7 +359,6 @@ class _AnswerBubble extends StatelessWidget {
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppTheme.ink, width: 1.3),
           ),
           child: Text(
             answer,
@@ -404,7 +395,7 @@ class _HistoryCard extends StatelessWidget {
         ),
         subtitle: Text(
           item.date,
-          style: const TextStyle(fontSize: 11, color: AppTheme.textHint),
+          style: TextStyle(fontSize: 11, color: AppTheme.textHint),
         ),
         trailing: Icon(
           item.bothAnswered ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -431,16 +422,13 @@ class _HistoryCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 '$partnerName이(가) 답변했어요 (아직 미공개)',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
               ),
             ),
           if (item.myAnswer == null &&
               item.partnerAnswer == null &&
               !item.partnerAnswered)
-            const Text(
+            Text(
               '답변 없음',
               style: TextStyle(fontSize: 14, color: AppTheme.textHint),
             ),

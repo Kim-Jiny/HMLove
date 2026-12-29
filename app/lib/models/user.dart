@@ -7,6 +7,7 @@ class User {
   final String? mood;
   final String? coupleId;
   final bool isCoupleComplete;
+
   /// 상대가 아직 연결되기 전에 먼저 시작한 상태(멤버 1명짜리 커플). 상대가 합류하면 false.
   final bool isSolo;
   final bool hasExistingCoupleData;
@@ -88,7 +89,8 @@ class User {
       coupleId: coupleId == _sentinel ? this.coupleId : coupleId as String?,
       isCoupleComplete: isCoupleComplete ?? this.isCoupleComplete,
       isSolo: isSolo ?? this.isSolo,
-      hasExistingCoupleData: hasExistingCoupleData ?? this.hasExistingCoupleData,
+      hasExistingCoupleData:
+          hasExistingCoupleData ?? this.hasExistingCoupleData,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

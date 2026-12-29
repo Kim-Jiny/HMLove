@@ -86,7 +86,7 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
                       ),
                       child: Text(
                         '${sentLetters.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: AppTheme.primaryColor,
                         ),
@@ -116,7 +116,7 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
                       ),
                       child: Text(
                         '${receivedLetters.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: AppTheme.primaryColor,
                         ),
@@ -311,7 +311,6 @@ class _LetterCard extends StatelessWidget {
                       ? AppTheme.primaryColor.withValues(alpha: 0.1)
                       : AppTheme.primaryLight.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppTheme.ink, width: 1.2),
                 ),
                 child: Icon(
                   _getEnvelopeIcon(),
@@ -349,7 +348,7 @@ class _LetterCard extends StatelessWidget {
                           DateFormat(
                             'yyyy년 M월 d일 HH:mm',
                           ).format(letter.deliveryDate.toLocal()),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppTheme.textSecondary,
                           ),
@@ -369,7 +368,7 @@ class _LetterCard extends StatelessWidget {
                             ),
                             child: Text(
                               ddayText,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.warningColor,
@@ -389,7 +388,7 @@ class _LetterCard extends StatelessWidget {
                   width: 9,
                   height: 9,
                   margin: const EdgeInsets.only(right: 8),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppTheme.primaryColor,
                     shape: BoxShape.circle,
                   ),

@@ -89,7 +89,8 @@ class NotificationSoundService {
   /// 특정 카테고리에 설정된 사운드 ID
   static String getSoundId(String categoryKey) {
     final box = Hive.box(AppConstants.settingsBox);
-    return box.get('${categoryKey}_sound_id', defaultValue: 'default') as String;
+    return box.get('${categoryKey}_sound_id', defaultValue: 'default')
+        as String;
   }
 
   /// 카테고리에 사운드 설정
@@ -115,7 +116,8 @@ class NotificationSoundService {
     if (soundId == 'none') return;
 
     final box = Hive.box(AppConstants.settingsBox);
-    final catSound = box.get('${categoryKey}_sound', defaultValue: true) as bool;
+    final catSound =
+        box.get('${categoryKey}_sound', defaultValue: true) as bool;
     if (!catSound) return;
 
     final path = _getPath(soundId);
@@ -264,13 +266,17 @@ class NotificationSoundService {
       if (i > numSamples - fadeSamples) {
         amplitude *= (numSamples - i) / fadeSamples;
       }
-      samples[i] = (amplitude * 32767 * sin(2 * pi * freq * i / sampleRate)).round().clamp(-32767, 32767);
+      samples[i] = (amplitude * 32767 * sin(2 * pi * freq * i / sampleRate))
+          .round()
+          .clamp(-32767, 32767);
     }
 
     return _encodeWav(samples, sampleRate);
   }
 
-  static Uint8List _makeMultiTone(List<({double freq, int durationMs, int fadeMs})> tones) {
+  static Uint8List _makeMultiTone(
+    List<({double freq, int durationMs, int fadeMs})> tones,
+  ) {
     const sampleRate = 44100;
     const gapMs = 60;
     final gapSamples = (sampleRate * gapMs / 1000).round();
@@ -284,9 +290,13 @@ class NotificationSoundService {
       for (int i = 0; i < numSamples; i++) {
         double amplitude = 0.5;
         if (i < fadeSamples) amplitude *= i / fadeSamples;
-        if (i > numSamples - fadeSamples) amplitude *= (numSamples - i) / fadeSamples;
+        if (i > numSamples - fadeSamples) {
+          amplitude *= (numSamples - i) / fadeSamples;
+        }
         allSamples.add(
-          (amplitude * 32767 * sin(2 * pi * tone.freq * i / sampleRate)).round().clamp(-32767, 32767),
+          (amplitude * 32767 * sin(2 * pi * tone.freq * i / sampleRate))
+              .round()
+              .clamp(-32767, 32767),
         );
       }
       // 톤 사이 간격
@@ -309,8 +319,8 @@ class NotificationSoundService {
     buffer.setUint8(2, 0x46); // F
     buffer.setUint8(3, 0x46); // F
     buffer.setUint32(4, fileSize, Endian.little);
-    buffer.setUint8(8, 0x57);  // W
-    buffer.setUint8(9, 0x41);  // A
+    buffer.setUint8(8, 0x57); // W
+    buffer.setUint8(9, 0x41); // A
     buffer.setUint8(10, 0x56); // V
     buffer.setUint8(11, 0x45); // E
 
@@ -320,11 +330,11 @@ class NotificationSoundService {
     buffer.setUint8(14, 0x74); // t
     buffer.setUint8(15, 0x20); // (space)
     buffer.setUint32(16, 16, Endian.little); // chunk size
-    buffer.setUint16(20, 1, Endian.little);  // PCM
-    buffer.setUint16(22, 1, Endian.little);  // mono
+    buffer.setUint16(20, 1, Endian.little); // PCM
+    buffer.setUint16(22, 1, Endian.little); // mono
     buffer.setUint32(24, sampleRate, Endian.little);
     buffer.setUint32(28, sampleRate * 2, Endian.little); // byte rate
-    buffer.setUint16(32, 2, Endian.little);  // block align
+    buffer.setUint16(32, 2, Endian.little); // block align
     buffer.setUint16(34, 16, Endian.little); // bits per sample
 
     // data chunk
