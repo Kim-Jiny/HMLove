@@ -8,6 +8,7 @@ import '../core/server_date.dart';
 import '../core/push_notification_service.dart';
 import '../core/social_auth_service.dart';
 import '../core/widget_service.dart';
+import '../core/widget_photo.dart';
 import '../models/user.dart';
 import 'chat_provider.dart';
 import 'couple_provider.dart';
@@ -318,6 +319,13 @@ class AuthNotifier extends Notifier<AuthState> {
     clearPendingWidgetRoute();
     await ApiClient.clearTokens();
     await WidgetService.clearData();
+    // 직접 로그아웃(탈퇴 포함)할 때만 고른 위젯 사진을 지운다.
+    try {
+      await WidgetPhoto.reset();
+      await WidgetService.refresh();
+    } catch (e) {
+      debugPrint('[Widget] photo reset: $e');
+    }
     PushNotificationService.reset();
     state = const AuthState(status: AuthStatus.unauthenticated);
     await _resetAfterRouteLeaves();

@@ -109,7 +109,11 @@ class WidgetStyle(context: Context, prefs: SharedPreferences) {
     fun card(views: RemoteViews) {
         // 기본 설정이면 Android 11 이하에서도 둥근 리소스 배경이 글자색과 맞는다.
         val asResource = !themed && backgroundAlpha == 255 && mode != "light" && mode != "dark"
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && asResource) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && asResource) {
+            // 런처가 기존 뷰를 다시 쓰면 앞서 칠한 색이 남으므로 리소스로 되돌린다.
+            views.setInt(R.id.widget_card, "setBackgroundResource", R.drawable.widget_card_bg)
+            return
+        }
         fill(views, R.id.widget_card, background.alpha(backgroundAlpha))
     }
 }

@@ -38,6 +38,9 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetsBinding.instance.addObserver(this);
     Future.microtask(() {
       if (!mounted) return;
+      // 이전 세션에서 남은 '보는 중' 상태를 지금 탭에 맞춘다.
+      _activeBranch = widget.navigationShell.currentIndex;
+      ref.read(chatProvider.notifier).setChatScreenActive(_activeBranch == 1);
       ref.read(badgeProvider.notifier).fetchBadges();
       ref.read(letterProvider.notifier).fetchLetters();
       // 소켓 연결 (채팅 실시간 수신을 위해)

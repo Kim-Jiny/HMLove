@@ -107,9 +107,9 @@ class WidgetService {
     await refresh();
   }
 
-  /// 로그아웃: 로그인 정보와 고른 배경 사진까지 모두 지운다.
+  /// 로그아웃·세션 만료: 로그인 정보와 커플 데이터를 지운다. 고른 배경 사진은
+  /// 오프라인 실행만으로도 여기에 오므로, 직접 로그아웃할 때만 따로 지운다.
   static Future<void> clearData() async {
-    await WidgetPhoto.reset();
     await Future.wait([
       HomeWidget.saveWidgetData<String?>('authToken', null),
       HomeWidget.saveWidgetData<String?>('refreshToken', null),
