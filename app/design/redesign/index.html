@@ -20,10 +20,14 @@ body,body[data-p]{
   --us-soft:color-mix(in srgb,var(--us) 10%,var(--bg))}
 body[data-p="b"]{--me:#0E7C71;--you:#E2703F;--us:#7A6A2E}
 body[data-p="c"]{--me:#34333D;--you:#DF4577;--us:#8E3C6A}
+body[data-p="d"]{--me:#6A4FD0;--you:#1F9D78;--us:#2E6F9E}
+body[data-p="e"]{--me:#B8356B;--you:#C2751B;--us:#9A4A3C}
 body[data-d="1"]{--bg:#17161B;--sunk:#232229;--text:#F3F2F6;--sub:#A3A1AD;--line:#2E2D36;--page:#0E0E11}
 body[data-d="1"][data-p="a"]{--me:#7C97FF;--you:#FF7F95;--us:#B58BE8}
 body[data-d="1"][data-p="b"]{--me:#3FC0B1;--you:#FF9A6B;--us:#C9B45C}
 body[data-d="1"][data-p="c"]{--me:#C9C7D6;--you:#FF77A2;--us:#E08AB8}
+body[data-d="1"][data-p="d"]{--me:#A993FF;--you:#4FD1A8;--us:#74B7E8}
+body[data-d="1"][data-p="e"]{--me:#F27BAA;--you:#F2AC52;--us:#E8907C}
 
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:P,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--page);color:var(--text);line-height:1.5;word-break:keep-all}
@@ -118,6 +122,17 @@ body[data-d="1"] .orb.y{mix-blend-mode:screen}
 .cal u i{width:5px;height:5px;border-radius:50%}
 
 /* 시트 */
+.field{background:var(--sunk);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--sub);margin-bottom:10px}
+.cta{display:block;text-align:center;border-radius:14px;padding:14px;font-size:15px;font-weight:700;background:var(--me);color:var(--bg)}
+.cta.plain{background:var(--sunk);color:var(--text)}
+.foot{position:absolute;left:20px;right:20px;bottom:18px;display:flex;flex-direction:column;gap:8px}
+.head{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 14px;font-size:17px;font-weight:700}
+.head em{font-style:normal;font-size:14px;color:var(--me)}
+.empty{text-align:center;padding:80px 30px}.empty b{display:block;font-size:17px;margin:16px 0 4px}.empty p{font-size:13px;color:var(--sub);margin-bottom:18px}
+.sw{width:42px;height:26px;border-radius:13px;background:var(--me);position:relative;flex:none}.sw::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--bg);top:3px;right:3px}
+.pal{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;margin-bottom:8px;background:var(--sunk);font-weight:600;font-size:15px}
+.pal.on{box-shadow:inset 0 0 0 2px var(--text)}
+.pal .dot2 i{width:26px;height:26px}.pal .dot2 i+i{margin-left:-8px}
 .dim{position:absolute;inset:0;background:rgba(12,11,16,.46)}
 .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:28px 28px 0 0;padding:10px 20px 30px}
 .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 14px}
@@ -140,6 +155,8 @@ th{color:var(--sub);font-weight:600}
     <button data-set="p" data-v="a" aria-pressed="true"><span class="dot2"><i style="background:#3D5FD9"></i><i style="background:#EE5A74"></i></span>A 블루와 코랄</button>
     <button data-set="p" data-v="b" aria-pressed="false"><span class="dot2"><i style="background:#0E7C71"></i><i style="background:#E2703F"></i></span>B 청록과 살구</button>
     <button data-set="p" data-v="c" aria-pressed="false"><span class="dot2"><i style="background:#34333D"></i><i style="background:#DF4577"></i></span>C 먹색과 로즈</button>
+    <button data-set="p" data-v="d" aria-pressed="false"><span class="dot2"><i style="background:#6A4FD0"></i><i style="background:#1F9D78"></i></span>D 보라와 초록</button>
+    <button data-set="p" data-v="e" aria-pressed="false"><span class="dot2"><i style="background:#B8356B"></i><i style="background:#C2751B"></i></span>E 자두와 호박</button>
     <button data-set="d" data-v="toggle" aria-pressed="false">다크 모드</button>
   </div>
 
@@ -278,6 +295,103 @@ th{color:var(--sub);font-weight:600}
       <figcaption><b>우리 (더보기 대체)</b>탭에서 빼고, 오늘 화면 오른쪽 위 얼굴을 눌러 엽니다.</figcaption>
     </figure>
 
+    
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>화면과 색</span><em></em></div><div class="pad"><div class="sect" style="margin-top:0">두 사람의 색</div><div class="pal on"><span class="dot2"><i style="background:#3D5FD9"></i><i style="background:#EE5A74"></i></span>블루와 코랄</div><div class="pal"><span class="dot2"><i style="background:#0E7C71"></i><i style="background:#E2703F"></i></span>청록과 살구</div><div class="pal"><span class="dot2"><i style="background:#34333D"></i><i style="background:#DF4577"></i></span>먹색과 로즈</div><div class="pal"><span class="dot2"><i style="background:#6A4FD0"></i><i style="background:#1F9D78"></i></span>보라와 초록</div><div class="pal"><span class="dot2"><i style="background:#B8356B"></i><i style="background:#C2751B"></i></span>자두와 호박</div><div class="sect">화면 모드</div><div style="display:flex;gap:8px"><span class="chip" style="background:var(--text);color:var(--bg)">기기 설정</span><span class="chip">밝게</span><span class="chip">어둡게</span></div></div></div>
+      </div>
+      <figcaption><b>색 고르기</b>우리 → 화면과 색. 앞의 색이 나, 뒤의 색이 상대입니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="pad" style="padding-top:90px"><div class="pair" style="justify-content:flex-start;margin:0 0 24px"><div class="orb m" style="width:64px;height:64px"></div><div class="orb y" style="width:64px;height:64px;margin-left:-14px"></div></div><h3 style="font-size:28px;letter-spacing:-.02em;line-height:1.35;margin-bottom:28px">둘만의 기록을<br>시작해요</h3><div class="field">이메일</div><div class="field">비밀번호</div><span class="cta">로그인</span><p style="text-align:center;font-size:13px;color:var(--sub);margin:14px 0">처음이에요? 가입하기</p></div><div class="foot"><span class="cta" style="background:#FEE500;color:#191600">카카오로 계속하기</span><span class="cta plain">Google로 계속하기</span></div></div>
+      </div>
+      <figcaption><b>로그인</b>두 원이 겹치는 모양이 앱의 표식이 됩니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>커플 연결</span><em></em></div><div class="pad"><div class="note" style="margin:0;background:var(--me-soft);text-align:center;padding:26px"><small style="color:var(--sub)">내 초대 코드</small><div style="font-size:34px;font-weight:700;letter-spacing:.12em">7KQ2MD</div></div><span class="cta" style="margin:12px 0 28px">초대 코드 보내기</span><div class="sect">상대의 코드를 받았다면</div><div class="field">초대 코드 6자리</div><span class="cta plain">연결하기</span></div></div>
+      </div>
+      <figcaption><b>커플 연결</b>내 코드 보내기가 첫 번째, 받은 코드 입력이 두 번째입니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>교환일기</span><em>저장</em></div><div class="pad"><b style="font-size:15px">12월 29일 화요일</b><div style="display:flex;gap:10px;margin:14px 0" id="pick"></div><div class="note" style="margin:0;background:var(--me-soft);height:380px">오늘은 퇴근길에 눈이 왔어.</div></div></div>
+      </div>
+      <figcaption><b>일기 쓰기</b>내가 쓰는 종이는 내 색입니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>편지 쓰기</span><em>미리 보기</em></div><div class="pad"><div style="font-size:20px;font-weight:700;color:var(--sub);padding-bottom:12px;border-bottom:1px solid var(--line)">편지 제목</div><p style="color:var(--sub);padding-top:14px;height:330px">마음을 담아 써보세요</p><div class="row"><span class="mark " data-ic="cal"></span><div class="t"><b>1월 1일 오전 9시에 도착</b><small>받는 날짜</small></div><span class="go">변경</span></div></div><div class="foot"><span class="cta">편지 보내기</span></div></div>
+      </div>
+      <figcaption><b>편지 쓰기</b>테두리 상자 없이 종이처럼 씁니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>편지</span><em></em></div><div class="pad"><div class="note" style="margin:0;background:var(--you-soft);padding:26px 22px;height:520px;line-height:2"><b style="font-size:20px">올해도 고마웠어</b><p style="margin-top:14px">바쁜 날에도 내 얘기 끝까지 들어줘서 고마워. 내년에는 같이 바다 보러 가자.</p><p style="text-align:right;margin-top:40px;color:var(--sub)">2026년 12월 29일, 하루</p></div></div><div class="foot"><span class="cta">답장 쓰기</span></div></div>
+      </div>
+      <figcaption><b>편지 읽기</b>상대가 보낸 것은 상대 색 위에 놓입니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>새 게시물</span><em>올리기</em></div><div class="pad"><div class="photo" style="height:300px"></div><p style="padding:16px 0;color:var(--sub);height:120px">어떤 순간인가요?</p><div class="row"><span class="mark " data-ic="map"></span><div class="t"><b>위치 추가</b></div></div><div class="row"><span class="mark " data-ic="cal"></span><div class="t"><b>날짜</b><small>12월 29일</small></div></div></div></div>
+      </div>
+      <figcaption><b>사진 올리기</b>더하기에서 바로 들어옵니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>오늘의 질문</span><em></em></div><div class="pad"><h3 style="font-size:22px;line-height:1.45;margin-bottom:20px">상대가 개그맨이 된다면<br>어떤 코너를 할까요?</h3><div class="note" style="margin:0 0 10px;background:var(--you-soft)"><b style="font-size:13px">하루</b><br>답을 쓰면 볼 수 있어요</div><div class="note" style="margin:0;background:var(--me-soft);height:200px;color:var(--sub)">내 답</div></div><div class="foot"><span class="cta">답 남기기</span></div></div>
+      </div>
+      <figcaption><b>질문 답하기</b>두 사람의 답이 각자의 색으로 나란히 놓입니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>알림</span><em></em></div><div class="pad"><div class="row"><span class="mark you" data-ic="heart"></span><div class="t"><b>하루가 보고 싶대요</b><small>방금</small></div></div><div class="row"><span class="mark you" data-ic="mail"></span><div class="t"><b>하루의 편지가 도착했어요</b><small>1시간 전</small></div></div><div class="row"><span class="mark us" data-ic="cal"></span><div class="t"><b>내일은 저녁 데이트예요</b><small>어제</small></div></div><div class="row"><span class="mark you" data-ic="image"></span><div class="t"><b>하루가 사진을 올렸어요</b><small>어제</small></div></div></div></div>
+      </div>
+      <figcaption><b>알림</b>아이콘 색으로 누가 보낸 것인지 보입니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>위시리스트</span><em>추가</em></div><div class="pad"><div class="row"><span class="mark us" data-ic="check"></span><div class="t"><b>일본 온천 여행</b><small>둘이 같이</small></div></div><div class="row"><span class="mark you" data-ic="check"></span><div class="t"><b>오로라 보기</b><small>하루가 추가</small></div></div><div class="row"><span class="mark me" data-ic="check"></span><div class="t"><b>필름 카메라 사기</b><small>내가 추가</small></div></div><div class="sect">이뤘어요</div><div class="row"><span class="mark us" data-ic="heart"></span><div class="t"><b>한강에서 노을 보기</b><small>12월 29일</small></div></div></div></div>
+      </div>
+      <figcaption><b>위시리스트</b>일정 탭의 위시에서 열립니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>편지함</span><em></em></div><div class="empty"><div class="pair"><div class="orb m" style="width:70px;height:70px"></div><div class="orb y" style="width:70px;height:70px;margin-left:-16px"></div></div><b>아직 편지가 없어요</b><p>원하는 날짜에 도착하게 보낼 수 있어요.</p><span class="chip fill">편지 쓰기</span></div></div>
+      </div>
+      <figcaption><b>빈 화면</b>그림 대신 표식과 다음에 할 일을 보여줍니다.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>100%</span></div>
+        <div class="body"><div class="head"><span data-ic="back"></span><span>알림 설정</span><em></em></div><div class="pad"><div class="row"><div class="t"><b>메시지</b><small>새 메시지가 오면</small></div><span class="sw"></span></div><div class="row"><div class="t"><b>콕</b><small>상대가 콕을 보내면</small></div><span class="sw"></span></div><div class="row"><div class="t"><b>편지</b><small>편지가 도착하면</small></div><span class="sw"></span></div><div class="row"><div class="t"><b>일정</b><small>일정 하루 전에</small></div><span class="sw"></span></div><div class="row"><div class="t"><b>오늘의 질문</b><small>매일 아침 9시</small></div><span class="sw"></span></div></div></div>
+      </div>
+      <figcaption><b>설정 목록</b>설정 화면은 모두 이 형태를 씁니다.</figcaption>
+    </figure>
+
   </div>
 
   <h2>구조가 이렇게 바뀝니다</h2>
@@ -302,6 +416,7 @@ send:'<path d="M4 12l16-8-6 16-3-6z"/>',map:'<path d="M12 21s7-6 7-11a7 7 0 10-1
 heart:'<path d="M12 20S4 15 4 9.5A4.2 4.2 0 0112 7a4.2 4.2 0 018 2.500C20 15 12 20 12 20z"/>',book:'<path d="M12 6c-2-1.500-5-2-8-1.500v14c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500v-14c-3-.500-6 0-8 1.500zM12 6v14"/>',
 brush:'<path d="M20 4L10 14M8 14c-3 0-2 4-5 5 4 2 8 0 8-2"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',spark:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
 bell:'<path d="M6 17V11a6 6 0 0112 0v6M4 17h16M10 20h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500h0"/>'};
+I.back='<path d="M19 12H5M11 6l-6 6 6 6"/>';
 const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
 // 기분 얼굴: 외곽선 없이 색 면 + 눈과 입
@@ -316,6 +431,7 @@ const face=(k,s)=>`<svg width="${s}" height="${s}" viewBox="0 0 48 48" role="img
 
 document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=icon(e.dataset.ic));
 document.querySelectorAll('[data-face]').forEach(e=>e.innerHTML=face(e.dataset.face,e.dataset.size));
+pick.innerHTML=['happy','love','excited','peaceful','tired'].map((k,i)=>`<span style="opacity:${i?.45:1}">${face(k,42)}</span>`).join('');
 moods.innerHTML=Object.keys(F).map(k=>`<div>${face(k,54)}${F[k][1]}</div>`).join('');
 document.querySelectorAll('nav').forEach(n=>{
   const t=[['home','오늘'],['chat','대화'],null,['image','추억'],['cal','일정']];
