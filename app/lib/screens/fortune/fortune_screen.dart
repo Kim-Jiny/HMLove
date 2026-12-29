@@ -10,9 +10,11 @@ import '../../providers/ad_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/couple_provider.dart';
 import '../../providers/fortune_provider.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/soft_ui.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class FortuneScreen extends ConsumerStatefulWidget {
   const FortuneScreen({super.key});
@@ -192,18 +194,24 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                   ],
                 ),
               ),
-              child: const Center(child: CuteLoader()),
+              child: const SkeletonImage(radius: 60),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
             Text(
               _pendingGenerate ? '오늘의 운세를 만들고 있어요' : '운세를 확인하고 있어요',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: AppType.body,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             if (_pendingGenerate) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               Text(
                 '처음 만들 땐 10초 정도 걸릴 수 있어요',
-                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+                style: TextStyle(
+                  fontSize: AppType.sub,
+                  color: AppTheme.textSecondary,
+                ),
               ),
             ],
           ],
@@ -219,41 +227,49 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
       height: MediaQuery.of(context).size.height - 200,
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxxl),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const MoodFace(moodKey: 'sad', size: 96, pop: true),
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpace.xl),
               const Text(
                 '운세를 불러오지 못했어요',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  fontSize: AppType.title,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               Text(
                 message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                   height: 1.5,
                   color: AppTheme.textSecondary,
                 ),
               ),
               if (_pendingGenerate) ...[
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.sm),
                 Text(
                   '광고는 이미 보셨으니 다시 보지 않아도 돼요',
-                  style: TextStyle(fontSize: 12, color: AppTheme.mint),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.mint,
+                  ),
                 ),
               ],
-              const SizedBox(height: 24),
-              ElevatedButton.icon(
-                onPressed: _retry,
-                icon: const Icon(Icons.refresh_rounded, size: 20),
-                label: const Text('다시 시도'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.lavender,
-                  foregroundColor: AppTheme.onPrimary,
+              const SizedBox(height: AppSpace.xxl),
+              PressScale(
+                child: ElevatedButton.icon(
+                  onPressed: _retry,
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  label: const Text('다시 시도'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.lavender,
+                    foregroundColor: AppTheme.onPrimary,
+                  ),
                 ),
               ),
             ],
@@ -294,73 +310,82 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 ),
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
             Text(
               '오늘의 운세를 확인해보세요',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: AppType.heading,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             Text(
               adsRemoved ? '둘만의 특별한 운세가 기다리고 있어요' : '짧은 광고를 보고 오늘의 운세를 확인하세요',
-              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: AppType.sub,
+                color: AppTheme.textSecondary,
+              ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.xxxl),
             if (adsRemoved)
               // 광고 제거 유저: 바로 생성
-              ElevatedButton.icon(
-                onPressed: _generateFortune,
-                icon: const Icon(Icons.auto_awesome, size: 20),
-                label: const Text('운세 확인하기'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.lavender,
-                  foregroundColor: AppTheme.onPrimary,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 14,
+              PressScale(
+                child: ElevatedButton.icon(
+                  onPressed: _generateFortune,
+                  icon: const Icon(Icons.auto_awesome, size: 20),
+                  label: const Text('운세 확인하기'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.lavender,
+                    foregroundColor: AppTheme.onPrimary,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.xxxl,
+                      vertical: AppSpace.lg,
+                    ),
                   ),
                 ),
               )
             else
               // 광고 시청 필요
-              ElevatedButton.icon(
-                onPressed: (_rewardedAd != null) ? _showRewardedAd : null,
-                icon: Icon(
-                  _isAdLoading
-                      ? Icons.hourglass_top
-                      : Icons.play_circle_outline,
-                  size: 20,
-                ),
-                label: Text(
-                  _isAdLoading
-                      ? '광고 준비 중...'
-                      : _rewardedAd != null
-                      ? '광고 보고 운세 확인하기'
-                      : '광고를 불러오지 못했어요',
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.lavender,
-                  foregroundColor: AppTheme.onPrimary,
-                  disabledBackgroundColor: AppTheme.borderColor,
-                  disabledForegroundColor: AppTheme.textHint,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 32,
-                    vertical: 14,
+              PressScale(
+                child: ElevatedButton.icon(
+                  onPressed: (_rewardedAd != null) ? _showRewardedAd : null,
+                  icon: Icon(
+                    _isAdLoading
+                        ? Icons.hourglass_top
+                        : Icons.play_circle_outline,
+                    size: 20,
+                  ),
+                  label: Text(
+                    _isAdLoading
+                        ? '광고 준비 중...'
+                        : _rewardedAd != null
+                        ? '광고 보고 운세 확인하기'
+                        : '광고를 불러오지 못했어요',
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.lavender,
+                    foregroundColor: AppTheme.onPrimary,
+                    disabledBackgroundColor: AppTheme.borderColor,
+                    disabledForegroundColor: AppTheme.textHint,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.xxxl,
+                      vertical: AppSpace.lg,
+                    ),
                   ),
                 ),
               ),
             // 광고 로드 실패 시 재시도
             if (!adsRemoved && _rewardedAd == null && !_isAdLoading)
               Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: TextButton(
-                  onPressed: _loadRewardedAd,
-                  child: Text(
-                    '다시 시도',
-                    style: TextStyle(color: AppTheme.lavender),
+                padding: const EdgeInsets.only(top: AppSpace.md),
+                child: PressScale(
+                  child: TextButton(
+                    onPressed: _loadRewardedAd,
+                    child: Text(
+                      '다시 시도',
+                      style: TextStyle(color: AppTheme.lavender),
+                    ),
                   ),
                 ),
               ),
@@ -376,14 +401,17 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
     return ScaleTransition(
       scale: _scaleAnimation,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.md,
+        ),
         child: Column(
           children: [
             // Lucky Score Card
             CartoonCard(
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpace.xxl),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   gradient: LinearGradient(
@@ -397,12 +425,12 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                     const Text(
                       '오늘의 럭키 점수',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.sub,
                         color: Colors.white70,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.lg),
                     // Circular progress
                     SizedBox(
                       width: 120,
@@ -417,7 +445,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                           child: Text(
                             '$luckyScore',
                             style: TextStyle(
-                              fontSize: 42,
+                              fontSize: AppType.hero,
                               fontWeight: FontWeight.bold,
                               color: AppTheme.onPrimary,
                             ),
@@ -425,11 +453,11 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpace.md),
                     Text(
                       _getScoreLabel(luckyScore),
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.onPrimary,
                       ),
@@ -438,11 +466,11 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
 
             // Banner Ad
             BannerAdWidget(adUnitId: AppConstants.adMobFortuneBanner),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
 
             // General Luck
             _FortuneCard(
@@ -451,7 +479,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
               title: '종합 운세',
               content: fortune.generalLuck ?? '정보를 불러올 수 없습니다',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
 
             // Couple Luck
             _FortuneCard(
@@ -460,7 +488,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
               title: '커플 운세',
               content: fortune.coupleLuck ?? '정보를 불러올 수 없습니다',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
 
             // Date Tip
             _FortuneCard(
@@ -469,13 +497,13 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
               title: '데이트 팁',
               content: fortune.dateTip ?? '정보를 불러올 수 없습니다',
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
 
             // Personal Fortunes
             if (fortune.user1Luck != null || fortune.user2Luck != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               _buildPersonalFortunes(fortune),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
             ],
 
             // Caution
@@ -485,7 +513,7 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
               title: '주의사항',
               content: fortune.caution ?? '정보를 불러올 수 없습니다',
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
           ],
         ),
       ),
@@ -529,7 +557,8 @@ class _FortuneScreenState extends ConsumerState<FortuneScreen>
             title: '$myName의 오늘 운세',
             content: myLuck,
           ),
-        if (myLuck != null && partnerLuck != null) const SizedBox(height: 8),
+        if (myLuck != null && partnerLuck != null)
+          const SizedBox(height: AppSpace.sm),
         if (partnerLuck != null)
           _FortuneCard(
             icon: Icons.person_outline,
@@ -567,7 +596,7 @@ class _FortuneCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CartoonCard(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.lg),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -580,7 +609,7 @@ class _FortuneCard extends StatelessWidget {
               ),
               child: Icon(icon, color: iconColor, size: 22),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,16 +617,16 @@ class _FortuneCard extends StatelessWidget {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.sm),
                   Text(
                     content,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       color: AppTheme.textSecondary,
                       height: 1.5,
                     ),

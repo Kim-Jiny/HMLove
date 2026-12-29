@@ -7,6 +7,7 @@ import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/cute/motion.dart';
 import 'widgets/auth_widgets.dart';
+import '../../core/design_tokens.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -91,15 +92,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: '뒤로',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => context.pop(),
+        leading: PressScale(
+          child: IconButton(
+            tooltip: '뒤로',
+            icon: const Icon(Icons.arrow_back_ios_new_rounded),
+            onPressed: () => context.pop(),
+          ),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
           child: Form(
             key: _formKey,
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -111,7 +114,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   title: '새로운 계정을 만들어요',
                   subtitle: '사랑하는 사람과 함께할 준비를 시작하세요',
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: AppSpace.xxl),
 
                 const _SectionLabel('나는 누구일까요?'),
                 TextFormField(
@@ -134,7 +137,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.lg),
                 GestureDetector(
                   onTap: _selectBirthDate,
                   child: AbsorbPointer(
@@ -149,7 +152,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.xxl),
 
                 const _SectionLabel('로그인 정보'),
                 TextFormField(
@@ -174,7 +177,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.lg),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -185,16 +188,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     labelText: '비밀번호',
                     hintText: '6자 이상 입력하세요',
                     prefixIcon: const Icon(Icons.lock_outlined),
-                    suffixIcon: IconButton(
-                      tooltip: '비밀번호 보기 전환',
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+                    suffixIcon: PressScale(
+                      child: IconButton(
+                        tooltip: '비밀번호 보기 전환',
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        onPressed: () {
+                          setState(() => _obscurePassword = !_obscurePassword);
+                        },
                       ),
-                      onPressed: () {
-                        setState(() => _obscurePassword = !_obscurePassword);
-                      },
                     ),
                   ),
                   validator: (value) {
@@ -208,7 +213,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   },
                 ),
                 PasswordStrengthBar(password: _passwordController.text),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.lg),
                 TextFormField(
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
@@ -233,12 +238,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
 
                 // Error message
                 if (authState.error != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.only(bottom: AppSpace.lg),
                     child: ErrorBanner(message: authState.error!),
                   ),
 
@@ -247,7 +252,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   loading: authState.isLoading,
                   onPressed: authState.isLoading ? null : _handleRegister,
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: AppSpace.xxxl),
               ]),
             ),
           ),
@@ -264,16 +269,18 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (matches) {
       return Icon(Icons.check_circle_rounded, color: AppTheme.mint);
     }
-    return IconButton(
-      tooltip: '비밀번호 보기 전환',
-      icon: Icon(
-        _obscureConfirmPassword
-            ? Icons.visibility_off_outlined
-            : Icons.visibility_outlined,
+    return PressScale(
+      child: IconButton(
+        tooltip: '비밀번호 보기 전환',
+        icon: Icon(
+          _obscureConfirmPassword
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined,
+        ),
+        onPressed: () {
+          setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
+        },
       ),
-      onPressed: () {
-        setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
-      },
     );
   }
 }
@@ -285,11 +292,11 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 4, bottom: 10),
+      padding: const EdgeInsets.only(left: AppSpace.xs, bottom: AppSpace.md),
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 14,
+          fontSize: AppType.sub,
           fontWeight: FontWeight.w700,
           color: AppTheme.textSecondary,
         ),

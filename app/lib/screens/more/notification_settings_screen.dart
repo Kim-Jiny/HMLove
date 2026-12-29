@@ -8,6 +8,8 @@ import '../../core/constants.dart';
 import '../../core/notification_sound_service.dart';
 import '../../core/theme.dart';
 import '../../widgets/soft_ui.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -263,13 +265,17 @@ class _NotificationSettingsScreenState
           // 생일 알림 토글
           if (_allOn && _get('noti_anniversary'))
             Padding(
-              padding: const EdgeInsets.only(left: 56, right: 16, bottom: 12),
+              padding: const EdgeInsets.only(
+                left: 56,
+                right: AppSpace.lg,
+                bottom: AppSpace.md,
+              ),
               child: Row(
                 children: [
                   Text(
                     '생일 알림',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w500,
                       color: AppTheme.textSecondary,
                     ),
@@ -358,7 +364,7 @@ class _NotificationSettingsScreenState
               _scheduleSyncToServer();
             },
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpace.xxxl),
         ],
       ),
     );
@@ -373,11 +379,16 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.lg,
+        AppSpace.xl,
+        AppSpace.lg,
+        AppSpace.xs,
+      ),
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 14,
+          fontSize: AppType.sub,
           fontWeight: FontWeight.w600,
           color: AppTheme.primaryColor,
         ),
@@ -452,7 +463,10 @@ class _NotificationCategory extends StatelessWidget {
             title,
             style: const TextStyle(fontWeight: FontWeight.w500),
           ),
-          subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
+          subtitle: Text(
+            subtitle,
+            style: const TextStyle(fontSize: AppType.caption),
+          ),
           value: _get(enabledKey),
           activeTrackColor: AppTheme.primaryColor,
           onChanged: allOn ? (v) => _set(enabledKey, v) : null,
@@ -460,7 +474,11 @@ class _NotificationCategory extends StatelessWidget {
         // 소리 선택 + 진동 서브 옵션
         if (_enabled)
           Padding(
-            padding: const EdgeInsets.only(left: 56, right: 16, bottom: 8),
+            padding: const EdgeInsets.only(
+              left: 56,
+              right: AppSpace.lg,
+              bottom: AppSpace.sm,
+            ),
             child: Row(
               children: [
                 // 알림음 선택
@@ -486,8 +504,8 @@ class _NotificationCategory extends StatelessWidget {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
+                      horizontal: AppSpace.md,
+                      vertical: AppSpace.sm,
                     ),
                     decoration: BoxDecoration(
                       color: AppTheme.primaryColor.withValues(alpha: 0.1),
@@ -504,16 +522,16 @@ class _NotificationCategory extends StatelessWidget {
                           size: 16,
                           color: AppTheme.primaryColor,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpace.xs),
                         Text(
                           _currentSound?.label ?? '기본',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w500,
                             color: AppTheme.primaryColor,
                           ),
                         ),
-                        const SizedBox(width: 2),
+                        const SizedBox(width: AppSpace.xxs),
                         Icon(
                           Icons.expand_more,
                           size: 14,
@@ -523,14 +541,14 @@ class _NotificationCategory extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.md),
                 _SubToggle(
                   icon: Icons.volume_up_rounded,
                   label: '소리',
                   value: _get(soundKey),
                   onChanged: (v) => _set(soundKey, v),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 _SubToggle(
                   icon: Icons.vibration,
                   label: '진동',
@@ -563,19 +581,23 @@ class _AnniversaryMilestoneSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 56, right: 16, bottom: 12),
+      padding: const EdgeInsets.only(
+        left: 56,
+        right: AppSpace.lg,
+        bottom: AppSpace.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w500,
               color: AppTheme.textSecondary,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.sm),
           Wrap(
             spacing: 8,
             runSpacing: 6,
@@ -585,7 +607,7 @@ class _AnniversaryMilestoneSelector extends StatelessWidget {
                 label: Text(
                   opt.label,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w500,
                     color: isSelected
                         ? AppTheme.onPrimary
@@ -647,19 +669,23 @@ class _AnniversaryRemindDaysSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 56, right: 16, bottom: 12),
+      padding: const EdgeInsets.only(
+        left: 56,
+        right: AppSpace.lg,
+        bottom: AppSpace.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '며칠 전 알림',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w500,
               color: AppTheme.textSecondary,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.sm),
           Wrap(
             spacing: 8,
             runSpacing: 6,
@@ -669,7 +695,7 @@ class _AnniversaryRemindDaysSelector extends StatelessWidget {
                 label: Text(
                   opt.label,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w500,
                     color: isSelected
                         ? AppTheme.onPrimary
@@ -729,7 +755,10 @@ class _SubToggle extends StatelessWidget {
     return GestureDetector(
       onTap: () => onChanged(!value),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.md,
+          vertical: AppSpace.sm,
+        ),
         decoration: BoxDecoration(
           color: value ? AppTheme.primarySoft : AppTheme.cardColor,
           borderRadius: BorderRadius.circular(16),
@@ -743,11 +772,11 @@ class _SubToggle extends StatelessWidget {
               size: 14,
               color: value ? AppTheme.primaryColor : AppTheme.textHint,
             ),
-            const SizedBox(width: 3),
+            const SizedBox(width: AppSpace.xs),
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppType.caption,
                 fontWeight: FontWeight.w500,
                 color: value ? AppTheme.primaryColor : AppTheme.textSecondary,
               ),
@@ -845,24 +874,28 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
           maxLength: 10,
         ),
         actions: [
-          TextButton(
-            onPressed: () {
-              NotificationSoundService.cancelRecording();
-              Navigator.pop(ctx);
-            },
-            child: const Text('취소'),
+          PressScale(
+            child: TextButton(
+              onPressed: () {
+                NotificationSoundService.cancelRecording();
+                Navigator.pop(ctx);
+              },
+              child: const Text('취소'),
+            ),
           ),
-          TextButton(
-            onPressed: () {
-              final text = _nameController.text.trim();
-              Navigator.pop(
-                ctx,
-                text.isNotEmpty
-                    ? text
-                    : '녹음 ${_allSounds.where((s) => s.isCustom).length + 1}',
-              );
-            },
-            child: const Text('저장'),
+          PressScale(
+            child: TextButton(
+              onPressed: () {
+                final text = _nameController.text.trim();
+                Navigator.pop(
+                  ctx,
+                  text.isNotEmpty
+                      ? text
+                      : '녹음 ${_allSounds.where((s) => s.isCustom).length + 1}',
+                );
+              },
+              child: const Text('저장'),
+            ),
           ),
         ],
       ),
@@ -900,28 +933,30 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
           Container(
             width: 36,
             height: 4,
-            margin: const EdgeInsets.symmetric(vertical: 12),
+            margin: const EdgeInsets.symmetric(vertical: AppSpace.md),
             decoration: BoxDecoration(
               color: AppTheme.borderColor,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     '${widget.categoryTitle} 알림음',
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
-                TextButton(
-                  onPressed: () => Navigator.pop(context, _selected),
-                  child: const Text('완료'),
+                PressScale(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context, _selected),
+                    child: const Text('완료'),
+                  ),
                 ),
               ],
             ),
@@ -933,11 +968,16 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
               children: [
                 // 내장 사운드
                 Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpace.lg,
+                    AppSpace.sm,
+                    AppSpace.lg,
+                    AppSpace.xs,
+                  ),
                   child: Text(
                     '내장 알림음',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textHint,
                     ),
@@ -959,11 +999,16 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
                 // 녹음 섹션
                 const Divider(),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpace.lg,
+                    AppSpace.sm,
+                    AppSpace.lg,
+                    AppSpace.xs,
+                  ),
                   child: Text(
                     '직접 녹음',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textHint,
                     ),
@@ -988,8 +1033,8 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
                 // 녹음 버튼
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                    horizontal: AppSpace.lg,
+                    vertical: AppSpace.sm,
                   ),
                   child: _isRecording
                       ? _RecordingIndicator(
@@ -1000,22 +1045,26 @@ class _SoundPickerSheetState extends State<_SoundPickerSheet> {
                             if (id != null) _stopRecording(id);
                           },
                         )
-                      : OutlinedButton.icon(
-                          onPressed: _startRecording,
-                          icon: const Icon(Icons.mic, size: 18),
-                          label: const Text('새로 녹음하기 (최대 5초)'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppTheme.primaryColor,
-                            side: BorderSide(color: AppTheme.primaryColor),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                      : PressScale(
+                          child: OutlinedButton.icon(
+                            onPressed: _startRecording,
+                            icon: const Icon(Icons.mic, size: 18),
+                            label: const Text('새로 녹음하기 (최대 5초)'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppTheme.primaryColor,
+                              side: BorderSide(color: AppTheme.primaryColor),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpace.md,
+                              ),
+                              minimumSize: const Size(double.infinity, 0),
                             ),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            minimumSize: const Size(double.infinity, 0),
                           ),
                         ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
               ],
             ),
           ),
@@ -1060,26 +1109,30 @@ class _SoundTile extends StatelessWidget {
         children: [
           // 미리듣기 버튼
           if (sound.id != 'none')
-            IconButton(
-              icon: Icon(
-                Icons.play_circle_outline,
-                size: 22,
-                color: isSelected
-                    ? AppTheme.primaryColor
-                    : AppTheme.textSecondary,
+            PressScale(
+              child: IconButton(
+                icon: Icon(
+                  Icons.play_circle_outline,
+                  size: 22,
+                  color: isSelected
+                      ? AppTheme.primaryColor
+                      : AppTheme.textSecondary,
+                ),
+                onPressed: () => NotificationSoundService.preview(sound.id),
+                tooltip: '미리듣기',
               ),
-              onPressed: () => NotificationSoundService.preview(sound.id),
-              tooltip: '미리듣기',
             ),
           if (onDelete != null)
-            IconButton(
-              tooltip: '삭제',
-              icon: Icon(
-                Icons.delete_outline,
-                size: 20,
-                color: AppTheme.textHint,
+            PressScale(
+              child: IconButton(
+                tooltip: '삭제',
+                icon: Icon(
+                  Icons.delete_outline,
+                  size: 20,
+                  color: AppTheme.textHint,
+                ),
+                onPressed: onDelete,
               ),
-              onPressed: onDelete,
             ),
           if (isSelected)
             Icon(Icons.check_circle, color: AppTheme.primaryColor, size: 22)
@@ -1106,7 +1159,10 @@ class _RecordingIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.md,
+      ),
       decoration: BoxDecoration(
         color: Colors.red.shade50,
         borderRadius: BorderRadius.circular(12),
@@ -1122,7 +1178,7 @@ class _RecordingIndicator extends StatelessWidget {
               shape: BoxShape.circle,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1134,7 +1190,7 @@ class _RecordingIndicator extends StatelessWidget {
                     color: Colors.red,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.xxs),
                 // 진행 바
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
@@ -1148,16 +1204,19 @@ class _RecordingIndicator extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.md),
           Text(
             '${seconds}s / 5s',
-            style: TextStyle(fontSize: 12, color: Colors.red.shade700),
+            style: TextStyle(
+              fontSize: AppType.caption,
+              color: Colors.red.shade700,
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.sm),
           GestureDetector(
             onTap: onStop,
             child: Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(AppSpace.sm),
               decoration: const BoxDecoration(
                 color: Colors.red,
                 shape: BoxShape.circle,

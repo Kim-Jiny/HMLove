@@ -11,6 +11,7 @@ import '../../core/theme.dart';
 import '../../widgets/cute/motion.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/doodle_provider.dart';
+import '../../core/design_tokens.dart';
 
 class _Stroke {
   final List<Offset> points;
@@ -201,30 +202,32 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
       appBar: AppBar(
         title: const Text('그림 보내기'),
         actions: [
-          TextButton(
-            onPressed: isSending ? null : _send,
-            child: isSending
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Text(
-                    '보내기',
-                    style: TextStyle(
-                      color: AppTheme.primaryColor,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
+          PressScale(
+            child: TextButton(
+              onPressed: isSending ? null : _send,
+              child: isSending
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      '보내기',
+                      style: TextStyle(
+                        color: AppTheme.primaryColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: AppType.body,
+                      ),
                     ),
-                  ),
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.sm),
         ],
       ),
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             Expanded(
               child: Center(
                 child: LayoutBuilder(
@@ -315,7 +318,7 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             _Toolbar(
               palette: _palette,
               widths: _widths,
@@ -336,9 +339,9 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
               onToggleTransform: () =>
                   setState(() => _transformMode = !_transformMode),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: AppSpace.md),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               child: _QuietSendOption(
                 value: _quietSend,
                 onChanged: isSending
@@ -346,7 +349,7 @@ class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
                     : (value) => setState(() => _quietSend = value),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
           ],
         ),
       ),
@@ -366,7 +369,10 @@ class _QuietSendOption extends StatelessWidget {
       onTap: onChanged == null ? null : () => onChanged!(!value),
       pressedScale: 0.98,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.md,
+          vertical: AppSpace.md,
+        ),
         decoration: BoxDecoration(
           color: value ? AppTheme.lavenderSoft : Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -381,23 +387,26 @@ class _QuietSendOption extends StatelessWidget {
               activeColor: AppTheme.primaryColor,
               visualDensity: VisualDensity.compact,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpace.xs),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
                     '조용히 보내기',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: AppType.sub,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.xxs),
                   // 조용한 푸시는 OS(특히 iOS)가 제한할 수 있어 위젯 반영이 늦어질 수 있다.
                   Text(
                     value
                         ? '알림 없이 위젯만 바꿔요. 상대 기기 상태에 따라 반영이 늦을 수 있어요'
                         : '켜면 알림 없이 상대 위젯에만 보여요',
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: AppType.caption,
                       height: 1.4,
                       color: AppTheme.textSecondary,
                     ),
@@ -405,7 +414,7 @@ class _QuietSendOption extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.sm),
             Icon(
               value
                   ? Icons.notifications_off_rounded
@@ -477,7 +486,12 @@ class _TransformBanner extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.md,
+          AppSpace.sm,
+          AppSpace.sm,
+          AppSpace.sm,
+        ),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(12),
@@ -489,32 +503,39 @@ class _TransformBanner extends StatelessWidget {
                 '사진 조정 중\n두 손가락으로 회전·확대',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: AppType.caption,
                   height: 1.35,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            IconButton(
-              tooltip: '사진 제거',
-              icon: const Icon(
-                Icons.delete_outline_rounded,
-                color: Colors.white,
-                size: 20,
+            PressScale(
+              child: IconButton(
+                tooltip: '사진 제거',
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                onPressed: onRemove,
               ),
-              onPressed: onRemove,
             ),
-            TextButton(
-              onPressed: onDone,
-              style: TextButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppTheme.primaryColor,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                minimumSize: const Size(0, 32),
-              ),
-              child: const Text(
-                '완료',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            PressScale(
+              child: TextButton(
+                onPressed: onDone,
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppTheme.primaryColor,
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+                  minimumSize: const Size(0, 32),
+                ),
+                child: const Text(
+                  '완료',
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
           ],
@@ -560,8 +581,11 @@ class _Toolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      margin: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.md,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -585,7 +609,7 @@ class _Toolbar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.md),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -593,7 +617,7 @@ class _Toolbar extends StatelessWidget {
                 children: [
                   for (final w in widths)
                     Padding(
-                      padding: const EdgeInsets.only(right: 10),
+                      padding: const EdgeInsets.only(right: AppSpace.md),
                       child: _WidthDot(
                         width: w,
                         selected: currentWidth == w,
@@ -609,16 +633,16 @@ class _Toolbar extends StatelessWidget {
                     onTap: onPickImage,
                   ),
                   if (hasImage) ...[
-                    const SizedBox(width: 6),
+                    const SizedBox(width: AppSpace.sm),
                     _IconButton(
                       icon: Icons.open_with_rounded,
                       selected: transformMode,
                       onTap: onToggleTransform,
                     ),
                   ],
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.sm),
                   _IconButton(icon: Icons.undo_rounded, onTap: onUndo),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.sm),
                   _IconButton(
                     icon: Icons.delete_outline_rounded,
                     onTap: onClear,

@@ -9,6 +9,7 @@ import '../providers/auth_provider.dart';
 import '../widgets/common/sheet_handle.dart';
 import '../widgets/common/sheet_row.dart';
 import 'diary/diary_write_screen.dart';
+import '../core/design_tokens.dart';
 
 /// 가운데 더하기: 모든 작성의 시작점. [goBranch] 는 탭을 옮긴다.
 Future<void> showAddSheet(
@@ -80,19 +81,24 @@ Future<void> showAddSheet(
         ),
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.xl,
+            AppSpace.md,
+            AppSpace.xl,
+            AppSpace.md,
+          ),
           children: [
             const Center(child: SheetHandle()),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             Text(
               '무엇을 남길까요?',
               style: TextStyle(
-                fontSize: 18,
+                fontSize: AppType.title,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             for (final (icon, title, subtitle, action) in options)
               SheetRow(
                 icon: icon,

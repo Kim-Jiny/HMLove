@@ -9,9 +9,11 @@ import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/inquiry_provider.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/cute/sticker.dart';
 import '../../widgets/soft_ui.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class InquiryScreen extends ConsumerStatefulWidget {
   const InquiryScreen({super.key});
@@ -195,16 +197,19 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpace.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // 카테고리 선택
           const Text(
             '문의 유형',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: AppType.body,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.md),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -221,34 +226,40 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
                 selectedColor: AppTheme.primaryColor,
                 labelStyle: TextStyle(
                   color: selected ? AppTheme.onPrimary : AppTheme.textPrimary,
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                 ),
                 onSelected: (_) =>
                     setState(() => _category = cat['value'] as String),
               );
             }).toList(),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.xxl),
 
           // 제목
           const Text(
             '제목',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: AppType.body,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           TextField(
             controller: _titleController,
             decoration: const InputDecoration(hintText: '문의 제목을 입력하세요'),
             maxLength: 100,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
 
           // 내용
           const Text(
             '내용',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: AppType.body,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           TextField(
             controller: _contentController,
             decoration: const InputDecoration(
@@ -258,13 +269,13 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
             maxLines: 6,
             maxLength: 2000,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
 
           // 디바이스 정보 표시
           if (_deviceInfo.isNotEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpace.md),
               decoration: BoxDecoration(
                 color: AppTheme.butterSoft,
                 borderRadius: BorderRadius.circular(AppTheme.radiusSm),
@@ -275,42 +286,50 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
                   Text(
                     '자동 수집 정보',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppType.caption,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.sm),
                   Text(
                     '앱 버전: $_appVersion',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      color: AppTheme.textHint,
+                    ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: AppSpace.xxs),
                   Text(
                     '기기: $_deviceInfo',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      color: AppTheme.textHint,
+                    ),
                   ),
                 ],
               ),
             ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.xxl),
 
           // 제출 버튼
           SizedBox(
             width: double.infinity,
             height: 50,
-            child: ElevatedButton(
-              onPressed: _isSubmitting ? null : _submit,
-              child: _isSubmitting
-                  ? SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppTheme.onPrimary,
-                      ),
-                    )
-                  : const Text('문의 접수'),
+            child: PressScale(
+              child: ElevatedButton(
+                onPressed: _isSubmitting ? null : _submit,
+                child: _isSubmitting
+                    ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppTheme.onPrimary,
+                        ),
+                      )
+                    : const Text('문의 접수'),
+              ),
             ),
           ),
         ],
@@ -417,7 +436,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
         expand: false,
         builder: (ctx, scrollCtrl) => SingleChildScrollView(
           controller: scrollCtrl,
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.page),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -425,7 +444,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                 child: Container(
                   width: 40,
                   height: 4,
-                  margin: const EdgeInsets.only(bottom: 20),
+                  margin: const EdgeInsets.only(bottom: AppSpace.xl),
                   decoration: BoxDecoration(
                     color: AppTheme.borderColor,
                     borderRadius: BorderRadius.circular(2),
@@ -437,8 +456,8 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: AppSpace.md,
+                      vertical: AppSpace.xs,
                     ),
                     decoration: BoxDecoration(
                       color: _statusColor(inq['status']).withValues(alpha: 0.1),
@@ -447,17 +466,17 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                     child: Text(
                       _statusLabel(inq['status']),
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w600,
                         color: _statusColor(inq['status']),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.sm),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: AppSpace.md,
+                      vertical: AppSpace.xs,
                     ),
                     decoration: BoxDecoration(
                       color: AppTheme.lavenderSoft,
@@ -466,41 +485,44 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                     child: Text(
                       _categoryLabel(inq['category'] ?? ''),
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppType.caption,
                         color: AppTheme.textSecondary,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               // 제목
               Text(
                 inq['title'] ?? '',
                 style: const TextStyle(
-                  fontSize: 18,
+                  fontSize: AppType.title,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               Text(
                 _formatDate(inq['createdAt']),
-                style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+                style: TextStyle(
+                  fontSize: AppType.caption,
+                  color: AppTheme.textHint,
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               const Divider(),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               // 내용
               Text(
                 inq['content'] ?? '',
-                style: const TextStyle(fontSize: 14, height: 1.6),
+                style: const TextStyle(fontSize: AppType.sub, height: 1.6),
               ),
               // 관리자 답변
               if (inq['adminReply'] != null) ...[
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.xxl),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpace.lg),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryColor.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
@@ -518,28 +540,31 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                             size: 18,
                             color: AppTheme.primaryColor,
                           ),
-                          SizedBox(width: 6),
+                          SizedBox(width: AppSpace.sm),
                           Text(
                             '관리자 답변',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: AppType.sub,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.primaryColor,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpace.md),
                       Text(
                         inq['adminReply'],
-                        style: const TextStyle(fontSize: 14, height: 1.6),
+                        style: const TextStyle(
+                          fontSize: AppType.sub,
+                          height: 1.6,
+                        ),
                       ),
                       if (inq['repliedAt'] != null) ...[
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpace.sm),
                         Text(
                           _formatDate(inq['repliedAt']),
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppType.caption,
                             color: AppTheme.textHint,
                           ),
                         ),
@@ -548,7 +573,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                   ),
                 ),
               ],
-              const SizedBox(height: 32),
+              const SizedBox(height: AppSpace.xxxl),
             ],
           ),
         ),
@@ -566,7 +591,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Center(child: CuteLoader());
+      return Skeleton.cards();
     }
 
     if (_inquiries.isEmpty) {
@@ -575,15 +600,18 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Sticker(StickerKind.gift, size: 72),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             Text(
               '문의 내역이 없습니다',
               style: TextStyle(color: AppTheme.textSecondary),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpace.xs),
             Text(
               '궁금한 점은 언제든 남겨주세요',
-              style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+              style: TextStyle(
+                fontSize: AppType.caption,
+                color: AppTheme.textHint,
+              ),
             ),
           ],
         ),
@@ -593,9 +621,9 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.page),
         itemCount: _inquiries.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpace.sm),
         itemBuilder: (context, index) {
           final inq = _inquiries[index] as Map<String, dynamic>;
           return CartoonCard(
@@ -603,7 +631,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
               onTap: () => _showDetail(inq),
               borderRadius: BorderRadius.circular(12),
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpace.lg),
                 child: Row(
                   children: [
                     Expanded(
@@ -614,8 +642,8 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                             children: [
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 2,
+                                  horizontal: AppSpace.sm,
+                                  vertical: AppSpace.xxs,
                                 ),
                                 decoration: BoxDecoration(
                                   color: _statusColor(
@@ -626,37 +654,37 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                                 child: Text(
                                   _statusLabel(inq['status']),
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: AppType.caption,
                                     fontWeight: FontWeight.w600,
                                     color: _statusColor(inq['status']),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: AppSpace.sm),
                               Text(
                                 _categoryLabel(inq['category'] ?? ''),
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppType.caption,
                                   color: AppTheme.textHint,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpace.sm),
                           Text(
                             inq['title'] ?? '',
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: AppType.body,
                               fontWeight: FontWeight.w600,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpace.xs),
                           Text(
                             _formatDate(inq['createdAt']),
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppType.caption,
                               color: AppTheme.textHint,
                             ),
                           ),
@@ -669,7 +697,7 @@ class _InquiryListState extends ConsumerState<_InquiryList> {
                         size: 18,
                         color: AppTheme.primaryColor,
                       ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpace.xs),
                     Icon(
                       Icons.chevron_right,
                       color: AppTheme.textHint,

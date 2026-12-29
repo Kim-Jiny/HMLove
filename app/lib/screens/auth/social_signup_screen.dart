@@ -8,6 +8,7 @@ import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/cute/motion.dart';
 import 'widgets/auth_widgets.dart';
+import '../../core/design_tokens.dart';
 
 class SocialSignupScreen extends ConsumerStatefulWidget {
   const SocialSignupScreen({super.key});
@@ -108,10 +109,12 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
     if (pending == null) {
       return Scaffold(
         appBar: AppBar(
-          leading: IconButton(
-            tooltip: '뒤로',
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
-            onPressed: () => context.go('/login'),
+          leading: PressScale(
+            child: IconButton(
+              tooltip: '뒤로',
+              icon: const Icon(Icons.arrow_back_ios_new_rounded),
+              onPressed: () => context.go('/login'),
+            ),
           ),
         ),
         body: Center(
@@ -125,15 +128,17 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: '뒤로',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: _cancelAndPop,
+        leading: PressScale(
+          child: IconButton(
+            tooltip: '뒤로',
+            icon: const Icon(Icons.arrow_back_ios_new_rounded),
+            onPressed: _cancelAndPop,
+          ),
         ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
           child: Form(
             key: _formKey,
             autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -145,15 +150,15 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
                   title: '${pending.provider.displayName} 계정으로 시작하기',
                   subtitle: '닉네임과 생년월일만 입력하면 끝나요',
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: AppSpace.xxl),
 
                 if (pending.email != null && pending.email!.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                      horizontal: AppSpace.lg,
+                      vertical: AppSpace.md,
                     ),
-                    margin: const EdgeInsets.only(bottom: 16),
+                    margin: const EdgeInsets.only(bottom: AppSpace.lg),
                     decoration: BoxDecoration(
                       color: AppTheme.primarySoft,
                       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
@@ -165,12 +170,12 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
                           size: 18,
                           color: AppTheme.primaryColor,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpace.sm),
                         Expanded(
                           child: Text(
                             pending.email!,
                             style: const TextStyle(
-                              fontSize: 14,
+                              fontSize: AppType.sub,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -195,7 +200,7 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpace.lg),
 
                 GestureDetector(
                   onTap: _selectBirthDate,
@@ -211,11 +216,11 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
 
                 if (authState.error != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.only(bottom: AppSpace.lg),
                     child: ErrorBanner(message: authState.error!),
                   ),
 
@@ -226,7 +231,7 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
                       ? null
                       : () => _handleSubmit(pending),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: AppSpace.xxxl),
               ]),
             ),
           ),

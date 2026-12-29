@@ -8,8 +8,10 @@ import '../../core/theme.dart';
 import '../../models/doodle.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/doodle_provider.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/common/confirm_dialog.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class DoodleHistoryScreen extends ConsumerStatefulWidget {
   const DoodleHistoryScreen({super.key});
@@ -92,7 +94,7 @@ class _DoodleHistoryScreenState extends ConsumerState<DoodleHistoryScreen>
           unselectedLabelColor: AppTheme.textSecondary,
           indicatorColor: AppTheme.primaryColor,
           labelStyle: const TextStyle(
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w700,
           ),
           tabs: [
@@ -101,12 +103,14 @@ class _DoodleHistoryScreenState extends ConsumerState<DoodleHistoryScreen>
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppTheme.primaryColor,
-        foregroundColor: Colors.white,
-        onPressed: _openCanvas,
-        tooltip: '그림 그리기',
-        child: const Icon(Icons.add_rounded, size: 30),
+      floatingActionButton: PressScale(
+        child: FloatingActionButton(
+          backgroundColor: AppTheme.primaryColor,
+          foregroundColor: Colors.white,
+          onPressed: _openCanvas,
+          tooltip: '그림 그리기',
+          child: const Icon(Icons.add_rounded, size: 30),
+        ),
       ),
       body: TabBarView(
         controller: _tabController,
@@ -158,7 +162,7 @@ class _DoodleGrid extends StatelessWidget {
       color: AppTheme.primaryColor,
       onRefresh: onRefresh,
       child: isLoading && doodles.isEmpty
-          ? const Center(child: CuteLoader())
+          ? Skeleton.grid(columns: 2, count: 8)
           : doodles.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -169,7 +173,12 @@ class _DoodleGrid extends StatelessWidget {
             )
           : GridView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.md,
+                AppSpace.md,
+                AppSpace.md,
+                96,
+              ),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 mainAxisSpacing: 8,
@@ -218,16 +227,7 @@ class _DoodleGridTile extends StatelessWidget {
             CachedNetworkImage(
               imageUrl: doodle.imageUrl,
               fit: BoxFit.cover,
-              placeholder: (_, _) => Container(
-                color: AppTheme.backgroundColor,
-                child: const Center(
-                  child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 1.6),
-                  ),
-                ),
-              ),
+              placeholder: (_, _) => const SkeletonImage(),
               errorWidget: (_, _, _) => Container(
                 color: AppTheme.backgroundColor,
                 child: Icon(
@@ -243,7 +243,12 @@ class _DoodleGridTile extends StatelessWidget {
               right: 0,
               bottom: 0,
               child: Container(
-                padding: const EdgeInsets.fromLTRB(6, 12, 6, 4),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.sm,
+                  AppSpace.md,
+                  AppSpace.sm,
+                  AppSpace.xs,
+                ),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -258,7 +263,7 @@ class _DoodleGridTile extends StatelessWidget {
                   dateText,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -290,7 +295,7 @@ class _DoodleViewer extends StatelessWidget {
 
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(16),
+      insetPadding: const EdgeInsets.all(AppSpace.lg),
       child: Stack(
         children: [
           Column(
@@ -303,12 +308,7 @@ class _DoodleViewer extends StatelessWidget {
                   child: CachedNetworkImage(
                     imageUrl: doodle.imageUrl,
                     fit: BoxFit.cover,
-                    placeholder: (_, _) => Container(
-                      color: const Color(0xFF1F1F1F),
-                      child: const Center(
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    ),
+                    placeholder: (_, _) => const SkeletonImage(),
                     errorWidget: (_, _, _) => Container(
                       color: const Color(0xFF1F1F1F),
                       child: const Icon(
@@ -319,29 +319,34 @@ class _DoodleViewer extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: AppSpace.lg),
               Text(
                 '$sender → $receiver',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               Text(
                 dateText,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: AppType.caption,
+                ),
               ),
             ],
           ),
           Positioned(
             top: 4,
             right: 4,
-            child: IconButton(
-              tooltip: '닫기',
-              icon: const Icon(Icons.close_rounded, color: Colors.white),
-              onPressed: () => Navigator.of(context).pop(),
+            child: PressScale(
+              child: IconButton(
+                tooltip: '닫기',
+                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
             ),
           ),
         ],
@@ -364,7 +369,7 @@ class _EmptyState extends StatelessWidget {
         : '오른쪽 아래 + 버튼으로\n상대방에게 그림을 보내보세요!';
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxxl),
       child: Column(
         children: [
           Container(
@@ -380,17 +385,20 @@ class _EmptyState extends StatelessWidget {
               color: AppTheme.primaryColor,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpace.lg),
           Text(
             title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            style: const TextStyle(
+              fontSize: AppType.body,
+              fontWeight: FontWeight.w700,
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.sm),
           Text(
             subtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppType.sub,
               color: AppTheme.textSecondary,
               height: 1.5,
             ),

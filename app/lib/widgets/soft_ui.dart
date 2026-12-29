@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'cute/motion.dart';
+import '../core/design_tokens.dart';
 
 /// 파스텔 틴트 배경 위에 아이콘을 올린 둥근 배지. 카드/리스트의 리딩 아이콘용.
 class IconBadge extends StatelessWidget {
@@ -103,17 +104,20 @@ class SoftTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.sm,
+      ),
       child: Bouncy(
         onTap: onTap,
         pressedScale: 0.96,
         child: Container(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(AppSpace.lg),
           decoration: AppTheme.cardDecoration(),
           child: Row(
             children: [
               leading,
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,12 +125,12 @@ class SoftTile extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpace.xs),
                       subtitle!,
                     ],
                   ],
@@ -152,7 +156,10 @@ class CartoonShadow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.lg,
+        vertical: AppSpace.sm,
+      ),
       child: PressScale(
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -183,7 +190,10 @@ class CartoonCard extends StatelessWidget {
     super.key,
     required this.child,
     this.color,
-    this.margin = const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    this.margin = const EdgeInsets.symmetric(
+      horizontal: AppSpace.lg,
+      vertical: AppSpace.sm,
+    ),
     this.clipBehavior = Clip.none,
   });
 

@@ -8,6 +8,7 @@ import '../../core/router.dart';
 import '../../core/theme.dart';
 import '../../models/poke.dart';
 import '../cute/mood_face.dart';
+import '../../core/design_tokens.dart';
 
 OverlayEntry? _entry;
 Timer? _timer;
@@ -93,7 +94,12 @@ class _PokeOverlayState extends State<_PokeOverlay>
                   scale: Curves.elasticOut.transform(math.min(1, t * 2.2)),
                   child: Container(
                     width: 260,
-                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.xxl,
+                      AppSpace.xxl,
+                      AppSpace.xxl,
+                      AppSpace.xxl,
+                    ),
                     decoration: AppTheme.cardDecoration(),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -106,20 +112,20 @@ class _PokeOverlayState extends State<_PokeOverlay>
                             size: 120,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.lg),
                         Text(
                           widget.senderName,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppType.body,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textSecondary,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpace.xs),
                         Text(
                           '${widget.kind.label}!',
                           style: TextStyle(
-                            fontSize: 30,
+                            fontSize: AppType.display,
                             fontWeight: FontWeight.w800,
                             color: AppTheme.primaryColor,
                             letterSpacing: -0.5,

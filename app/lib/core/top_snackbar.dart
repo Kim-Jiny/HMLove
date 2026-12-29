@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'design_tokens.dart';
 
 /// Shows a top snackbar notification below the status bar.
 void showTopSnackBar(
@@ -39,7 +40,10 @@ void showTopSnackBar(
         child: Material(
           color: Colors.transparent,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.lg,
+              vertical: AppSpace.md,
+            ),
             decoration: BoxDecoration(
               color: isError ? AppTheme.errorColor : AppTheme.cardColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
@@ -61,7 +65,7 @@ void showTopSnackBar(
                     size: 16,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Text(
                     message,
@@ -69,7 +73,7 @@ void showTopSnackBar(
                       color: isError
                           ? AppTheme.onPrimary
                           : AppTheme.textPrimary,
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

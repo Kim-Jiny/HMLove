@@ -6,9 +6,11 @@ import 'package:intl/intl.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../providers/letter_provider.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/common/state_views.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class LetterListScreen extends ConsumerStatefulWidget {
   /// true 면 추억 화면 안에 넣는 모양(제목 없이 탭만).
@@ -67,7 +69,7 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
           unselectedLabelColor: AppTheme.textSecondary,
           labelStyle: const TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: 14,
+            fontSize: AppType.sub,
           ),
           tabs: [
             Tab(
@@ -75,13 +77,13 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Icons.send_outlined, size: 16),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.sm),
                   const Text('보낸 편지'),
                   if (sentLetters.isNotEmpty) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpace.xs),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
+                        horizontal: AppSpace.sm,
                         vertical: 1,
                       ),
                       decoration: BoxDecoration(
@@ -91,7 +93,7 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
                       child: Text(
                         '${sentLetters.length}',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppType.caption,
                           color: AppTheme.primaryColor,
                         ),
                       ),
@@ -105,13 +107,13 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const Icon(Icons.inbox_outlined, size: 16),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.sm),
                   const Text('받은 편지'),
                   if (receivedLetters.isNotEmpty) ...[
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpace.xs),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
+                        horizontal: AppSpace.sm,
                         vertical: 1,
                       ),
                       decoration: BoxDecoration(
@@ -121,7 +123,7 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
                       child: Text(
                         '${receivedLetters.length}',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppType.caption,
                           color: AppTheme.primaryColor,
                         ),
                       ),
@@ -134,7 +136,7 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
         ),
       ),
       body: letterState.isLoading && letterState.letters.isEmpty
-          ? const Center(child: CuteLoader())
+          ? Skeleton.cards()
           : letterState.error != null && letterState.letters.isEmpty
           ? ErrorState(
               message: letterState.error!,
@@ -167,11 +169,13 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
             ),
       floatingActionButton: widget.embedded
           ? null
-          : FloatingActionButton(
-              onPressed: () {
-                context.push('/letter/write');
-              },
-              child: const Icon(Icons.edit),
+          : PressScale(
+              child: FloatingActionButton(
+                onPressed: () {
+                  context.push('/letter/write');
+                },
+                child: const Icon(Icons.edit),
+              ),
             ),
     );
   }
@@ -206,7 +210,10 @@ class _LetterListTab extends StatelessWidget {
       color: AppTheme.primaryColor,
       onRefresh: onRefresh,
       child: ListView.builder(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.page,
+          vertical: AppSpace.md,
+        ),
         itemCount: letters.length,
         itemBuilder: (context, index) {
           final letter = letters[index];
@@ -282,7 +289,7 @@ class _LetterCard extends StatelessWidget {
     final ddayText = isSent ? _getDdayText() : null;
 
     return CartoonCard(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.md),
       child: InkWell(
         onTap: () {
           if (isSent && !letter.isDelivered) {
@@ -293,7 +300,7 @@ class _LetterCard extends StatelessWidget {
         },
         borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.lg),
           decoration: isUnreadDelivered
               ? BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
@@ -324,7 +331,7 @@ class _LetterCard extends StatelessWidget {
                   size: 24,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.lg),
 
               // Title and date
               Expanded(
@@ -334,7 +341,7 @@ class _LetterCard extends StatelessWidget {
                     Text(
                       letter.title,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppType.body,
                         fontWeight: isUnreadDelivered
                             ? FontWeight.bold
                             : FontWeight.w500,
@@ -343,7 +350,7 @@ class _LetterCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.xs),
                     Row(
                       children: [
                         Text(
@@ -351,15 +358,15 @@ class _LetterCard extends StatelessWidget {
                             'yyyy년 M월 d일 HH:mm',
                           ).format(letter.deliveryDate.toLocal()),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppType.caption,
                             color: AppTheme.textSecondary,
                           ),
                         ),
                         if (ddayText != null) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpace.sm),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
+                              horizontal: AppSpace.sm,
                               vertical: 1,
                             ),
                             decoration: BoxDecoration(
@@ -371,7 +378,7 @@ class _LetterCard extends StatelessWidget {
                             child: Text(
                               ddayText,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppType.caption,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.warningColor,
                               ),
@@ -389,7 +396,7 @@ class _LetterCard extends StatelessWidget {
                 Container(
                   width: 9,
                   height: 9,
-                  margin: const EdgeInsets.only(right: 8),
+                  margin: const EdgeInsets.only(right: AppSpace.sm),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryColor,
                     shape: BoxShape.circle,
@@ -398,8 +405,8 @@ class _LetterCard extends StatelessWidget {
               ],
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: AppSpace.md,
+                  vertical: AppSpace.xs,
                 ),
                 decoration: BoxDecoration(
                   color: _getStatusColor(status).withValues(alpha: 0.1),
@@ -408,7 +415,7 @@ class _LetterCard extends StatelessWidget {
                 child: Text(
                   _getStatusLabel(status),
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w600,
                     color: _getStatusColor(status),
                   ),

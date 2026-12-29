@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/design_tokens.dart';
 
 class SectionTitle extends StatelessWidget {
   final String title;
@@ -11,11 +12,11 @@ class SectionTitle extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 8),
+        padding: const EdgeInsets.only(left: AppSpace.xs, bottom: AppSpace.sm),
         child: Text(
           title,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w600,
             color: AppTheme.textSecondary,
           ),
@@ -50,7 +51,10 @@ class MenuTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.lg,
+        ),
         child: Row(
           children: [
             Stack(
@@ -70,7 +74,7 @@ class MenuTile extends StatelessWidget {
                     top: -4,
                     right: -4,
                     child: Container(
-                      padding: const EdgeInsets.all(4),
+                      padding: const EdgeInsets.all(AppSpace.xs),
                       decoration: BoxDecoration(
                         color: AppTheme.errorColor,
                         shape: BoxShape.circle,
@@ -83,7 +87,7 @@ class MenuTile extends StatelessWidget {
                         badge > 9 ? '9+' : '$badge',
                         style: TextStyle(
                           color: AppTheme.onPrimary,
-                          fontSize: 11,
+                          fontSize: AppType.caption,
                           fontWeight: FontWeight.bold,
                         ),
                         textAlign: TextAlign.center,
@@ -92,7 +96,7 @@ class MenuTile extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: AppSpace.lg),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,14 +104,14 @@ class MenuTile extends StatelessWidget {
                   Text(
                     title,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.caption,
                       color: AppTheme.textSecondary,
                     ),
                   ),

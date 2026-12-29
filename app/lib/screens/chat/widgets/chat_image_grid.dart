@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../../core/theme.dart';
 import '../../../providers/chat_provider.dart';
 import '../full_screen_image_viewer.dart';
+import '../../../core/design_tokens.dart';
+import '../../../widgets/common/skeleton.dart';
 
 class ChatImageGrid extends StatelessWidget {
   final ChatMessage message;
@@ -46,21 +48,7 @@ class ChatImageGrid extends StatelessWidget {
               width: width,
               height: height,
               fit: BoxFit.cover,
-              placeholder: (_, _) => Container(
-                color: isMe
-                    ? Colors.pink.shade200.withValues(alpha: 0.3)
-                    : AppTheme.borderColor,
-                child: Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppTheme.textHint,
-                    ),
-                  ),
-                ),
-              ),
+              placeholder: (_, _) => const SkeletonImage(),
               errorWidget: (_, _, _) => Container(
                 color: AppTheme.borderColor,
                 child: Center(
@@ -76,7 +64,7 @@ class ChatImageGrid extends StatelessWidget {
                     '+$overlayCount',
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: AppType.heading,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -105,7 +93,7 @@ class ChatImageGrid extends StatelessWidget {
                   child: imageWidget(urls[0]),
                 ),
               ),
-              const SizedBox(width: 2),
+              const SizedBox(width: AppSpace.xxs),
               Expanded(
                 child: AspectRatio(
                   aspectRatio: 0.8,
@@ -119,7 +107,7 @@ class ChatImageGrid extends StatelessWidget {
           return Column(
             children: [
               AspectRatio(aspectRatio: 1.8, child: imageWidget(urls[0])),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppSpace.xxs),
               Row(
                 children: [
                   Expanded(
@@ -128,7 +116,7 @@ class ChatImageGrid extends StatelessWidget {
                       child: imageWidget(urls[1]),
                     ),
                   ),
-                  const SizedBox(width: 2),
+                  const SizedBox(width: AppSpace.xxs),
                   Expanded(
                     child: AspectRatio(
                       aspectRatio: 1.0,
@@ -152,7 +140,7 @@ class ChatImageGrid extends StatelessWidget {
                     child: imageWidget(urls[0]),
                   ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: AppSpace.xxs),
                 Expanded(
                   child: AspectRatio(
                     aspectRatio: 1.0,
@@ -161,7 +149,7 @@ class ChatImageGrid extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: AppSpace.xxs),
             Row(
               children: [
                 Expanded(
@@ -170,7 +158,7 @@ class ChatImageGrid extends StatelessWidget {
                     child: imageWidget(urls[2]),
                   ),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: AppSpace.xxs),
                 Expanded(
                   child: AspectRatio(
                     aspectRatio: 1.0,

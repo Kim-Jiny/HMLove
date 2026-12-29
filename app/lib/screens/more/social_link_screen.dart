@@ -5,9 +5,11 @@ import 'package:go_router/go_router.dart';
 import '../../core/social_auth_service.dart';
 import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/common/confirm_dialog.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class SocialLinkScreen extends ConsumerStatefulWidget {
   const SocialLinkScreen({super.key});
@@ -117,22 +119,24 @@ class _SocialLinkScreenState extends ConsumerState<SocialLinkScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          tooltip: '뒤로',
-          icon: const Icon(Icons.arrow_back_ios),
-          onPressed: () => context.pop(),
+        leading: PressScale(
+          child: IconButton(
+            tooltip: '뒤로',
+            icon: const Icon(Icons.arrow_back_ios),
+            onPressed: () => context.pop(),
+          ),
         ),
         title: const Text('계정 연동'),
       ),
       body: _loading
-          ? const Center(child: CuteLoader())
+          ? Skeleton.list(count: 3)
           : RefreshIndicator(
               onRefresh: _refresh,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpace.page),
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(AppSpace.lg),
                     decoration: BoxDecoration(
                       color: AppTheme.primarySoft,
                       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
@@ -140,10 +144,10 @@ class _SocialLinkScreenState extends ConsumerState<SocialLinkScreen> {
                     child: const Text(
                       '연동된 소셜 계정으로도 로그인할 수 있어요. '
                       '같은 종류는 한 번에 하나만 연결할 수 있어요.',
-                      style: TextStyle(fontSize: 14),
+                      style: TextStyle(fontSize: AppType.sub),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   CartoonCard(
                     child: Column(
                       children: [
@@ -216,16 +220,18 @@ class _LinkRow extends StatelessWidget {
       title: Text(row.provider.displayName),
       subtitle: Text(
         row.linked ? (row.email ?? '연동됨') : '연동 안됨',
-        style: const TextStyle(fontSize: 12),
+        style: const TextStyle(fontSize: AppType.caption),
       ),
-      trailing: TextButton(
-        onPressed: disabled ? null : onToggle,
-        style: TextButton.styleFrom(
-          foregroundColor: row.linked
-              ? AppTheme.errorColor
-              : AppTheme.primaryColor,
+      trailing: PressScale(
+        child: TextButton(
+          onPressed: disabled ? null : onToggle,
+          style: TextButton.styleFrom(
+            foregroundColor: row.linked
+                ? AppTheme.errorColor
+                : AppTheme.primaryColor,
+          ),
+          child: Text(row.linked ? '해제' : '연동'),
         ),
-        child: Text(row.linked ? '해제' : '연동'),
       ),
     );
   }

@@ -8,6 +8,8 @@ import '../../../core/api_client.dart';
 import '../../../providers/couple_provider.dart';
 import '../../../core/theme.dart';
 import '../../../widgets/common/confirm_dialog.dart';
+import '../../../core/design_tokens.dart';
+import '../../../widgets/cute/motion.dart';
 
 class LadderScreen extends ConsumerStatefulWidget {
   const LadderScreen({super.key});
@@ -220,16 +222,19 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpace.page),
             children: [
               const Text(
                 '참가자와 목표를 입력하세요 (2~8명)',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontSize: AppType.body,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               ...List.generate(_playerCount, (i) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: AppSpace.md),
                   child: Row(
                     children: [
                       Container(
@@ -244,21 +249,21 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                             '${i + 1}',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: AppType.caption,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.sm),
                       Expanded(
                         child: TextField(
                           controller: _playerControllers[i],
                           decoration: InputDecoration(
                             hintText: '참가자 ${i + 1}',
                             contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
+                              horizontal: AppSpace.md,
+                              vertical: AppSpace.md,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -267,21 +272,21 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                           onChanged: (_) => setState(() {}),
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpace.sm),
                       const Icon(
                         Icons.arrow_forward,
                         size: 16,
                         color: Colors.grey,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpace.sm),
                       Expanded(
                         child: TextField(
                           controller: _goalControllers[i],
                           decoration: InputDecoration(
                             hintText: '목표 ${i + 1}',
                             contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
+                              horizontal: AppSpace.md,
+                              vertical: AppSpace.md,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -291,36 +296,42 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                         ),
                       ),
                       if (_playerCount > 2)
-                        IconButton(
-                          tooltip: '항목 삭제',
-                          icon: const Icon(
-                            Icons.remove_circle_outline,
-                            color: Colors.red,
-                            size: 22,
+                        PressScale(
+                          child: IconButton(
+                            tooltip: '항목 삭제',
+                            icon: const Icon(
+                              Icons.remove_circle_outline,
+                              color: Colors.red,
+                              size: 22,
+                            ),
+                            onPressed: () => _removePlayer(i),
                           ),
-                          onPressed: () => _removePlayer(i),
                         ),
                     ],
                   ),
                 );
               }),
               if (_playerCount < 8)
-                TextButton.icon(
-                  onPressed: _addPlayer,
-                  icon: const Icon(Icons.add),
-                  label: const Text('참가자 추가'),
+                PressScale(
+                  child: TextButton.icon(
+                    onPressed: _addPlayer,
+                    icon: const Icon(Icons.add),
+                    label: const Text('참가자 추가'),
+                  ),
                 ),
             ],
           ),
         ),
         SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpace.lg),
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _canStart() ? _confirmAndStart : null,
-                child: const Text('시작!'),
+              child: PressScale(
+                child: ElevatedButton(
+                  onPressed: _canStart() ? _confirmAndStart : null,
+                  child: const Text('시작!'),
+                ),
               ),
             ),
           ),
@@ -336,7 +347,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpace.lg),
             child: AnimatedBuilder(
               animation: _animController,
               builder: (context, _) {
@@ -359,10 +370,15 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
         if (_phase == _LadderPhase.result)
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                0,
+                AppSpace.lg,
+                AppSpace.lg,
+              ),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpace.md),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade50,
                   borderRadius: BorderRadius.circular(12),
@@ -370,11 +386,13 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                 child: Column(
                   children: _resultMap.entries.map((e) {
                     return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpace.xxs,
+                      ),
                       child: Text(
                         '${e.key}  →  ${e.value}',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: AppType.body,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -468,7 +486,7 @@ class _LadderPainter extends CustomPainter {
         players[i],
         Offset(x, topPadding - 10),
         colors[i % colors.length],
-        fontSize: 14,
+        fontSize: AppType.sub,
         above: true,
       );
     }
@@ -481,7 +499,7 @@ class _LadderPainter extends CustomPainter {
         goals[i],
         Offset(x, size.height - bottomPadding + 10),
         Colors.grey.shade700,
-        fontSize: 12,
+        fontSize: AppType.caption,
         above: false,
       );
     }
@@ -543,13 +561,14 @@ class _LadderPainter extends CustomPainter {
     String text,
     Offset position,
     Color color, {
-    double fontSize = 13,
+    double fontSize = AppType.caption,
     bool above = true,
   }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamily: AppTheme.fontFamily,
           color: color,
           fontSize: fontSize,
           fontWeight: FontWeight.w600,

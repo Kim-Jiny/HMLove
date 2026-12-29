@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import 'full_screen_image_viewer.dart';
-import '../../widgets/cute/loader.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class ChatMediaGalleryScreen extends StatefulWidget {
   const ChatMediaGalleryScreen({super.key});
@@ -112,11 +113,11 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen> {
                     size: 64,
                     color: AppTheme.textHint,
                   ),
-                  SizedBox(height: 16),
+                  SizedBox(height: AppSpace.lg),
                   Text(
                     '주고받은 사진이 없어요',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppType.body,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -125,7 +126,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen> {
             )
           : GridView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.all(2),
+              padding: const EdgeInsets.all(AppSpace.xxs),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 mainAxisSpacing: 2,
@@ -134,7 +135,7 @@ class _ChatMediaGalleryScreenState extends State<ChatMediaGalleryScreen> {
               itemCount: _items.length + (_isLoading ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == _items.length) {
-                  return const Center(child: CuteLoader());
+                  return const SkeletonImage();
                 }
 
                 final item = _items[index];

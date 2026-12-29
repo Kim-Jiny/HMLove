@@ -26,6 +26,8 @@ import 'widgets/date_header.dart';
 import 'widgets/message_bubble.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/sheet_handle.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
   const ChatScreen({super.key});
@@ -442,7 +444,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 );
               },
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
           ],
         ),
       ),
@@ -514,10 +516,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
 
   PreferredSizeWidget _buildSearchAppBar(ChatState chatState) {
     return AppBar(
-      leading: IconButton(
-        tooltip: '뒤로',
-        icon: const Icon(Icons.arrow_back),
-        onPressed: _exitSearch,
+      leading: PressScale(
+        child: IconButton(
+          tooltip: '뒤로',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _exitSearch,
+        ),
       ),
       title: TextField(
         controller: _searchController,
@@ -525,7 +529,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => _executeSearch(),
         onChanged: _onSearchChanged,
-        style: const TextStyle(fontSize: 16),
+        style: const TextStyle(fontSize: AppType.body),
         decoration: const InputDecoration(
           hintText: '메시지 검색...',
           border: InputBorder.none,
@@ -536,7 +540,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       actions: [
         if (chatState.isSearching)
           const Padding(
-            padding: EdgeInsets.all(14),
+            padding: EdgeInsets.all(AppSpace.lg),
             child: SizedBox(
               width: 20,
               height: 20,
@@ -547,36 +551,46 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           Center(
             child: Text(
               '${chatState.currentSearchIndex + 1}/${chatState.searchResults.length}',
-              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: AppType.sub,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ),
-          IconButton(
-            tooltip: '이전 검색 결과',
-            icon: const Icon(Icons.keyboard_arrow_up),
-            onPressed: () async {
-              final idx = await ref
-                  .read(chatProvider.notifier)
-                  .nextSearchResult();
-              _scrollToTarget(idx);
-            },
+          PressScale(
+            child: IconButton(
+              tooltip: '이전 검색 결과',
+              icon: const Icon(Icons.keyboard_arrow_up),
+              onPressed: () async {
+                final idx = await ref
+                    .read(chatProvider.notifier)
+                    .nextSearchResult();
+                _scrollToTarget(idx);
+              },
+            ),
           ),
-          IconButton(
-            tooltip: '다음 검색 결과',
-            icon: const Icon(Icons.keyboard_arrow_down),
-            onPressed: () async {
-              final idx = await ref
-                  .read(chatProvider.notifier)
-                  .prevSearchResult();
-              _scrollToTarget(idx);
-            },
+          PressScale(
+            child: IconButton(
+              tooltip: '다음 검색 결과',
+              icon: const Icon(Icons.keyboard_arrow_down),
+              onPressed: () async {
+                final idx = await ref
+                    .read(chatProvider.notifier)
+                    .prevSearchResult();
+                _scrollToTarget(idx);
+              },
+            ),
           ),
         ] else if (_searchController.text.isNotEmpty && !chatState.isSearching)
           Center(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12),
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.md),
               child: Text(
                 '0건',
-                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+                style: TextStyle(
+                  fontSize: AppType.sub,
+                  color: AppTheme.textSecondary,
+                ),
               ),
             ),
           ),
@@ -691,14 +705,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             Container(
               width: 36,
               height: 4,
-              margin: const EdgeInsets.symmetric(vertical: 12),
+              margin: const EdgeInsets.symmetric(vertical: AppSpace.md),
               decoration: BoxDecoration(
                 color: AppTheme.ink.withValues(alpha: 0.25),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             ...actions,
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
           ],
         ),
       ),
@@ -722,21 +736,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('취소'),
+          PressScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('취소'),
+            ),
           ),
-          TextButton(
-            onPressed: () {
-              final newContent = editController.text.trim();
-              if (newContent.isNotEmpty && newContent != message.content) {
-                ref
-                    .read(chatProvider.notifier)
-                    .editMessage(messageId: message.id, content: newContent);
-              }
-              Navigator.pop(context);
-            },
-            child: const Text('수정'),
+          PressScale(
+            child: TextButton(
+              onPressed: () {
+                final newContent = editController.text.trim();
+                if (newContent.isNotEmpty && newContent != message.content) {
+                  ref
+                      .read(chatProvider.notifier)
+                      .editMessage(messageId: message.id, content: newContent);
+                }
+                Navigator.pop(context);
+              },
+              child: const Text('수정'),
+            ),
           ),
         ],
       ),
@@ -801,26 +819,30 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
     return Scaffold(
       appBar: _deleteMode
           ? AppBar(
-              leading: IconButton(
-                tooltip: '닫기',
-                icon: const Icon(Icons.close),
-                onPressed: _exitDeleteMode,
+              leading: PressScale(
+                child: IconButton(
+                  tooltip: '닫기',
+                  icon: const Icon(Icons.close),
+                  onPressed: _exitDeleteMode,
+                ),
               ),
               title: Text(
                 '${_selectedForDelete.length}개 선택됨',
-                style: const TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: AppType.body),
               ),
               actions: [
-                TextButton(
-                  onPressed: _selectedForDelete.isNotEmpty
-                      ? _confirmDeleteSelected
-                      : null,
-                  child: Text(
-                    '삭제 (${_selectedForDelete.length})',
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                PressScale(
+                  child: TextButton(
+                    onPressed: _selectedForDelete.isNotEmpty
+                        ? _confirmDeleteSelected
+                        : null,
+                    child: Text(
+                      '삭제 (${_selectedForDelete.length})',
+                      style: const TextStyle(
+                        color: Colors.red,
+                        fontWeight: FontWeight.bold,
+                        fontSize: AppType.body,
+                      ),
                     ),
                   ),
                 ),
@@ -828,14 +850,16 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
             )
           : _captureMode
           ? AppBar(
-              leading: IconButton(
-                tooltip: '닫기',
-                icon: const Icon(Icons.close),
-                onPressed: () => setState(() {
-                  _captureMode = false;
-                  _captureStartIndex = null;
-                  _captureEndIndex = null;
-                }),
+              leading: PressScale(
+                child: IconButton(
+                  tooltip: '닫기',
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() {
+                    _captureMode = false;
+                    _captureStartIndex = null;
+                    _captureEndIndex = null;
+                  }),
+                ),
               ),
               title: Text(
                 _captureStartIndex == null
@@ -843,19 +867,21 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     : _captureEndIndex == _captureStartIndex
                     ? '끝 메시지를 선택하세요'
                     : '캡처 범위 선택됨',
-                style: const TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: AppType.body),
               ),
               actions: [
                 if (_captureStartIndex != null &&
                     _captureEndIndex != null &&
                     _captureEndIndex != _captureStartIndex)
-                  TextButton(
-                    onPressed: _doCaptureAndSave,
-                    child: const Text(
-                      '캡처',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                  PressScale(
+                    child: TextButton(
+                      onPressed: _doCaptureAndSave,
+                      child: const Text(
+                        '캡처',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: AppType.body,
+                        ),
                       ),
                     ),
                   ),
@@ -871,7 +897,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     Text(
                       '연결 중…',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppType.caption,
                         color: AppTheme.textSecondary,
                         fontWeight: FontWeight.normal,
                       ),
@@ -880,7 +906,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     Text(
                       '온라인',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppType.caption,
                         color: AppTheme.textSecondary,
                         fontWeight: FontWeight.normal,
                       ),
@@ -888,10 +914,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 ],
               ),
               actions: [
-                IconButton(
-                  tooltip: '채팅 메뉴',
-                  icon: const Icon(Icons.more_vert),
-                  onPressed: _showChatMenu,
+                PressScale(
+                  child: IconButton(
+                    tooltip: '채팅 메뉴',
+                    icon: const Icon(Icons.more_vert),
+                    onPressed: _showChatMenu,
+                  ),
                 ),
               ],
             ),
@@ -899,7 +927,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
         children: [
           // Messages List
           Expanded(
-            child: messages.isEmpty && !chatState.isLoading
+            child: messages.isEmpty && chatState.isLoading
+                ? Skeleton.chat()
+                : messages.isEmpty
                 ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -909,19 +939,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           size: 64,
                           color: AppTheme.textHint,
                         ),
-                        SizedBox(height: 16),
+                        SizedBox(height: AppSpace.lg),
                         Text(
                           '아직 메시지가 없어요',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppType.body,
                             color: AppTheme.textSecondary,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        SizedBox(height: AppSpace.xs),
                         Text(
                           '첫 메시지를 보내보세요!',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: AppType.sub,
                             color: AppTheme.textHint,
                           ),
                         ),
@@ -932,22 +962,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     controller: _scrollController,
                     reverse: true,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                      horizontal: AppSpace.page,
+                      vertical: AppSpace.sm,
                     ),
                     itemCount: messages.length + (chatState.isLoading ? 1 : 0),
                     itemBuilder: (context, index) {
                       // Loading indicator at the end (oldest messages)
                       if (index == messages.length) {
-                        return Center(
-                          child: Padding(
-                            padding: EdgeInsets.all(16),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppTheme.primaryColor,
-                            ),
-                          ),
-                        );
+                        return Skeleton.chat(count: 3);
                       }
 
                       final message = messages[index];
@@ -988,7 +1010,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                             children: [
                               if (_deleteMode)
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 8),
+                                  padding: const EdgeInsets.only(
+                                    left: AppSpace.sm,
+                                  ),
                                   child: isMe
                                       ? Icon(
                                           isDeleteSelected
@@ -999,7 +1023,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                               : AppTheme.textHint,
                                           size: 22,
                                         )
-                                      : const SizedBox(width: 22),
+                                      : const SizedBox(width: AppSpace.xxl),
                                 ),
                               Expanded(
                                 child: Column(
@@ -1038,12 +1062,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           // Typing indicator
           if (isPartnerTyping && !chatState.isSearchMode)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.xl,
+                vertical: AppSpace.xs,
+              ),
               alignment: Alignment.centerLeft,
               child: Text(
                 '상대방이 입력 중...',
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppType.caption,
                   color: AppTheme.textHint,
                   fontStyle: FontStyle.italic,
                 ),
@@ -1054,11 +1081,17 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
           if (chatState.error != null)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.lg,
+                vertical: AppSpace.sm,
+              ),
               color: Colors.red.shade50,
               child: Text(
                 chatState.error!,
-                style: TextStyle(fontSize: 12, color: Colors.red.shade700),
+                style: TextStyle(
+                  fontSize: AppType.caption,
+                  color: Colors.red.shade700,
+                ),
               ),
             ),
 
@@ -1068,48 +1101,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
               children: [
                 Container(
                   padding: EdgeInsets.only(
-                    left: 12,
-                    right: 8,
-                    top: 8,
+                    left: AppSpace.md,
+                    right: AppSpace.sm,
+                    top: AppSpace.sm,
                     bottom: _showAttachPanel
-                        ? 8
-                        : MediaQuery.of(context).padding.bottom + 8,
+                        ? AppSpace.sm
+                        : MediaQuery.of(context).padding.bottom + AppSpace.sm,
                   ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.cardColor,
-                    border: Border(
-                      top: BorderSide(
-                        color: AppTheme.softOutline,
-                        width: AppTheme.outlineWidth,
-                      ),
-                    ),
-                  ),
+                  decoration: BoxDecoration(color: AppTheme.backgroundColor),
                   child: Row(
                     children: [
-                      IconButton(
-                        tooltip: '첨부',
-                        icon: AnimatedRotation(
-                          turns: _showAttachPanel ? 0.125 : 0,
-                          duration: const Duration(milliseconds: 200),
-                          child: Icon(
-                            Icons.add,
-                            color: _showAttachPanel
-                                ? AppTheme.primaryColor
-                                : AppTheme.textSecondary,
-                            size: 28,
+                      PressScale(
+                        child: IconButton(
+                          tooltip: '첨부',
+                          icon: AnimatedRotation(
+                            turns: _showAttachPanel ? 0.125 : 0,
+                            duration: const Duration(milliseconds: 200),
+                            child: Icon(
+                              Icons.add,
+                              color: _showAttachPanel
+                                  ? AppTheme.primaryColor
+                                  : AppTheme.textSecondary,
+                              size: 28,
+                            ),
                           ),
+                          onPressed: _toggleAttachPanel,
                         ),
-                        onPressed: _toggleAttachPanel,
                       ),
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            color: AppTheme.backgroundColor,
+                            color: AppTheme.softOutline,
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: AppTheme.softOutline,
-                              width: 1.3,
-                            ),
                           ),
                           child: TextField(
                             controller: _messageController,
@@ -1119,28 +1142,30 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                             textInputAction: TextInputAction.newline,
                             onChanged: _onTextChanged,
                             decoration: const InputDecoration(
-                              hintText: '메시지를 입력하세요...',
+                              hintText: '메시지 보내기',
                               // 바깥 컨테이너가 테두리를 그리므로 테마 테두리를 모두 끈다.
                               filled: false,
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
                               contentPadding: EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
+                                horizontal: AppSpace.lg,
+                                vertical: AppSpace.md,
                               ),
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 4),
-                      IconButton(
-                        tooltip: '보내기',
-                        icon: Icon(
-                          Icons.send_rounded,
-                          color: AppTheme.primaryColor,
+                      const SizedBox(width: AppSpace.xs),
+                      PressScale(
+                        child: IconButton(
+                          tooltip: '보내기',
+                          icon: Icon(
+                            Icons.send_rounded,
+                            color: AppTheme.primaryColor,
+                          ),
+                          onPressed: _sendMessage,
                         ),
-                        onPressed: _sendMessage,
                       ),
                     ],
                   ),
@@ -1151,8 +1176,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                     padding: EdgeInsets.only(
                       left: 0,
                       right: 0,
-                      top: 16,
-                      bottom: MediaQuery.of(context).padding.bottom + 16,
+                      top: AppSpace.lg,
+                      bottom:
+                          MediaQuery.of(context).padding.bottom + AppSpace.lg,
                     ),
                     decoration: BoxDecoration(color: AppTheme.cardColor),
                     child: Column(
@@ -1184,7 +1210,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.lg),
                         Row(
                           children: [
                             _AttachButtonExpanded(
@@ -1257,10 +1283,13 @@ class _AttachButtonExpanded extends StatelessWidget {
               ),
               child: Icon(icon, color: color, size: 26),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             Text(
               label,
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: AppType.caption,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ],
         ),

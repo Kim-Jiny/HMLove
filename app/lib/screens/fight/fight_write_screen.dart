@@ -8,6 +8,8 @@ import '../../core/top_snackbar.dart';
 import '../../providers/fight_provider.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/common/unsaved_guard.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
 
 class FightWriteScreen extends ConsumerStatefulWidget {
   final Fight? fight; // Optional fight data for edit mode
@@ -138,30 +140,32 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
       appBar: AppBar(
         title: Text(_isEditMode ? '수정하기' : '다툼 기록하기'),
         actions: [
-          TextButton(
-            onPressed: _isSaving ? null : _save,
-            child: _isSaving
-                ? SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppTheme.primaryColor,
+          PressScale(
+            child: TextButton(
+              onPressed: _isSaving ? null : _save,
+              child: _isSaving
+                  ? SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppTheme.primaryColor,
+                      ),
+                    )
+                  : Text(
+                      '저장',
+                      style: TextStyle(
+                        color: AppTheme.primaryColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: AppType.body,
+                      ),
                     ),
-                  )
-                : Text(
-                    '저장',
-                    style: TextStyle(
-                      color: AppTheme.primaryColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
+            ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.page),
         child: Form(
           key: _formKey,
           child: Column(
@@ -169,15 +173,15 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
             children: [
               // Date picker
               const _FieldLabel(label: '날짜'),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               InkWell(
                 onTap: _pickDate,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
+                    horizontal: AppSpace.lg,
+                    vertical: AppSpace.lg,
                   ),
                   decoration: BoxDecoration(
                     color: AppTheme.cardColor,
@@ -191,14 +195,14 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                         size: 18,
                         color: AppTheme.primaryColor,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.md),
                       Text(
                         DateFormat(
                           'yyyy년 M월 d일 (E)',
                           'ko',
                         ).format(_selectedDate),
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppType.body,
                           color: AppTheme.textPrimary,
                         ),
                       ),
@@ -206,11 +210,11 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.xxl),
 
               // Reason
               const _FieldLabel(label: '다툼 이유'),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               TextFormField(
                 controller: _reasonController,
                 maxLines: 4,
@@ -222,11 +226,11 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                   return null;
                 },
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.xxl),
 
               // Resolution
               const _FieldLabel(label: '해결 방법', optional: true),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               TextFormField(
                 controller: _resolutionController,
                 maxLines: 3,
@@ -234,11 +238,11 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                   hintText: '어떻게 해결했나요? (또는 해결 방법을 적어보세요)',
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.xxl),
 
               // Reflection
               const _FieldLabel(label: '반성 / 느낀 점', optional: true),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               TextFormField(
                 controller: _reflectionController,
                 maxLines: 3,
@@ -246,15 +250,15 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                   hintText: '이 다툼을 통해 느낀 점이 있나요?',
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.xxl),
 
               // Resolved toggle
               CartoonCard(
                 margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
+                    horizontal: AppSpace.lg,
+                    vertical: AppSpace.sm,
                   ),
                   child: Row(
                     children: [
@@ -277,7 +281,7 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                           size: 22,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,14 +289,14 @@ class _FightWriteScreenState extends ConsumerState<FightWriteScreen> {
                             const Text(
                               '해결 여부',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: AppType.body,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                             Text(
                               _isResolved ? '해결되었어요' : '아직 해결하지 못했어요',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: AppType.caption,
                                 color: AppTheme.textSecondary,
                               ),
                             ),
@@ -332,16 +336,19 @@ class _FieldLabel extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w600,
             color: AppTheme.textPrimary,
           ),
         ),
         if (optional) ...[
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpace.xs),
           Text(
             '(선택)',
-            style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+            style: TextStyle(
+              fontSize: AppType.caption,
+              color: AppTheme.textHint,
+            ),
           ),
         ],
       ],

@@ -7,6 +7,8 @@ import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/letter_provider.dart';
 import '../../widgets/common/unsaved_guard.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
 
 class LetterWriteScreen extends ConsumerStatefulWidget {
   final Letter? letter; // Optional letter data for edit mode
@@ -213,17 +215,19 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
       appBar: AppBar(
         title: Text(_isEditMode ? '편지 수정' : '편지 쓰기'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.preview_outlined),
-            onPressed: () {
-              if (_titleController.text.trim().isEmpty &&
-                  _contentController.text.trim().isEmpty) {
-                showTopSnackBar(context, '내용을 입력한 후 미리보기할 수 있어요');
-                return;
-              }
-              setState(() => _isPreview = true);
-            },
-            tooltip: '미리보기',
+          PressScale(
+            child: IconButton(
+              icon: const Icon(Icons.preview_outlined),
+              onPressed: () {
+                if (_titleController.text.trim().isEmpty &&
+                    _contentController.text.trim().isEmpty) {
+                  showTopSnackBar(context, '내용을 입력한 후 미리보기할 수 있어요');
+                  return;
+                }
+                setState(() => _isPreview = true);
+              },
+              tooltip: '미리보기',
+            ),
           ),
         ],
       ),
@@ -236,7 +240,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
           ),
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(AppSpace.xl),
           child: Form(
             key: _formKey,
             child: Column(
@@ -245,7 +249,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                 // Letter paper card
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -253,7 +257,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       TextFormField(
                         controller: _titleController,
                         style: TextStyle(
-                          fontSize: 20,
+                          fontSize: AppType.heading,
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textPrimary,
                         ),
@@ -261,7 +265,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                           hintText: '편지 제목',
                           hintStyle: TextStyle(
                             color: AppTheme.textHint,
-                            fontSize: 20,
+                            fontSize: AppType.heading,
                             fontWeight: FontWeight.w600,
                           ),
                           border: InputBorder.none,
@@ -286,7 +290,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                         maxLines: null,
                         minLines: 12,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppType.body,
                           height: 2.0,
                           color: AppTheme.textPrimary,
                         ),
@@ -294,7 +298,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                           hintText: '마음을 담아 편지를 써보세요...',
                           hintStyle: TextStyle(
                             color: AppTheme.textHint,
-                            fontSize: 16,
+                            fontSize: AppType.body,
                           ),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
@@ -313,23 +317,26 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.xxl),
 
                 // Delivery date & time
                 Text(
                   '전달 일시',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.sub,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.xs),
                 Text(
                   '선택한 날짜와 시간에 상대방에게 편지가 전달됩니다',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 Row(
                   children: [
                     // 날짜 선택
@@ -340,8 +347,8 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
+                            horizontal: AppSpace.lg,
+                            vertical: AppSpace.lg,
                           ),
                           decoration: BoxDecoration(
                             color: AppTheme.cardColor,
@@ -355,7 +362,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                                 size: 18,
                                 color: AppTheme.primaryColor,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpace.sm),
                               Text(
                                 _deliveryDate != null
                                     ? DateFormat(
@@ -363,7 +370,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                                       ).format(_deliveryDate!)
                                     : '날짜 선택',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: AppType.sub,
                                   color: _deliveryDate != null
                                       ? AppTheme.textPrimary
                                       : AppTheme.textHint,
@@ -374,7 +381,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpace.sm),
                     // 시간 선택
                     Expanded(
                       flex: 2,
@@ -387,8 +394,8 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
+                            horizontal: AppSpace.lg,
+                            vertical: AppSpace.lg,
                           ),
                           decoration: BoxDecoration(
                             color: AppTheme.cardColor,
@@ -402,13 +409,13 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                                 size: 18,
                                 color: AppTheme.primaryColor,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: AppSpace.sm),
                               Text(
                                 _deliveryTime != null
                                     ? '${_deliveryTime!.hour.toString().padLeft(2, '0')}:${_deliveryTime!.minute.toString().padLeft(2, '0')}'
                                     : '09:00',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: AppType.sub,
                                   color: _deliveryTime != null
                                       ? AppTheme.textPrimary
                                       : AppTheme.textHint,
@@ -422,39 +429,47 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                   ],
                 ),
 
-                const SizedBox(height: 32),
+                const SizedBox(height: AppSpace.xxxl),
 
                 // Action buttons
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _isSaving ? null : _saveDraft,
-                        icon: const Icon(Icons.save_outlined, size: 18),
-                        label: const Text('임시저장'),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: PressScale(
+                        child: OutlinedButton.icon(
+                          onPressed: _isSaving ? null : _saveDraft,
+                          icon: const Icon(Icons.save_outlined, size: 18),
+                          label: const Text('임시저장'),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpace.lg,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpace.md),
                     Expanded(
                       flex: 2,
-                      child: ElevatedButton.icon(
-                        onPressed: _isSaving ? null : _schedule,
-                        icon: _isSaving
-                            ? SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppTheme.onPrimary,
-                                ),
-                              )
-                            : const Icon(Icons.send_outlined, size: 18),
-                        label: const Text('편지 보내기'),
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: PressScale(
+                        child: ElevatedButton.icon(
+                          onPressed: _isSaving ? null : _schedule,
+                          icon: _isSaving
+                              ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppTheme.onPrimary,
+                                  ),
+                                )
+                              : const Icon(Icons.send_outlined, size: 18),
+                          label: const Text('편지 보내기'),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpace.lg,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -474,12 +489,14 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('미리보기'),
-        leading: IconButton(
-          tooltip: '뒤로',
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            setState(() => _isPreview = false);
-          },
+        leading: PressScale(
+          child: IconButton(
+            tooltip: '뒤로',
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () {
+              setState(() => _isPreview = false);
+            },
+          ),
         ),
       ),
       body: Container(
@@ -492,10 +509,10 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
           ),
         ),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppSpace.page),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(28),
+            padding: const EdgeInsets.all(AppSpace.xxl),
             decoration: BoxDecoration(
               color: AppTheme.cardColor,
               borderRadius: BorderRadius.circular(20),
@@ -509,12 +526,12 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       ? _titleController.text
                       : '제목 없음',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: AppType.heading,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 if (_deliveryDate != null)
                   Text(
                     () {
@@ -523,7 +540,7 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       return '${DateFormat('yyyy년 M월 d일').format(_deliveryDate!)} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
                     }(),
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -534,12 +551,12 @@ class _LetterWriteScreenState extends ConsumerState<LetterWriteScreen> {
                       ? _contentController.text
                       : '내용 없음',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.body,
                     height: 2.0,
                     color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: AppSpace.xxxl),
               ],
             ),
           ),

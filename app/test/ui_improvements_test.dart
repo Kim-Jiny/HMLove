@@ -14,6 +14,8 @@ import 'package:hive/hive.dart';
 import 'package:hmlove/core/api_client.dart';
 import 'package:hmlove/core/constants.dart';
 import 'package:hmlove/core/theme.dart';
+import 'package:hmlove/widgets/common/skeleton.dart';
+import 'package:hmlove/widgets/cute/motion.dart';
 import 'package:hmlove/providers/compose_provider.dart';
 import 'package:hmlove/screens/auth/login_screen.dart';
 import 'package:hmlove/widgets/common/pair_mark.dart';
@@ -431,6 +433,71 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byType(BottomSheet), findsOneWidget);
       await _capture(tester, 'compose_post');
+    });
+
+    testWidgets('버튼은 눌리면 작아졌다가 튕겨 돌아온다', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: Center(
+              child: PressScale(
+                child: FilledButton(onPressed: () {}, child: const Text('확인')),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      double scale() => tester
+          .widget<Transform>(
+            find
+                .ancestor(
+                  of: find.byType(FilledButton),
+                  matching: find.byType(Transform),
+                )
+                .first,
+          )
+          .transform
+          .entry(0, 0);
+
+      final press = await tester.startGesture(
+        tester.getCenter(find.byType(FilledButton)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(scale(), lessThan(0.96));
+
+      await press.up();
+      await tester.pump();
+      var peak = 0.0;
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        if (scale() > peak) peak = scale();
+      }
+      expect(peak, greaterThan(1.0), reason: '제 크기를 살짝 넘겼다 돌아온다');
+      await tester.pump(const Duration(seconds: 1));
+      expect(scale(), moreOrLessEquals(1, epsilon: 0.001));
+    });
+
+    testWidgets('스켈레톤은 좁은 화면에서도 넘치지 않는다', (tester) async {
+      _phone(tester);
+      final all = {
+        'today': Skeleton.today(),
+        'feed': Skeleton.feed(),
+        'list': Skeleton.list(),
+        'cards': Skeleton.cards(),
+        'grid': Skeleton.grid(),
+        'article': Skeleton.article(),
+        'chat': Skeleton.chat(),
+      };
+      for (final e in all.entries) {
+        await tester.pumpWidget(_app(Scaffold(body: e.value)));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(tester.takeException(), isNull, reason: e.key);
+        await _capture(tester, 'skeleton_${e.key}');
+      }
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('더하기 시트: 작성 항목이 모여 있다', (tester) async {

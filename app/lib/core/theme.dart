@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_palette.dart';
+import 'design_tokens.dart';
 
 export 'app_palette.dart';
 
@@ -174,7 +175,7 @@ class AppTheme {
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: textPrimary,
-          fontSize: 20,
+          fontSize: AppType.heading,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
@@ -196,7 +197,7 @@ class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
             fontFamily: fontFamily,
-            fontSize: 11,
+            fontSize: AppType.caption,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             color: selected ? primaryColor : textSecondary,
           );
@@ -210,7 +211,10 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd + 4),
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        margin: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.sm,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -220,13 +224,16 @@ class AppTheme {
           disabledForegroundColor: onPrimary,
           elevation: 0,
           shadowColor: Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.xxxl,
+            vertical: AppSpace.lg,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMd),
           ),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
-            fontSize: 16,
+            fontSize: AppType.body,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -249,13 +256,16 @@ class AppTheme {
           foregroundColor: textPrimary,
           side: BorderSide(color: borderColor),
           backgroundColor: Colors.transparent,
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.xxxl,
+            vertical: AppSpace.lg,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radiusMd),
           ),
           textStyle: const TextStyle(
             fontFamily: fontFamily,
-            fontSize: 16,
+            fontSize: AppType.body,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -274,16 +284,16 @@ class AppTheme {
         filled: true,
         fillColor: cardColor,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.lg,
         ),
         border: _inputBorder(Colors.transparent),
         enabledBorder: _inputBorder(Colors.transparent),
         focusedBorder: _inputBorder(primaryColor, width: 1.5),
         errorBorder: _inputBorder(errorColor),
         focusedErrorBorder: _inputBorder(errorColor, width: 1.5),
-        hintStyle: TextStyle(color: textHint, fontSize: 14),
-        labelStyle: TextStyle(color: textSecondary, fontSize: 14),
+        hintStyle: TextStyle(color: textHint, fontSize: AppType.sub),
+        labelStyle: TextStyle(color: textSecondary, fontSize: AppType.sub),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: primaryColor,
@@ -303,13 +313,13 @@ class AppTheme {
         ),
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
-          fontSize: 18,
+          fontSize: AppType.title,
           fontWeight: FontWeight.w700,
           color: textPrimary,
         ),
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
-          fontSize: 14,
+          fontSize: AppType.sub,
           height: 1.5,
           color: textSecondary,
         ),
@@ -329,7 +339,7 @@ class AppTheme {
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
           color: backgroundColor,
-          fontSize: 14,
+          fontSize: AppType.sub,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radiusMd),
@@ -341,7 +351,7 @@ class AppTheme {
         side: BorderSide.none,
         labelStyle: TextStyle(
           fontFamily: fontFamily,
-          fontSize: 14,
+          fontSize: AppType.sub,
           fontWeight: FontWeight.w500,
           color: textPrimary,
         ),
@@ -360,7 +370,7 @@ class AppTheme {
       ),
       listTileTheme: ListTileThemeData(
         iconColor: textSecondary,
-        contentPadding: EdgeInsets.symmetric(horizontal: 16),
+        contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.lg),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: primaryColor,
@@ -368,44 +378,56 @@ class AppTheme {
       ),
       textTheme: TextTheme(
         headlineLarge: TextStyle(
-          fontSize: 28,
+          fontSize: AppType.display,
           fontWeight: FontWeight.w700,
           color: textPrimary,
           letterSpacing: -0.5,
         ),
         headlineMedium: TextStyle(
-          fontSize: 24,
+          fontSize: AppType.display,
           fontWeight: FontWeight.w700,
           color: textPrimary,
           letterSpacing: -0.4,
         ),
         headlineSmall: TextStyle(
-          fontSize: 20,
+          fontSize: AppType.heading,
           fontWeight: FontWeight.w600,
           color: textPrimary,
           letterSpacing: -0.3,
         ),
         titleLarge: TextStyle(
-          fontSize: 18,
+          fontSize: AppType.title,
           fontWeight: FontWeight.w600,
           color: textPrimary,
           letterSpacing: -0.2,
         ),
         titleMedium: TextStyle(
-          fontSize: 16,
+          fontSize: AppType.body,
           fontWeight: FontWeight.w500,
           color: textPrimary,
         ),
         titleSmall: TextStyle(
-          fontSize: 14,
+          fontSize: AppType.sub,
           fontWeight: FontWeight.w500,
           color: textPrimary,
         ),
-        bodyLarge: TextStyle(fontSize: 16, height: 1.5, color: textPrimary),
-        bodyMedium: TextStyle(fontSize: 14, height: 1.5, color: textPrimary),
-        bodySmall: TextStyle(fontSize: 12, height: 1.4, color: textSecondary),
+        bodyLarge: TextStyle(
+          fontSize: AppType.body,
+          height: 1.5,
+          color: textPrimary,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: AppType.sub,
+          height: 1.5,
+          color: textPrimary,
+        ),
+        bodySmall: TextStyle(
+          fontSize: AppType.caption,
+          height: 1.4,
+          color: textSecondary,
+        ),
         labelLarge: TextStyle(
-          fontSize: 14,
+          fontSize: AppType.sub,
           fontWeight: FontWeight.w600,
           color: textPrimary,
         ),

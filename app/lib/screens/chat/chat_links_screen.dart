@@ -5,7 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
-import '../../widgets/cute/loader.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class ChatLinksScreen extends StatefulWidget {
   const ChatLinksScreen({super.key});
@@ -129,11 +130,11 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.link_off, size: 64, color: AppTheme.textHint),
-                  SizedBox(height: 16),
+                  SizedBox(height: AppSpace.lg),
                   Text(
                     '주고받은 링크가 없어요',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppType.body,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -142,16 +143,13 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
             )
           : ListView.separated(
               controller: _scrollController,
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
               itemCount: _items.length + (_isLoading ? 1 : 0),
               separatorBuilder: (_, _) =>
                   const Divider(height: 1, indent: 16, endIndent: 16),
               itemBuilder: (context, index) {
                 if (index == _items.length) {
-                  return const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Center(child: CuteLoader()),
-                  );
+                  return Skeleton.list(count: 1, scroll: false);
                 }
 
                 final item = _items[index];
@@ -172,7 +170,7 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                   title: Text(
                     _displayUrl(item.url),
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       color: Colors.blue,
                       decoration: TextDecoration.underline,
                     ),
@@ -181,7 +179,10 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                   ),
                   subtitle: Text(
                     '${item.senderName} · ${DateFormat('M/d a h:mm', 'ko').format(item.createdAt)}',
-                    style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      color: AppTheme.textHint,
+                    ),
                   ),
                   onTap: () => _openUrl(item.url),
                 );

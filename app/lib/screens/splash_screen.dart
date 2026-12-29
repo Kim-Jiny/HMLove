@@ -6,7 +6,8 @@ import '../core/store_mode.dart';
 import '../core/theme.dart';
 import '../widgets/common/pair_mark.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/cute/loader.dart';
+import '../core/design_tokens.dart';
+import '../widgets/common/skeleton.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -61,17 +62,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const PairMark(size: 88),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
             Text(
               '우리연애',
               style: TextStyle(
-                fontSize: 32,
+                fontSize: AppType.display,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,
               ),
             ),
-            const SizedBox(height: 40),
-            const CuteLoader(message: '불러오는 중이에요', size: 22),
+            const SizedBox(height: AppSpace.xxxl),
+            const Shimmer(child: SkeletonBox(width: 96, height: AppSpace.xs)),
           ],
         ),
       ),

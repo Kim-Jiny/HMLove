@@ -15,6 +15,9 @@ import '../../widgets/common/confirm_dialog.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/compose_provider.dart';
 import 'widgets/next_anniversary_banner.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -76,10 +79,13 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpace.xs),
         Text(
           label,
-          style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+          style: TextStyle(
+            fontSize: AppType.caption,
+            color: AppTheme.textSecondary,
+          ),
         ),
       ],
     );
@@ -118,7 +124,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     showModalBottomSheet(
       context: context,
       builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.page,
+          AppSpace.lg,
+          AppSpace.page,
+          AppSpace.xxxl,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,14 +144,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.xl),
             Row(
               children: [
                 Expanded(
                   child: Text(
                     event.title,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: AppType.title,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -148,8 +159,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 if (event.isAuto)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                      horizontal: AppSpace.sm,
+                      vertical: AppSpace.xs,
                     ),
                     decoration: BoxDecoration(
                       color: AppTheme.primarySoft,
@@ -158,7 +169,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     child: Text(
                       '자동',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppType.caption,
                         color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w600,
                       ),
@@ -166,7 +177,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             _detailRow(
               Icons.calendar_today,
               DateFormat('yyyy년 M월 d일 (E)', 'ko_KR').format(event.date),
@@ -183,39 +194,43 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             if (event.isAnniversary && !event.isAuto)
               _detailRow(Icons.favorite, '기념일'),
             if (isUserEvent) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               const Divider(),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _showEditEventDialog(event);
-                      },
-                      icon: const Icon(Icons.edit_outlined, size: 18),
-                      label: const Text('수정'),
+                    child: PressScale(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _showEditEventDialog(event);
+                        },
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: const Text('수정'),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.md),
                   Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _showDeleteConfirm(event);
-                      },
-                      icon: const Icon(
-                        Icons.delete_outline,
-                        size: 18,
-                        color: Colors.red,
-                      ),
-                      label: const Text(
-                        '삭제',
-                        style: TextStyle(color: Colors.red),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.red),
+                    child: PressScale(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _showDeleteConfirm(event);
+                        },
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          size: 18,
+                          color: Colors.red,
+                        ),
+                        label: const Text(
+                          '삭제',
+                          style: TextStyle(color: Colors.red),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: Colors.red),
+                        ),
                       ),
                     ),
                   ),
@@ -230,12 +245,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   Widget _detailRow(IconData icon, String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpace.md),
       child: Row(
         children: [
           Icon(icon, size: 18, color: AppTheme.textSecondary),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 14))),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Text(text, style: const TextStyle(fontSize: AppType.sub)),
+          ),
         ],
       ),
     );
@@ -285,7 +302,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 scrollable: true,
                 title: const Text(
                   '일정 수정',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: AppType.title,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 content: SingleChildScrollView(
                   child: Column(
@@ -300,7 +320,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.md),
                       TextField(
                         controller: descriptionController,
                         maxLines: 3,
@@ -310,7 +330,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.md),
                       Row(
                         children: [
                           const Text('날짜: '),
@@ -320,14 +340,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.sm),
                       CheckboxListTile(
                         value: isAnniversary,
                         onChanged: (v) =>
                             setDialogState(() => isAnniversary = v ?? false),
                         title: const Text(
                           '기념일로 표시',
-                          style: TextStyle(fontSize: 14),
+                          style: TextStyle(fontSize: AppType.sub),
                         ),
                         contentPadding: EdgeInsets.zero,
                         controlAffinity: ListTileControlAffinity.leading,
@@ -350,56 +370,64 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   ),
                 ),
                 actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('취소'),
+                  PressScale(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('취소'),
+                    ),
                   ),
-                  FilledButton(
-                    onPressed: isSubmitting
-                        ? null
-                        : () async {
-                            final title = titleController.text.trim();
-                            if (title.isEmpty) return;
+                  PressScale(
+                    child: FilledButton(
+                      onPressed: isSubmitting
+                          ? null
+                          : () async {
+                              final title = titleController.text.trim();
+                              if (title.isEmpty) return;
 
-                            setDialogState(() => isSubmitting = true);
+                              setDialogState(() => isSubmitting = true);
 
-                            final success = await ref
-                                .read(calendarProvider.notifier)
-                                .updateEvent(
-                                  id: event.id,
-                                  title: title,
-                                  description:
-                                      descriptionController.text.trim().isEmpty
-                                      ? null
-                                      : descriptionController.text.trim(),
-                                  isAnniversary: isAnniversary,
-                                  repeatType: repeatType,
-                                );
+                              final success = await ref
+                                  .read(calendarProvider.notifier)
+                                  .updateEvent(
+                                    id: event.id,
+                                    title: title,
+                                    description:
+                                        descriptionController.text
+                                            .trim()
+                                            .isEmpty
+                                        ? null
+                                        : descriptionController.text.trim(),
+                                    isAnniversary: isAnniversary,
+                                    repeatType: repeatType,
+                                  );
 
-                            if (context.mounted) {
-                              Navigator.pop(context);
-                              if (success) {
-                                showTopSnackBar(outerContext, '일정이 수정되었습니다');
-                              } else {
-                                final error = ref.read(calendarProvider).error;
-                                showTopSnackBar(
-                                  outerContext,
-                                  error ?? '일정 수정에 실패했습니다',
-                                  isError: true,
-                                );
+                              if (context.mounted) {
+                                Navigator.pop(context);
+                                if (success) {
+                                  showTopSnackBar(outerContext, '일정이 수정되었습니다');
+                                } else {
+                                  final error = ref
+                                      .read(calendarProvider)
+                                      .error;
+                                  showTopSnackBar(
+                                    outerContext,
+                                    error ?? '일정 수정에 실패했습니다',
+                                    isError: true,
+                                  );
+                                }
                               }
-                            }
-                          },
-                    child: isSubmitting
-                        ? SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppTheme.onPrimary,
-                            ),
-                          )
-                        : const Text('수정'),
+                            },
+                      child: isSubmitting
+                          ? SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppTheme.onPrimary,
+                              ),
+                            )
+                          : const Text('수정'),
+                    ),
                   ),
                 ],
               ),
@@ -438,7 +466,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 curve: Curves.easeOut,
                 padding: EdgeInsets.only(bottom: bottomInset),
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.page,
+                    AppSpace.lg,
+                    AppSpace.page,
+                    AppSpace.xxl,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,15 +486,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpace.xl),
                       const Text(
                         '새 일정',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: AppType.title,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.lg),
                       TextField(
                         controller: titleController,
                         autofocus: true,
@@ -471,7 +504,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.md),
                       TextField(
                         controller: descriptionController,
                         maxLines: 3,
@@ -481,7 +514,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           border: OutlineInputBorder(),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.md),
                       Row(
                         children: [
                           const Text('날짜: '),
@@ -495,14 +528,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.sm),
                       CheckboxListTile(
                         value: isAnniversary,
                         onChanged: (v) =>
                             setDialogState(() => isAnniversary = v ?? false),
                         title: const Text(
                           '기념일로 표시',
-                          style: TextStyle(fontSize: 14),
+                          style: TextStyle(fontSize: AppType.sub),
                         ),
                         contentPadding: EdgeInsets.zero,
                         controlAffinity: ListTileControlAffinity.leading,
@@ -521,91 +554,95 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                         onChanged: (v) =>
                             setDialogState(() => repeatType = v ?? 'NONE'),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpace.xl),
                       Row(
                         children: [
                           Expanded(
                             child: SizedBox(
                               height: 48,
-                              child: OutlinedButton(
-                                onPressed: () => Navigator.pop(context),
-                                style: OutlinedButton.styleFrom(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                              child: PressScale(
+                                child: OutlinedButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  style: OutlinedButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
+                                  child: const Text('취소'),
                                 ),
-                                child: const Text('취소'),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpace.md),
                           Expanded(
                             child: SizedBox(
                               height: 48,
-                              child: FilledButton(
-                                style: FilledButton.styleFrom(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                              child: PressScale(
+                                child: FilledButton(
+                                  style: FilledButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
-                                ),
-                                onPressed: isSubmitting
-                                    ? null
-                                    : () async {
-                                        final title = titleController.text
-                                            .trim();
-                                        if (title.isEmpty) return;
+                                  onPressed: isSubmitting
+                                      ? null
+                                      : () async {
+                                          final title = titleController.text
+                                              .trim();
+                                          if (title.isEmpty) return;
 
-                                        setDialogState(
-                                          () => isSubmitting = true,
-                                        );
+                                          setDialogState(
+                                            () => isSubmitting = true,
+                                          );
 
-                                        final date =
-                                            _selectedDay ?? DateTime.now();
-                                        final success = await ref
-                                            .read(calendarProvider.notifier)
-                                            .createEvent(
-                                              title: title,
-                                              date: date,
-                                              description:
-                                                  descriptionController.text
-                                                      .trim()
-                                                      .isEmpty
-                                                  ? null
-                                                  : descriptionController.text
-                                                        .trim(),
-                                              isAnniversary: isAnniversary,
-                                              repeatType: repeatType,
-                                            );
+                                          final date =
+                                              _selectedDay ?? DateTime.now();
+                                          final success = await ref
+                                              .read(calendarProvider.notifier)
+                                              .createEvent(
+                                                title: title,
+                                                date: date,
+                                                description:
+                                                    descriptionController.text
+                                                        .trim()
+                                                        .isEmpty
+                                                    ? null
+                                                    : descriptionController.text
+                                                          .trim(),
+                                                isAnniversary: isAnniversary,
+                                                repeatType: repeatType,
+                                              );
 
-                                        if (context.mounted) {
-                                          Navigator.pop(context);
-                                          if (success) {
-                                            showTopSnackBar(
-                                              outerContext,
-                                              '일정이 추가되었습니다',
-                                            );
-                                          } else {
-                                            final error = ref
-                                                .read(calendarProvider)
-                                                .error;
-                                            showTopSnackBar(
-                                              outerContext,
-                                              error ?? '일정 추가에 실패했습니다',
-                                              isError: true,
-                                            );
+                                          if (context.mounted) {
+                                            Navigator.pop(context);
+                                            if (success) {
+                                              showTopSnackBar(
+                                                outerContext,
+                                                '일정이 추가되었습니다',
+                                              );
+                                            } else {
+                                              final error = ref
+                                                  .read(calendarProvider)
+                                                  .error;
+                                              showTopSnackBar(
+                                                outerContext,
+                                                error ?? '일정 추가에 실패했습니다',
+                                                isError: true,
+                                              );
+                                            }
                                           }
-                                        }
-                                      },
-                                child: isSubmitting
-                                    ? SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppTheme.onPrimary,
-                                        ),
-                                      )
-                                    : const Text('추가'),
+                                        },
+                                  child: isSubmitting
+                                      ? SizedBox(
+                                          width: 16,
+                                          height: 16,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: AppTheme.onPrimary,
+                                          ),
+                                        )
+                                      : const Text('추가'),
+                                ),
                               ),
                             ),
                           ),
@@ -650,19 +687,23 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       appBar: AppBar(
         title: const Text('일정'),
         actions: [
-          TextButton(
-            onPressed: () => context.push('/wishlist'),
-            child: const Text('위시'),
-          ),
-          IconButton(
-            icon: Icon(
-              Icons.edit_calendar_outlined,
-              color: calendarState.deviceCalendarEnabled
-                  ? AppTheme.primaryColor
-                  : null,
+          PressScale(
+            child: TextButton(
+              onPressed: () => context.push('/wishlist'),
+              child: const Text('위시'),
             ),
-            tooltip: '기기 캘린더 연동',
-            onPressed: _showDeviceCalendarSettings,
+          ),
+          PressScale(
+            child: IconButton(
+              icon: Icon(
+                Icons.edit_calendar_outlined,
+                color: calendarState.deviceCalendarEnabled
+                    ? AppTheme.primaryColor
+                    : null,
+              ),
+              tooltip: '기기 캘린더 연동',
+              onPressed: _showDeviceCalendarSettings,
+            ),
           ),
         ],
       ),
@@ -671,10 +712,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           const NextAnniversaryBanner(),
           // Calendar Widget
           CartoonCard(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            margin: const EdgeInsets.symmetric(
+              horizontal: AppSpace.lg,
+              vertical: AppSpace.sm,
+            ),
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: AppSpace.sm),
               child: TableCalendar<CalendarEvent>(
+                // 큰 글씨에서 요일이 잘리지 않게 글자 크기를 따라간다.
+                daysOfWeekHeight:
+                    MediaQuery.textScalerOf(context).scale(AppType.caption) *
+                    1.8,
                 firstDay: DateTime(2020, 1, 1),
                 lastDay: DateTime(2030, 12, 31),
                 focusedDay: _focusedDay,
@@ -694,12 +742,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                   formatButtonShowsNext: false,
                   titleCentered: true,
                   titleTextStyle: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.body,
                     fontWeight: FontWeight.w800,
                     color: AppTheme.ink,
                   ),
                   formatButtonTextStyle: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppType.caption,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.ink,
                   ),
@@ -816,11 +864,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.xs),
 
           // 범례
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
             child: Wrap(
               spacing: 12,
               runSpacing: 4,
@@ -832,12 +880,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('\u2764\uFE0F', style: TextStyle(fontSize: 8)),
-                    SizedBox(width: 4),
+                    Text(
+                      '\u2764\uFE0F',
+                      style: TextStyle(fontSize: AppType.caption),
+                    ),
+                    SizedBox(width: AppSpace.xs),
                     Text(
                       '미션',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppType.caption,
                         color: AppTheme.textSecondary,
                       ),
                     ),
@@ -850,35 +901,35 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpace.xs),
 
           // Loading indicator
           if (calendarState.isLoading)
-            LinearProgressIndicator(
-              color: AppTheme.primaryColor,
-              backgroundColor: Colors.transparent,
-            ),
+            const Shimmer(child: SkeletonBox(height: AppSpace.xxs)),
 
           // Mood for selected day
           if (_selectedDay != null &&
               calendarState.getMoodsForDay(_selectedDay!).isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.page,
+                vertical: AppSpace.xs,
+              ),
               child: Row(
                 children: calendarState
                     .getMoodsForDay(_selectedDay!)
                     .map(
                       (mood) => Padding(
-                        padding: const EdgeInsets.only(right: 16),
+                        padding: const EdgeInsets.only(right: AppSpace.lg),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             MoodFace(moodKey: mood.emoji, size: 26),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: AppSpace.sm),
                             Text(
                               mood.nickname,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppType.sub,
                                 color: AppTheme.textSecondary,
                               ),
                             ),
@@ -923,14 +974,14 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     size: 48,
                     color: AppTheme.ink.withValues(alpha: 0.25),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   Text(
                     _selectedDay != null
                         ? '${DateFormat('M월 d일').format(_selectedDay!)}에 일정이 없습니다'
                         : '날짜를 선택하세요',
                     style: TextStyle(
                       color: AppTheme.textSecondary,
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                     ),
                   ),
                 ],
@@ -944,7 +995,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       // 아래 여백은 + 버튼이 마지막 일정을 가리지 않게
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, 0, AppSpace.page, 88),
       itemCount: events.length,
       itemBuilder: (context, index) {
         final event = events[index];
@@ -1007,16 +1058,16 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     event.title,
                     style: const TextStyle(
                       fontWeight: FontWeight.w500,
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (isAutoAnniversary) ...[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpace.sm),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
+                      horizontal: AppSpace.xs,
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
@@ -1026,7 +1077,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                     child: Text(
                       '자동',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppType.caption,
                         color: AppTheme.primaryColor,
                         fontWeight: FontWeight.w600,
                       ),
@@ -1036,7 +1087,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ],
             ),
             subtitle: event.description != null
-                ? Text(event.description!, style: const TextStyle(fontSize: 12))
+                ? Text(
+                    event.description!,
+                    style: const TextStyle(fontSize: AppType.caption),
+                  )
                 : null,
             trailing: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1044,12 +1098,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               children: [
                 Text(
                   DateFormat('M/d').format(event.date),
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
                 if (event.repeatType != null && event.repeatType != 'NONE')
                   Text(
                     event.repeatType == 'YEARLY' ? '매년' : '매월',
-                    style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      color: AppTheme.textHint,
+                    ),
                   ),
               ],
             ),

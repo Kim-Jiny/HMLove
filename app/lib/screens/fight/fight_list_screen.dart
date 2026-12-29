@@ -5,11 +5,13 @@ import 'package:intl/intl.dart';
 
 import '../../core/theme.dart';
 import '../../providers/fight_provider.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/state_views.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 enum FightFilter { all, unresolved, resolved }
 
@@ -55,7 +57,10 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.page,
+              vertical: AppSpace.sm,
+            ),
             child: Row(
               children: [
                 _FilterChip(
@@ -63,14 +68,14 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
                   isSelected: _currentFilter == FightFilter.all,
                   onTap: () => setState(() => _currentFilter = FightFilter.all),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 _FilterChip(
                   label: '미해결',
                   isSelected: _currentFilter == FightFilter.unresolved,
                   onTap: () =>
                       setState(() => _currentFilter = FightFilter.unresolved),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 _FilterChip(
                   label: '해결됨',
                   isSelected: _currentFilter == FightFilter.resolved,
@@ -83,7 +88,7 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
         ),
       ),
       body: fightState.isLoading && fightState.fights.isEmpty
-          ? const Center(child: CuteLoader())
+          ? Skeleton.cards()
           : fightState.error != null && fightState.fights.isEmpty
           ? ErrorState(
               message: fightState.error!,
@@ -98,8 +103,8 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
               },
               child: ListView.builder(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+                  horizontal: AppSpace.page,
+                  vertical: AppSpace.md,
                 ),
                 itemCount: fights.length,
                 itemBuilder: (context, index) {
@@ -140,11 +145,13 @@ class _FightListScreenState extends ConsumerState<FightListScreen> {
                 },
               ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          context.push('/fight/write');
-        },
-        child: const Icon(Icons.add),
+      floatingActionButton: PressScale(
+        child: FloatingActionButton(
+          onPressed: () {
+            context.push('/fight/write');
+          },
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }
@@ -181,7 +188,10 @@ class _FilterChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.page,
+          vertical: AppSpace.sm,
+        ),
         decoration: BoxDecoration(
           color: isSelected ? AppTheme.primaryColor : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
@@ -194,7 +204,7 @@ class _FilterChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             color: isSelected ? AppTheme.onPrimary : AppTheme.textSecondary,
           ),
@@ -224,12 +234,12 @@ class _FightCard extends StatelessWidget {
     final isResolved = fight.isResolved;
 
     return CartoonCard(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.md),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -242,11 +252,11 @@ class _FightCard extends StatelessWidget {
                     size: 14,
                     color: AppTheme.textSecondary,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppSpace.xs),
                   Text(
                     DateFormat('yyyy년 M월 d일').format(fight.date),
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -254,8 +264,8 @@ class _FightCard extends StatelessWidget {
                   // Resolved badge
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: AppSpace.md,
+                      vertical: AppSpace.xs,
                     ),
                     decoration: BoxDecoration(
                       color: isResolved
@@ -270,11 +280,11 @@ class _FightCard extends StatelessWidget {
                           moodKey: isResolved ? 'peaceful' : 'angry',
                           size: 18,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpace.xs),
                         Text(
                           isResolved ? '해결됨' : '미해결',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppType.caption,
                             fontWeight: FontWeight.w600,
                             color: isResolved
                                 ? AppTheme.successColor
@@ -286,13 +296,13 @@ class _FightCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
 
               // Reason
               Text(
                 fight.reason,
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: AppType.body,
                   fontWeight: FontWeight.w500,
                 ),
                 maxLines: isExpanded ? null : 2,
@@ -301,24 +311,24 @@ class _FightCard extends StatelessWidget {
 
               // Expanded content
               if (isExpanded) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
                 const Divider(),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
 
                 // Resolution
                 if (fight.resolution != null &&
                     fight.resolution!.isNotEmpty) ...[
                   _SectionLabel(icon: Icons.handshake_outlined, label: '해결 방법'),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.sm),
                   Text(
                     fight.resolution!,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       color: AppTheme.textPrimary,
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                 ],
 
                 // Reflection
@@ -328,37 +338,41 @@ class _FightCard extends StatelessWidget {
                     icon: Icons.lightbulb_outline,
                     label: '반성 / 느낀 점',
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.sm),
                   Text(
                     fight.reflection!,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       color: AppTheme.textPrimary,
                       height: 1.5,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                 ],
 
                 // Action buttons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton.icon(
-                      onPressed: onEdit,
-                      icon: const Icon(Icons.edit_outlined, size: 16),
-                      label: const Text('수정'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppTheme.primaryColor,
+                    PressScale(
+                      child: TextButton.icon(
+                        onPressed: onEdit,
+                        icon: const Icon(Icons.edit_outlined, size: 16),
+                        label: const Text('수정'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.primaryColor,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    TextButton.icon(
-                      onPressed: onDelete,
-                      icon: const Icon(Icons.delete_outline, size: 16),
-                      label: const Text('삭제'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppTheme.errorColor,
+                    const SizedBox(width: AppSpace.sm),
+                    PressScale(
+                      child: TextButton.icon(
+                        onPressed: onDelete,
+                        icon: const Icon(Icons.delete_outline, size: 16),
+                        label: const Text('삭제'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.errorColor,
+                        ),
                       ),
                     ),
                   ],
@@ -368,7 +382,7 @@ class _FightCard extends StatelessWidget {
               // Expand indicator
               if (!isExpanded)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: const EdgeInsets.only(top: AppSpace.sm),
                   child: Center(
                     child: Icon(
                       Icons.keyboard_arrow_down,
@@ -396,11 +410,11 @@ class _SectionLabel extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 16, color: AppTheme.primaryColor),
-        const SizedBox(width: 6),
+        const SizedBox(width: AppSpace.sm),
         Text(
           label,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w600,
             color: AppTheme.primaryColor,
           ),

@@ -14,6 +14,7 @@ import '../../core/top_snackbar.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
+import '../../core/design_tokens.dart';
 
 /// 풀스크린 이미지 뷰어 (탭 바까지 가리는 전체 화면)
 ///
@@ -316,7 +317,12 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer>
                   opacity: _showUI && _dragDy == 0 ? 1 : 0,
                   duration: const Duration(milliseconds: 180),
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(12, topPadding + 8, 12, 0),
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpace.md,
+                      topPadding + AppSpace.sm,
+                      AppSpace.md,
+                      0,
+                    ),
                     child: Row(
                       children: [
                         _ViewerButton(
@@ -342,7 +348,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer>
                           busy: _sharing,
                           onTap: _shareImage,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpace.sm),
                         _ViewerButton(
                           icon: Icons.download_rounded,
                           tooltip: '저장',
@@ -425,7 +431,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg, vertical: 7),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -434,7 +440,7 @@ class _Pill extends StatelessWidget {
         text,
         style: TextStyle(
           color: AppTheme.ink,
-          fontSize: 14,
+          fontSize: AppType.sub,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -452,10 +458,10 @@ class _ImageError extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         MoodFace(moodKey: 'sad', size: 72, pop: true),
-        SizedBox(height: 14),
+        SizedBox(height: AppSpace.lg),
         Text(
           '사진을 불러오지 못했어요',
-          style: TextStyle(color: Colors.white70, fontSize: 14),
+          style: TextStyle(color: Colors.white70, fontSize: AppType.sub),
         ),
       ],
     );

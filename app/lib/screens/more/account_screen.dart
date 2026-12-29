@@ -11,6 +11,8 @@ import '../../providers/session_reset.dart';
 import '../../widgets/soft_ui.dart';
 import 'social_link_screen.dart';
 import 'widgets/menu_widgets.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
 
 /// 계정 연동과, 되돌리기 어려운 동작(커플 해제·회원탈퇴)을 모은 화면.
 class AccountScreen extends ConsumerWidget {
@@ -25,7 +27,7 @@ class AccountScreen extends ConsumerWidget {
         title: const Row(
           children: [
             Icon(Icons.warning_amber_rounded, color: Colors.red, size: 24),
-            SizedBox(width: 8),
+            SizedBox(width: AppSpace.sm),
             Text('회원탈퇴'),
           ],
         ),
@@ -37,7 +39,7 @@ class AccountScreen extends ConsumerWidget {
               '정말로 탈퇴하시겠습니까?\n\n탈퇴 시 다음 데이터가 모두 삭제됩니다:',
               style: TextStyle(height: 1.5),
             ),
-            SizedBox(height: 12),
+            SizedBox(height: AppSpace.md),
             _DeleteItem('프로필 정보'),
             _DeleteItem('채팅 메시지'),
             _DeleteItem('피드 및 댓글'),
@@ -46,7 +48,7 @@ class AccountScreen extends ConsumerWidget {
             _DeleteItem('편지'),
             _DeleteItem('기분 · 다툼 · 운세 기록'),
             _DeleteItem('위시리스트 · 질문 기록'),
-            SizedBox(height: 12),
+            SizedBox(height: AppSpace.md),
             Text(
               '이 작업은 되돌릴 수 없습니다.',
               style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
@@ -54,13 +56,17 @@ class AccountScreen extends ConsumerWidget {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
+          PressScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소'),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('다음', style: TextStyle(color: Colors.red.shade400)),
+          PressScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('다음', style: TextStyle(color: Colors.red.shade400)),
+            ),
           ),
         ],
       ),
@@ -94,7 +100,7 @@ class AccountScreen extends ConsumerWidget {
                     '확인을 위해 아래에 "탈퇴"를 입력해주세요.',
                     style: TextStyle(height: 1.5),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   TextField(
                     controller: controller,
                     autofocus: true,
@@ -109,16 +115,20 @@ class AccountScreen extends ConsumerWidget {
                 ],
               ),
               actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx, false),
-                  child: const Text('취소'),
+                PressScale(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('취소'),
+                  ),
                 ),
-                FilledButton(
-                  onPressed: controller.text.trim() == '탈퇴'
-                      ? () => Navigator.pop(ctx, true)
-                      : null,
-                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                  child: const Text('회원탈퇴'),
+                PressScale(
+                  child: FilledButton(
+                    onPressed: controller.text.trim() == '탈퇴'
+                        ? () => Navigator.pop(ctx, true)
+                        : null,
+                    style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                    child: const Text('회원탈퇴'),
+                  ),
                 ),
               ],
             ),
@@ -170,7 +180,7 @@ class AccountScreen extends ConsumerWidget {
         title: Row(
           children: [
             Icon(Icons.heart_broken, color: Colors.red.shade400, size: 24),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpace.sm),
             const Text('커플 해제'),
           ],
         ),
@@ -182,13 +192,17 @@ class AccountScreen extends ConsumerWidget {
               : '커플 연결을 해제하시겠습니까?\n상대방은 해제 전까지 데이터를 볼 수 있습니다.',
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
+          PressScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('취소'),
+            ),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text('다음', style: TextStyle(color: Colors.red.shade400)),
+          PressScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text('다음', style: TextStyle(color: Colors.red.shade400)),
+            ),
           ),
         ],
       ),
@@ -211,7 +225,7 @@ class AccountScreen extends ConsumerWidget {
                 color: Colors.red.shade700,
                 size: 28,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.sm),
               Text('데이터 삭제 경고', style: TextStyle(color: Colors.red.shade700)),
             ],
           ),
@@ -223,7 +237,7 @@ class AccountScreen extends ConsumerWidget {
                 '다음 데이터가 모두 영구적으로 삭제됩니다:',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
-              SizedBox(height: 12),
+              SizedBox(height: AppSpace.md),
               _DeleteItem('채팅 메시지'),
               _DeleteItem('피드 및 댓글'),
               _DeleteItem('캘린더 일정'),
@@ -234,7 +248,7 @@ class AccountScreen extends ConsumerWidget {
               _DeleteItem('운세 기록'),
               _DeleteItem('위시리스트'),
               _DeleteItem('질문 기록'),
-              SizedBox(height: 12),
+              SizedBox(height: AppSpace.md),
               Text(
                 '이 작업은 되돌릴 수 없습니다.',
                 style: TextStyle(
@@ -245,15 +259,19 @@ class AccountScreen extends ConsumerWidget {
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('취소'),
+            PressScale(
+              child: TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('취소'),
+              ),
             ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: Text(
-                '그래도 해제',
-                style: TextStyle(color: Colors.red.shade700),
+            PressScale(
+              child: TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(
+                  '그래도 해제',
+                  style: TextStyle(color: Colors.red.shade700),
+                ),
               ),
             ),
           ],
@@ -288,7 +306,7 @@ class AccountScreen extends ConsumerWidget {
                       '정말로 커플을 해제하고 모든 데이터를 삭제하시겠습니까?\n\n확인을 위해 아래에 "해제"를 입력해주세요.',
                       style: TextStyle(height: 1.5),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.lg),
                     TextField(
                       controller: controller,
                       autofocus: true,
@@ -303,16 +321,22 @@ class AccountScreen extends ConsumerWidget {
                   ],
                 ),
                 actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx, false),
-                    child: const Text('취소'),
+                  PressScale(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('취소'),
+                    ),
                   ),
-                  FilledButton(
-                    onPressed: controller.text.trim() == '해제'
-                        ? () => Navigator.pop(ctx, true)
-                        : null,
-                    style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                    child: const Text('커플 해제'),
+                  PressScale(
+                    child: FilledButton(
+                      onPressed: controller.text.trim() == '해제'
+                          ? () => Navigator.pop(ctx, true)
+                          : null,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.red,
+                      ),
+                      child: const Text('커플 해제'),
+                    ),
                   ),
                 ],
               ),
@@ -344,7 +368,7 @@ class AccountScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('계정 관리')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.page),
         children: [
           CartoonCard(
             child: MenuTile(
@@ -360,7 +384,7 @@ class AccountScreen extends ConsumerWidget {
               },
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.xxl),
           const SectionTitle(title: '주의가 필요한 작업'),
           CartoonCard(
             child: Column(
@@ -396,12 +420,12 @@ class _DeleteItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: AppSpace.xs),
       child: Row(
         children: [
           Icon(Icons.close, size: 14, color: Colors.red.shade300),
-          const SizedBox(width: 8),
-          Text(text, style: const TextStyle(fontSize: 14)),
+          const SizedBox(width: AppSpace.sm),
+          Text(text, style: const TextStyle(fontSize: AppType.sub)),
         ],
       ),
     );

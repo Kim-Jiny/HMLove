@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../providers/feed_provider.dart';
+import '../../../core/design_tokens.dart';
 
 // ─── Grid Tile ───
 
@@ -20,7 +21,10 @@ class FeedGridTile extends StatelessWidget {
       left: 0,
       right: 0,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.sm,
+          vertical: AppSpace.xs,
+        ),
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
@@ -33,26 +37,26 @@ class FeedGridTile extends StatelessWidget {
           children: [
             if (feed.likeCount > 0) ...[
               const Icon(Icons.favorite, color: Colors.white, size: 12),
-              const SizedBox(width: 3),
+              const SizedBox(width: AppSpace.xs),
               Text(
                 '${feed.likeCount}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
             if (feed.likeCount > 0 && feed.commentCount > 0)
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpace.md),
             if (feed.commentCount > 0) ...[
               const Icon(Icons.chat_bubble, color: Colors.white, size: 11),
-              const SizedBox(width: 3),
+              const SizedBox(width: AppSpace.xs),
               Text(
                 '${feed.commentCount}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -106,7 +110,12 @@ class FeedGridTile extends StatelessWidget {
               ],
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.sm,
+            AppSpace.sm,
+            AppSpace.sm,
+            AppSpace.xl,
+          ),
           child: Center(
             child: Text(
               feed.content,
@@ -114,7 +123,7 @@ class FeedGridTile extends StatelessWidget {
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12,
+                fontSize: AppType.caption,
                 fontWeight: FontWeight.w500,
                 height: 1.4,
               ),

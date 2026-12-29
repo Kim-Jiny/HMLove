@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../widgets/cute/motion.dart';
+import '../core/design_tokens.dart';
 
 /// 하단 바 한 칸.
 class NavEntry {
@@ -59,7 +60,7 @@ class CuteNavBar extends StatelessWidget {
     return Container(
       // 큰 글씨에서도 라벨이 잘리지 않게 높이는 최소값만 준다.
       constraints: BoxConstraints(minHeight: _barHeight + bottom),
-      padding: EdgeInsets.only(top: 6, bottom: bottom + 6),
+      padding: EdgeInsets.only(top: AppSpace.sm, bottom: bottom + AppSpace.sm),
       decoration: BoxDecoration(
         color: AppTheme.backgroundColor,
         border: Border(top: BorderSide(color: AppTheme.borderColor)),
@@ -127,17 +128,20 @@ class _NavItem extends StatelessWidget {
                 ? Badge(
                     label: Text(
                       entry.badge > 99 ? '99+' : '${entry.badge}',
-                      style: TextStyle(fontSize: 11, color: AppTheme.onPrimary),
+                      style: TextStyle(
+                        fontSize: AppType.caption,
+                        color: AppTheme.onPrimary,
+                      ),
                     ),
                     backgroundColor: AppTheme.youColor,
                     child: icon,
                   )
                 : icon,
-            const SizedBox(height: 3),
+            const SizedBox(height: AppSpace.xs),
             Text(
               entry.label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppType.caption,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 color: color,
               ),

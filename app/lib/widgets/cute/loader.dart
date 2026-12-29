@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../core/design_tokens.dart';
 
 /// 점 세 개가 차례로 진해지는 로딩 표시.
 /// 화면 전체 로딩에는 [message] 와 함께, 버튼 안 등 작은 곳엔 [size] 만 줄여 쓴다.
@@ -62,7 +63,7 @@ class _CuteLoaderState extends State<CuteLoader>
         Text(
           widget.message!,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w500,
             color: AppTheme.textSecondary,
           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../core/design_tokens.dart';
 
 /// 목록 한 줄: [아이콘 면] 제목 / 설명 ... 오른쪽 행동. 카드 없이 면 아이콘만 둔다.
 class SheetRow extends StatelessWidget {
@@ -31,7 +32,7 @@ class SheetRow extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppTheme.radiusSm),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
           child: Row(
             children: [
               Container(
@@ -47,7 +48,7 @@ class SheetRow extends StatelessWidget {
                   color: color ?? AppTheme.textPrimary,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,7 +58,7 @@ class SheetRow extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary,
                       ),
@@ -66,7 +67,7 @@ class SheetRow extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.caption,
                           color: AppTheme.textSecondary,
                         ),
                       ),
@@ -74,11 +75,11 @@ class SheetRow extends StatelessWidget {
                 ),
               ),
               if (action != null) ...[
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.md),
                 Text(
                   action!,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.sub,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.usColor,
                   ),

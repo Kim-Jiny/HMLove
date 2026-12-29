@@ -5,7 +5,9 @@ import '../../core/constants.dart';
 import '../../core/theme.dart';
 import 'package:dio/dio.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../widgets/cute/loader.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class PrivacyPolicyScreen extends ConsumerStatefulWidget {
   const PrivacyPolicyScreen({super.key});
@@ -47,73 +49,75 @@ class _PrivacyPolicyScreenState extends ConsumerState<PrivacyPolicyScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('개인정보처리방침')),
       body: _loading
-          ? const Center(child: CuteLoader())
+          ? Skeleton.article()
           : _error != null
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.error_outline, size: 48, color: AppTheme.textHint),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   Text(
                     _error!,
                     style: TextStyle(color: AppTheme.textSecondary),
                   ),
-                  const SizedBox(height: 16),
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        _loading = true;
-                        _error = null;
-                      });
-                      _load();
-                    },
-                    child: const Text('다시 시도'),
+                  const SizedBox(height: AppSpace.lg),
+                  PressScale(
+                    child: TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _loading = true;
+                          _error = null;
+                        });
+                        _load();
+                      },
+                      child: const Text('다시 시도'),
+                    ),
                   ),
                 ],
               ),
             )
           : Markdown(
               data: _content ?? '',
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(AppSpace.xl),
               onTapLink: (text, href, title) {
                 if (href != null) launchUrl(Uri.parse(href));
               },
               styleSheet: MarkdownStyleSheet(
                 h1: TextStyle(
-                  fontSize: 20,
+                  fontSize: AppType.heading,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.ink,
                   height: 2,
                 ),
                 h2: TextStyle(
-                  fontSize: 18,
+                  fontSize: AppType.title,
                   fontWeight: FontWeight.bold,
                   color: AppTheme.ink,
                   height: 2.5,
                 ),
                 h3: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppType.body,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.textPrimary,
                   height: 2.2,
                 ),
                 p: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                   height: 1.8,
                   color: AppTheme.textPrimary,
                 ),
                 listBullet: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                   height: 1.8,
                   color: AppTheme.textPrimary,
                 ),
                 a: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                   color: AppTheme.primaryColor,
                   decoration: TextDecoration.underline,
                 ),
-                h2Padding: const EdgeInsets.only(top: 12),
+                h2Padding: const EdgeInsets.only(top: AppSpace.md),
                 blockquoteDecoration: BoxDecoration(
                   color: AppTheme.primarySoft,
                   border: Border(

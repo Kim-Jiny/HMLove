@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../../widgets/common/confirm_dialog.dart';
+import '../../../core/design_tokens.dart';
+import '../../../widgets/cute/motion.dart';
 
 class RouletteScreen extends StatefulWidget {
   const RouletteScreen({super.key});
@@ -132,16 +134,19 @@ class _RouletteScreenState extends State<RouletteScreen>
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpace.page),
             children: [
               const Text(
                 '옵션을 입력하세요 (2~8개)',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  fontSize: AppType.body,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               ...List.generate(_controllers.length, (i) {
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: AppSpace.sm),
                   child: Row(
                     children: [
                       Container(
@@ -156,21 +161,21 @@ class _RouletteScreenState extends State<RouletteScreen>
                             '${i + 1}',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: AppType.caption,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: AppSpace.md),
                       Expanded(
                         child: TextField(
                           controller: _controllers[i],
                           decoration: InputDecoration(
                             hintText: '옵션 ${i + 1}',
                             contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
+                              horizontal: AppSpace.md,
+                              vertical: AppSpace.md,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -179,36 +184,42 @@ class _RouletteScreenState extends State<RouletteScreen>
                         ),
                       ),
                       if (_controllers.length > 2)
-                        IconButton(
-                          tooltip: '항목 삭제',
-                          icon: const Icon(
-                            Icons.remove_circle_outline,
-                            color: Colors.red,
-                            size: 22,
+                        PressScale(
+                          child: IconButton(
+                            tooltip: '항목 삭제',
+                            icon: const Icon(
+                              Icons.remove_circle_outline,
+                              color: Colors.red,
+                              size: 22,
+                            ),
+                            onPressed: () => _removeOption(i),
                           ),
-                          onPressed: () => _removeOption(i),
                         ),
                     ],
                   ),
                 );
               }),
               if (_controllers.length < 8)
-                TextButton.icon(
-                  onPressed: _addOption,
-                  icon: const Icon(Icons.add),
-                  label: const Text('옵션 추가'),
+                PressScale(
+                  child: TextButton.icon(
+                    onPressed: _addOption,
+                    icon: const Icon(Icons.add),
+                    label: const Text('옵션 추가'),
+                  ),
                 ),
             ],
           ),
         ),
         SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpace.lg),
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _getOptions().length >= 2 ? _confirmAndSpin : null,
-                child: const Text('돌리기!'),
+              child: PressScale(
+                child: ElevatedButton(
+                  onPressed: _getOptions().length >= 2 ? _confirmAndSpin : null,
+                  child: const Text('돌리기!'),
+                ),
               ),
             ),
           ),
@@ -226,7 +237,7 @@ class _RouletteScreenState extends State<RouletteScreen>
         Expanded(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(AppSpace.xxl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -252,20 +263,20 @@ class _RouletteScreenState extends State<RouletteScreen>
                       },
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpace.xxl),
                   if (_phase == _RoulettePhase.result) ...[
                     Text(
                       '결과는...',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.sub,
                         color: AppTheme.textSecondary,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.sm),
                     Text(
                       result,
                       style: TextStyle(
-                        fontSize: 28,
+                        fontSize: AppType.display,
                         fontWeight: FontWeight.bold,
                         color: AppTheme.primaryColor,
                       ),
@@ -336,8 +347,9 @@ class _WheelPainter extends CustomPainter {
         text: TextSpan(
           text: options[i],
           style: const TextStyle(
+            fontFamily: AppTheme.fontFamily,
             color: Colors.white,
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w600,
           ),
         ),

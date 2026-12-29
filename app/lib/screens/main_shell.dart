@@ -14,6 +14,8 @@ import '../providers/couple_provider.dart';
 import '../providers/letter_provider.dart';
 import 'add_sheet.dart';
 import 'cute_nav_bar.dart';
+import '../core/design_tokens.dart';
+import '../widgets/cute/motion.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -90,7 +92,7 @@ class _MainShellState extends ConsumerState<MainShell>
           title: const Row(
             children: [
               Icon(Icons.info_outline, color: Colors.orange, size: 24),
-              SizedBox(width: 8),
+              SizedBox(width: AppSpace.sm),
               Text('커플 해제 알림'),
             ],
           ),
@@ -101,9 +103,11 @@ class _MainShellState extends ConsumerState<MainShell>
             style: TextStyle(height: 1.5),
           ),
           actions: [
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('확인'),
+            PressScale(
+              child: FilledButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('확인'),
+              ),
             ),
           ],
         ),

@@ -20,6 +20,8 @@ import 'profile_edit_screen.dart';
 import 'account_screen.dart';
 import 'widgets/menu_widgets.dart';
 import '../../widgets/common/confirm_dialog.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
 
 final _appVersionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
@@ -57,13 +59,17 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
             decoration: const InputDecoration(hintText: '예: 자기, 지수'),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('취소'),
+            PressScale(
+              child: TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('취소'),
+              ),
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(ctx, controller.text),
-              child: const Text('저장'),
+            PressScale(
+              child: FilledButton(
+                onPressed: () => Navigator.pop(ctx, controller.text),
+                child: const Text('저장'),
+              ),
             ),
           ],
         ),
@@ -99,8 +105,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               ),
               child: Icon(Icons.favorite, color: AppTheme.onPrimary, size: 20),
             ),
-            const SizedBox(width: 12),
-            const Text('우리연애', style: TextStyle(fontSize: 18)),
+            const SizedBox(width: AppSpace.md),
+            const Text('우리연애', style: TextStyle(fontSize: AppType.title)),
           ],
         ),
         content: Column(
@@ -108,13 +114,13 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _InfoRow(label: '버전', value: version),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             const _InfoRow(label: '개발', value: '지니'),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             Text(
               '커플을 위한 올인원 앱\n함께하는 모든 순간을 기록하세요.',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppType.sub,
                 color: AppTheme.textSecondary,
                 height: 1.5,
               ),
@@ -122,9 +128,11 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('확인'),
+          PressScale(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('확인'),
+            ),
           ),
         ],
       ),
@@ -149,7 +157,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('우리')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.page),
         child: Column(
           children: [
             // Profile Card
@@ -166,7 +174,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     );
                   },
                   child: Container(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(AppSpace.xl),
                     decoration: BoxDecoration(gradient: AppTheme.heroGradient),
                     child: Row(
                       children: [
@@ -175,7 +183,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                           seed: user?.id ?? user?.nickname ?? '',
                           size: 68,
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpace.lg),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,22 +193,22 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  fontSize: 18,
+                                  fontSize: AppType.title,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: -0.3,
                                 ),
                               ),
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.xxs),
                               Text(
                                 user?.email ?? '',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppType.caption,
                                   color: AppTheme.textSecondary,
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpace.sm),
                               _RelationChip(
                                 partnerName: coupleState.couple
                                     ?.partnerDisplayName(
@@ -223,14 +231,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
 
             // 상대방 없을 때 초대 코드
             if (partner == null && coupleState.couple != null) ...[
               CartoonCard(
                 color: AppTheme.primaryColor.withValues(alpha: 0.05),
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpace.lg),
                   child: Row(
                     children: [
                       Container(
@@ -245,7 +253,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                           color: AppTheme.primaryColor,
                         ),
                       ),
-                      const SizedBox(width: 14),
+                      const SizedBox(width: AppSpace.lg),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,22 +261,22 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                             Text(
                               '상대방을 초대하세요',
                               style: TextStyle(
-                                fontSize: 16,
+                                fontSize: AppType.body,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpace.xxs),
                             Text(
                               isSolo
                                   ? '초대 코드로 연결하면 먼저 남긴 기록을 함께 봐요'
                                   : '초대 코드를 공유하여 다시 연결하세요',
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: AppType.caption,
                                 color: AppTheme.textSecondary,
                               ),
                             ),
                             if (isSolo) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpace.sm),
                               GestureDetector(
                                 onTap: () => _editPartnerName(
                                   context,
@@ -282,13 +290,13 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                                         '상대 이름: ${coupleState.couple?.pendingPartnerName ?? '미설정'}',
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 12,
+                                          fontSize: AppType.caption,
                                           fontWeight: FontWeight.w600,
                                           color: AppTheme.primaryColor,
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
+                                    const SizedBox(width: AppSpace.xs),
                                     Icon(
                                       Icons.edit_rounded,
                                       size: 13,
@@ -301,32 +309,34 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                           ],
                         ),
                       ),
-                      FilledButton(
-                        onPressed: () => showInviteCodeDialog(
-                          context,
-                          coupleState.couple!.inviteCode,
-                        ),
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
+                      PressScale(
+                        child: FilledButton(
+                          onPressed: () => showInviteCodeDialog(
+                            context,
+                            coupleState.couple!.inviteCode,
                           ),
-                        ),
-                        child: const Text(
-                          '코드 보기',
-                          style: TextStyle(fontSize: 14),
+                          style: FilledButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.lg,
+                              vertical: AppSpace.sm,
+                            ),
+                          ),
+                          child: const Text(
+                            '코드 보기',
+                            style: TextStyle(fontSize: AppType.sub),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
             ],
 
             const SectionTitle(title: '가끔 쓰는 것'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               child: Column(
                 children: [
                   SheetRow(
@@ -353,11 +363,11 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
 
             // Banner Ad
             BannerAdWidget(adUnitId: AppConstants.adMobMoreBanner),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
 
             // Settings
             const SectionTitle(title: '설정'),
@@ -421,7 +431,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
 
             // Account
             const SectionTitle(title: '계정'),
@@ -439,40 +449,42 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 },
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
 
             // Logout button
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () async {
-                  final confirm = await showConfirmDialog(
-                    context,
-                    title: '로그아웃',
-                    message: '정말 로그아웃할까요?',
-                    confirmLabel: '로그아웃',
-                    destructive: true,
-                  );
+              child: PressScale(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final confirm = await showConfirmDialog(
+                      context,
+                      title: '로그아웃',
+                      message: '정말 로그아웃할까요?',
+                      confirmLabel: '로그아웃',
+                      destructive: true,
+                    );
 
-                  if (confirm == true) {
-                    await ref.read(authProvider.notifier).logout();
-                    if (context.mounted) {
-                      context.go('/login');
+                    if (confirm == true) {
+                      await ref.read(authProvider.notifier).logout();
+                      if (context.mounted) {
+                        context.go('/login');
+                      }
                     }
-                  }
-                },
-                icon: Icon(Icons.logout, color: AppTheme.errorColor),
-                label: Text(
-                  '로그아웃',
-                  style: TextStyle(color: AppTheme.errorColor),
-                ),
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppTheme.errorColor),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  },
+                  icon: Icon(Icons.logout, color: AppTheme.errorColor),
+                  label: Text(
+                    '로그아웃',
+                    style: TextStyle(color: AppTheme.errorColor),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppTheme.errorColor),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpace.lg),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpace.xxxl),
           ],
         ),
       ),
@@ -492,12 +504,18 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+          style: TextStyle(
+            fontSize: AppType.sub,
+            color: AppTheme.textSecondary,
+          ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.md),
         Text(
           value,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: AppType.sub,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -525,7 +543,10 @@ class _RelationChip extends StatelessWidget {
         ? '$partnerName 연결 대기 중'
         : '상대방 연결 대기 중';
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.md,
+        vertical: AppSpace.xs,
+      ),
       decoration: BoxDecoration(
         color: AppTheme.cardColor,
         borderRadius: BorderRadius.circular(20),
@@ -538,13 +559,13 @@ class _RelationChip extends StatelessWidget {
             size: 13,
             color: AppTheme.primaryColor,
           ),
-          const SizedBox(width: 5),
+          const SizedBox(width: AppSpace.xs),
           Flexible(
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppType.caption,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.primaryColor,
               ),

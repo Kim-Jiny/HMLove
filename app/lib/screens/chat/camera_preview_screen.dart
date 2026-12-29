@@ -7,6 +7,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
 
 /// 카메라 촬영 후 인증마크 ON/OFF + 미리보기 화면.
 /// 결과: 확정된 파일 경로를 pop으로 반환. null이면 취소.
@@ -189,20 +191,25 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
           children: [
             // 상단 바
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.sm,
+                vertical: AppSpace.xs,
+              ),
               child: Row(
                 children: [
-                  IconButton(
-                    tooltip: '닫기',
-                    icon: const Icon(Icons.close, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
+                  PressScale(
+                    child: IconButton(
+                      tooltip: '닫기',
+                      icon: const Icon(Icons.close, color: Colors.white),
+                      onPressed: () => Navigator.pop(context),
+                    ),
                   ),
                   const Spacer(),
                   const Text(
                     '사진 미리보기',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 16,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -225,8 +232,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                       bottom: 16,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                          horizontal: AppSpace.md,
+                          vertical: AppSpace.sm,
                         ),
                         decoration: BoxDecoration(
                           color: Colors.black54,
@@ -240,7 +247,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                               dateStr,
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 13,
+                                fontSize: AppType.sub,
                                 fontWeight: FontWeight.w600,
                                 shadows: [
                                   Shadow(color: Colors.black, blurRadius: 4),
@@ -249,12 +256,12 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                             ),
                             if (_locationStr != null &&
                                 _locationStr!.isNotEmpty) ...[
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.xxs),
                               Text(
                                 '📍 $_locationStr',
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 12,
+                                  fontSize: AppType.caption,
                                   fontWeight: FontWeight.w500,
                                   shadows: [
                                     Shadow(color: Colors.black, blurRadius: 4),
@@ -262,7 +269,7 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                                 ),
                               ),
                             ] else if (!_locationLoaded) ...[
-                              const SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.xxs),
                               const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -274,12 +281,12 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                                       color: Colors.white70,
                                     ),
                                   ),
-                                  SizedBox(width: 6),
+                                  SizedBox(width: AppSpace.sm),
                                   Text(
                                     '위치 확인 중...',
                                     style: TextStyle(
                                       color: Colors.white70,
-                                      fontSize: 11,
+                                      fontSize: AppType.caption,
                                     ),
                                   ),
                                 ],
@@ -295,7 +302,12 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
 
             // 하단 컨트롤
             Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.xl,
+                AppSpace.md,
+                AppSpace.xl,
+                AppSpace.lg,
+              ),
               color: const Color(0xFF1A1A1A),
               child: Row(
                 children: [
@@ -304,8 +316,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                     onTap: () => setState(() => _certMark = !_certMark),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
+                        horizontal: AppSpace.lg,
+                        vertical: AppSpace.md,
                       ),
                       decoration: BoxDecoration(
                         color: _certMark
@@ -330,11 +342,11 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                                 ? AppTheme.primaryColor
                                 : Colors.white54,
                           ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpace.sm),
                           Text(
                             '인증마크',
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: AppType.sub,
                               fontWeight: FontWeight.w600,
                               color: _certMark
                                   ? AppTheme.primaryColor
@@ -351,8 +363,8 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                     onTap: _processing ? null : _confirm,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
+                        horizontal: AppSpace.xxl,
+                        vertical: AppSpace.md,
                       ),
                       decoration: BoxDecoration(
                         color: AppTheme.primaryColor,
@@ -375,12 +387,12 @@ class _CameraPreviewScreenState extends State<CameraPreviewScreen> {
                                   color: Colors.white,
                                   size: 18,
                                 ),
-                                SizedBox(width: 6),
+                                SizedBox(width: AppSpace.sm),
                                 Text(
                                   '전송',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 15,
+                                    fontSize: AppType.body,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

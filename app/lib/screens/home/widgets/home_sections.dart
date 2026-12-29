@@ -7,6 +7,7 @@ import '../../../models/daily_question.dart';
 import '../../../widgets/common/sheet_row.dart';
 import '../../../widgets/cute/mood_face.dart';
 import '../../../widgets/cute/motion.dart';
+import '../../../core/design_tokens.dart';
 
 /// 겹친 두 원: 왼쪽이 나, 오른쪽이 상대. 원 안에 오늘 기분.
 class PairOrbs extends StatelessWidget {
@@ -42,25 +43,28 @@ class PairOrbs extends StatelessWidget {
         child: Container(
           width: _size,
           height: _size,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
           decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Column(
               children: [
                 MoodFace(moodKey: mood, size: 64, pop: true),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.sm),
                 Text(
                   name,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.sub,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimary,
                   ),
                 ),
                 Text(
                   moodText,
-                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -119,11 +123,11 @@ class DaysTogether extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sub = TextStyle(fontSize: 14, color: AppTheme.textSecondary);
+    final sub = TextStyle(fontSize: AppType.sub, color: AppTheme.textSecondary);
     final start = startDate;
     return Column(
       children: [
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpace.md),
         Semantics(
           button: true,
           hint: '사귄 날짜 수정',
@@ -131,7 +135,7 @@ class DaysTogether extends StatelessWidget {
             onTap: onEditDate,
             borderRadius: BorderRadius.circular(AppTheme.radiusSm),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               child: Column(
                 children: [
                   Text(
@@ -155,11 +159,13 @@ class DaysTogether extends StatelessWidget {
           ),
         ),
         if (nextName != null)
-          TextButton(
-            onPressed: onAnniversary,
-            child: Text(
-              '$nextName까지 $nextDaysLeft일 남았어요',
-              style: TextStyle(color: AppTheme.usColor),
+          PressScale(
+            child: TextButton(
+              onPressed: onAnniversary,
+              child: Text(
+                '$nextName까지 $nextDaysLeft일 남았어요',
+                style: TextStyle(color: AppTheme.usColor),
+              ),
             ),
           ),
       ],
@@ -195,28 +201,38 @@ class PokeButtons extends StatelessWidget {
       shape: const StadiumBorder(),
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 6, left: 20, right: 20),
+      padding: const EdgeInsets.only(
+        top: AppSpace.sm,
+        left: AppSpace.xl,
+        right: AppSpace.xl,
+      ),
       child: Wrap(
         alignment: WrapAlignment.center,
         spacing: 8,
         children: waitingForPartner
             ? [
-                FilledButton(
-                  style: filled,
-                  onPressed: onInvite,
-                  child: const Text('상대 초대하기'),
+                PressScale(
+                  child: FilledButton(
+                    style: filled,
+                    onPressed: onInvite,
+                    child: const Text('상대 초대하기'),
+                  ),
                 ),
               ]
             : [
-                FilledButton(
-                  style: filled,
-                  onPressed: onMiss,
-                  child: const Text('보고 싶어 보내기'),
+                PressScale(
+                  child: FilledButton(
+                    style: filled,
+                    onPressed: onMiss,
+                    child: const Text('보고 싶어 보내기'),
+                  ),
                 ),
-                FilledButton(
-                  style: plain,
-                  onPressed: onOther,
-                  child: const Text('다른 콕'),
+                PressScale(
+                  child: FilledButton(
+                    style: plain,
+                    onPressed: onOther,
+                    child: const Text('다른 콕'),
+                  ),
                 ),
               ],
       ),

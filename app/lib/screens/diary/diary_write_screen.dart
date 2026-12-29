@@ -11,6 +11,7 @@ import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
 import '../../widgets/common/unsaved_guard.dart';
 import '../../widgets/common/confirm_dialog.dart';
+import '../../core/design_tokens.dart';
 
 /// 일기 쓰기/고치기. 교환일기는 바로 함께 보이고, 개인일기는 공개 시점을 고를 수 있다.
 class DiaryWriteScreen extends ConsumerStatefulWidget {
@@ -116,22 +117,31 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
         title: Text(_isPrivate ? '내 일기' : '교환일기'),
         actions: [
           if (widget.existing != null)
-            IconButton(
-              tooltip: '삭제',
-              onPressed: _delete,
-              icon: const Icon(Icons.delete_outline_rounded),
+            PressScale(
+              child: IconButton(
+                tooltip: '삭제',
+                onPressed: _delete,
+                icon: const Icon(Icons.delete_outline_rounded),
+              ),
             ),
-          TextButton(
-            onPressed: _saving ? null : _save,
-            child: Text(
-              _saving ? '저장 중' : '저장',
-              style: const TextStyle(fontWeight: FontWeight.w800),
+          PressScale(
+            child: TextButton(
+              onPressed: _saving ? null : _save,
+              child: Text(
+                _saving ? '저장 중' : '저장',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.page,
+          AppSpace.sm,
+          AppSpace.page,
+          AppSpace.xxxl,
+        ),
         children: [
           Bouncy(
             onTap: _pickDate,
@@ -142,23 +152,26 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
                   size: 18,
                   color: AppTheme.primaryColor,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 Text(
                   fmt.format(_date),
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.body,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           Text(
             '오늘 기분은?',
-            style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+            style: TextStyle(
+              fontSize: AppType.sub,
+              color: AppTheme.textSecondary,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           SizedBox(
             height: 64,
             child: ListView(
@@ -166,13 +179,13 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
               children: [
                 for (final key in moodLabels.keys)
                   Padding(
-                    padding: const EdgeInsets.only(right: 10),
+                    padding: const EdgeInsets.only(right: AppSpace.md),
                     child: Bouncy(
                       onTap: () =>
                           setState(() => _mood = _mood == key ? null : key),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(AppSpace.xs),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: _mood == key
@@ -196,20 +209,25 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           // 줄 공책 느낌의 종이
           Container(
             decoration: BoxDecoration(
               color: AppTheme.paperColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.page,
+              AppSpace.md,
+              AppSpace.page,
+              AppSpace.md,
+            ),
             child: TextField(
               controller: _text,
               maxLength: 5000,
               minLines: 10,
               maxLines: null,
-              style: const TextStyle(fontSize: 16, height: 1.9),
+              style: const TextStyle(fontSize: AppType.body, height: 1.9),
               decoration: InputDecoration(
                 hintText: _isPrivate
                     ? '오늘 하루, 마음속 이야기를 적어 보세요'
@@ -222,7 +240,7 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
             ),
           ),
           if (_isPrivate) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             Row(
               children: [
                 Icon(
@@ -230,10 +248,13 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
                   size: 14,
                   color: AppTheme.textSecondary,
                 ),
-                SizedBox(width: 6),
+                SizedBox(width: AppSpace.sm),
                 Text(
                   '나만 볼 수 있어요',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
               ],
             ),

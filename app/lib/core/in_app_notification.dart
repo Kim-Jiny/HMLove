@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'router.dart';
 import 'theme.dart';
+import 'design_tokens.dart';
 
 /// 알림 타입별 아이콘/색상 매핑
 Map<String, ({IconData icon, Color color})> get _typeConfig => {
@@ -98,13 +99,13 @@ void showInAppNotification({
                 color: Colors.transparent,
                 child: Container(
                   margin: EdgeInsets.only(
-                    top: topPadding + 8,
-                    left: 12,
-                    right: 12,
+                    top: topPadding + AppSpace.sm,
+                    left: AppSpace.md,
+                    right: AppSpace.md,
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+                    horizontal: AppSpace.lg,
+                    vertical: AppSpace.md,
                   ),
                   decoration: BoxDecoration(
                     color: AppTheme.cardColor,
@@ -121,7 +122,7 @@ void showInAppNotification({
                         ),
                         child: Icon(config.icon, color: config.color, size: 20),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -130,18 +131,18 @@ void showInAppNotification({
                             Text(
                               title,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppType.sub,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.textPrimary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpace.xxs),
                             Text(
                               body,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppType.sub,
                                 color: AppTheme.textSecondary,
                               ),
                               maxLines: 2,
@@ -150,11 +151,11 @@ void showInAppNotification({
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.sm),
                       Text(
                         '지금',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppType.caption,
                           color: AppTheme.textHint,
                         ),
                       ),

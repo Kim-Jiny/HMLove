@@ -8,9 +8,11 @@ import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/calendar_provider.dart';
 import '../../widgets/banner_ad_widget.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/common/confirm_dialog.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class AnniversaryScreen extends ConsumerStatefulWidget {
   const AnniversaryScreen({super.key});
@@ -178,10 +180,10 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
         builder: (context) => StatefulBuilder(
           builder: (context, setModalState) => Padding(
             padding: EdgeInsets.fromLTRB(
-              20,
-              20,
-              20,
-              MediaQuery.of(context).viewInsets.bottom + 20,
+              AppSpace.xl,
+              AppSpace.xl,
+              AppSpace.xl,
+              MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -197,12 +199,15 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
                 const Text(
                   '기념일 추가',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: AppType.title,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 TextField(
                   controller: titleController,
                   decoration: InputDecoration(
@@ -213,7 +218,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
                 TextField(
                   controller: descController,
                   decoration: InputDecoration(
@@ -223,7 +228,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
                 // Date picker
                 InkWell(
                   onTap: () async {
@@ -247,8 +252,8 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
+                      horizontal: AppSpace.lg,
+                      vertical: AppSpace.lg,
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
@@ -260,19 +265,19 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                           size: 20,
                           color: AppTheme.textSecondary,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpace.md),
                         Text(
                           DateFormat('yyyy년 M월 d일').format(selectedDate),
-                          style: const TextStyle(fontSize: 16),
+                          style: const TextStyle(fontSize: AppType.body),
                         ),
                       ],
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
                 // Repeat type
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -294,51 +299,55 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      if (titleController.text.trim().isEmpty) {
-                        showTopSnackBar(
-                          context,
-                          '기념일 이름을 입력해주세요.',
-                          isError: true,
-                        );
-                        return;
-                      }
-                      Navigator.pop(context);
-                      final success = await ref
-                          .read(calendarProvider.notifier)
-                          .createEvent(
-                            title: titleController.text.trim(),
-                            date: selectedDate,
-                            description: descController.text.trim().isEmpty
-                                ? null
-                                : descController.text.trim(),
-                            isAnniversary: true,
-                            repeatType: repeatType,
+                  child: PressScale(
+                    child: ElevatedButton(
+                      onPressed: () async {
+                        if (titleController.text.trim().isEmpty) {
+                          showTopSnackBar(
+                            context,
+                            '기념일 이름을 입력해주세요.',
+                            isError: true,
                           );
-                      if (success) {
-                        _fetchAnniversaries();
-                        if (screenContext.mounted) {
-                          showTopSnackBar(screenContext, '기념일이 추가되었습니다.');
+                          return;
                         }
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.primaryColor,
-                      foregroundColor: AppTheme.onPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        Navigator.pop(context);
+                        final success = await ref
+                            .read(calendarProvider.notifier)
+                            .createEvent(
+                              title: titleController.text.trim(),
+                              date: selectedDate,
+                              description: descController.text.trim().isEmpty
+                                  ? null
+                                  : descController.text.trim(),
+                              isAnniversary: true,
+                              repeatType: repeatType,
+                            );
+                        if (success) {
+                          _fetchAnniversaries();
+                          if (screenContext.mounted) {
+                            showTopSnackBar(screenContext, '기념일이 추가되었습니다.');
+                          }
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor,
+                        foregroundColor: AppTheme.onPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpace.lg,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
-                    ),
-                    child: const Text(
-                      '추가하기',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                      child: const Text(
+                        '추가하기',
+                        style: TextStyle(
+                          fontSize: AppType.body,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -393,13 +402,15 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddAnniversary,
-        backgroundColor: AppTheme.primaryColor,
-        child: Icon(Icons.add, color: AppTheme.onPrimary),
+      floatingActionButton: PressScale(
+        child: FloatingActionButton(
+          onPressed: _showAddAnniversary,
+          backgroundColor: AppTheme.primaryColor,
+          child: Icon(Icons.add, color: AppTheme.onPrimary),
+        ),
       ),
       body: _isLoading
-          ? const Center(child: CuteLoader())
+          ? Skeleton.list()
           : TabBarView(
               controller: _tabController,
               children: [_buildUpcomingList(), _buildPastList()],
@@ -420,7 +431,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
               size: 64,
               color: AppTheme.textHint,
             ),
-            SizedBox(height: 12),
+            SizedBox(height: AppSpace.md),
             Text(
               '올해 남은 기념일이 없어요',
               style: TextStyle(color: AppTheme.textSecondary),
@@ -433,7 +444,12 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.lg,
+            AppSpace.md,
+            AppSpace.lg,
+            0,
+          ),
           child: BannerAdWidget(adUnitId: AppConstants.adMobAnniversaryBanner),
         ),
         Expanded(
@@ -441,9 +457,9 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
             onRefresh: _fetchAnniversaries,
             color: AppTheme.primaryColor,
             child: ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpace.page),
               itemCount: upcoming.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpace.sm),
               itemBuilder: (context, index) {
                 return _AnniversaryTile(
                   anniversary: upcoming[index],
@@ -468,7 +484,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.history, size: 64, color: AppTheme.textHint),
-            SizedBox(height: 12),
+            SizedBox(height: AppSpace.md),
             Text(
               '지난 기념일이 없어요',
               style: TextStyle(color: AppTheme.textSecondary),
@@ -481,7 +497,12 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.lg,
+            AppSpace.md,
+            AppSpace.lg,
+            0,
+          ),
           child: BannerAdWidget(adUnitId: AppConstants.adMobAnniversaryBanner),
         ),
         Expanded(
@@ -489,9 +510,9 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen>
             onRefresh: _fetchAnniversaries,
             color: AppTheme.primaryColor,
             child: ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpace.page),
               itemCount: past.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: AppSpace.sm),
               itemBuilder: (context, index) {
                 return _AnniversaryTile(
                   anniversary: past[index],
@@ -548,7 +569,7 @@ class _AnniversaryTile extends StatelessWidget {
         onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.lg),
           child: Row(
             children: [
               Container(
@@ -560,7 +581,7 @@ class _AnniversaryTile extends StatelessWidget {
                 ),
                 child: Icon(icon, color: iconColor, size: 22),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,18 +592,18 @@ class _AnniversaryTile extends StatelessWidget {
                           child: Text(
                             title,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: AppType.body,
                               fontWeight: FontWeight.w600,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (repeatLabel.isNotEmpty) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpace.sm),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
+                              horizontal: AppSpace.sm,
+                              vertical: AppSpace.xxs,
                             ),
                             decoration: BoxDecoration(
                               color: AppTheme.primaryLight.withValues(
@@ -593,7 +614,7 @@ class _AnniversaryTile extends StatelessWidget {
                             child: Text(
                               repeatLabel,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppType.caption,
                                 color: AppTheme.primaryColor,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -602,20 +623,20 @@ class _AnniversaryTile extends StatelessWidget {
                         ],
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.xxs),
                     Text(
                       DateFormat('yyyy년 M월 d일 (E)', 'ko').format(date),
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.sub,
                         color: AppTheme.textSecondary,
                       ),
                     ),
                     if (description != null && description.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpace.xxs),
                       Text(
                         description,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.caption,
                           color: AppTheme.textHint,
                         ),
                         maxLines: 1,
@@ -625,7 +646,7 @@ class _AnniversaryTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.sm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -646,7 +667,10 @@ class _AnniversaryTile extends StatelessWidget {
                   if (!isPast && daysLeft > 0)
                     Text(
                       '${date.month}/${date.day}',
-                      style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+                      style: TextStyle(
+                        fontSize: AppType.caption,
+                        color: AppTheme.textHint,
+                      ),
                     ),
                 ],
               ),

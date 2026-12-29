@@ -12,10 +12,12 @@ import '../../providers/diary_provider.dart';
 import '../../providers/feed_provider.dart';
 import '../../providers/letter_provider.dart';
 import '../../widgets/common/state_views.dart';
-import '../../widgets/cute/loader.dart';
 import '../diary/diary_screen.dart';
 import '../feed/feed_screen.dart';
 import '../letter/letter_list_screen.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 /// 추억: 사진·일기·편지를 시간 순서 하나로 모아 본다.
 class MemoriesScreen extends ConsumerStatefulWidget {
@@ -45,12 +47,14 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen>
       appBar: AppBar(
         title: const Text('추억'),
         actions: [
-          IconButton(
-            tooltip: '포토맵',
-            icon: const Icon(Icons.map_outlined),
-            onPressed: () => context.push('/photo-map'),
+          PressScale(
+            child: IconButton(
+              tooltip: '포토맵',
+              icon: const Icon(Icons.map_outlined),
+              onPressed: () => context.push('/photo-map'),
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.sm),
         ],
         bottom: TabBar(
           controller: _tabs,
@@ -60,7 +64,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen>
           dividerColor: AppTheme.borderColor,
           labelStyle: const TextStyle(
             fontFamily: AppTheme.fontFamily,
-            fontSize: 14,
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w700,
           ),
           tabs: const [
@@ -193,7 +197,7 @@ class _TimelineState extends ConsumerState<_Timeline> {
     final error = ref.watch(feedProvider).error;
     final myId = ref.watch(currentUserProvider)?.id;
 
-    if (items.isEmpty && loading) return const Center(child: CuteLoader());
+    if (items.isEmpty && loading) return Skeleton.feed();
 
     return RefreshIndicator(
       color: AppTheme.primaryColor,
@@ -208,7 +212,12 @@ class _TimelineState extends ConsumerState<_Timeline> {
           : NotificationListener<ScrollNotification>(
               onNotification: _onScroll,
               child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.page,
+                  AppSpace.md,
+                  AppSpace.page,
+                  AppSpace.xxl,
+                ),
                 itemCount: items.length,
                 itemBuilder: (_, i) =>
                     _MemoryTile(items[i], mine: items[i].authorId == myId),
@@ -230,7 +239,7 @@ class _MemoryTile extends StatelessWidget {
     final image = memory.imageUrl;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: AppSpace.xl),
       child: Semantics(
         button: true,
         child: InkWell(
@@ -249,12 +258,12 @@ class _MemoryTile extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpace.sm),
                   Expanded(
                     child: Text(
                       memory.label,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.sub,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary,
                       ),
@@ -263,13 +272,13 @@ class _MemoryTile extends StatelessWidget {
                   Text(
                     DateFormat('yyyy.MM.dd').format(memory.at),
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.caption,
                       color: AppTheme.textSecondary,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               if (image != null) ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppTheme.radiusMd),
@@ -278,8 +287,7 @@ class _MemoryTile extends StatelessWidget {
                     child: CachedNetworkImage(
                       imageUrl: image,
                       fit: BoxFit.cover,
-                      placeholder: (_, _) =>
-                          ColoredBox(color: AppTheme.cardColor),
+                      placeholder: (_, _) => const SkeletonImage(),
                       errorWidget: (_, _, _) => ColoredBox(
                         color: AppTheme.cardColor,
                         child: Icon(
@@ -291,23 +299,23 @@ class _MemoryTile extends StatelessWidget {
                   ),
                 ),
                 if (memory.text.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   Text(
                     memory.text,
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, height: 1.6),
+                    style: const TextStyle(fontSize: AppType.sub, height: 1.6),
                   ),
                 ],
               ] else
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpace.lg),
                   decoration: AppTheme.cardDecoration(color: soft),
                   child: Text(
                     memory.text,
                     maxLines: 6,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, height: 1.7),
+                    style: const TextStyle(fontSize: AppType.sub, height: 1.7),
                   ),
                 ),
             ],

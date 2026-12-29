@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../cute/mood_face.dart';
 import 'pair_mark.dart';
+import '../../core/design_tokens.dart';
+import '../cute/motion.dart';
 
 /// 목록이 비었을 때의 공통 화면: 그림 + 한 줄 제목 + 설명.
 ///
@@ -32,38 +34,40 @@ class EmptyState extends StatelessWidget {
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(AppSpace.xxl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ExcludeSemantics(child: art ?? const PairMark(size: 56)),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                   Text(
                     title,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,
                     ),
                   ),
                   if (message != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpace.sm),
                     Text(
                       message!,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppType.sub,
                         height: 1.5,
                         color: AppTheme.textSecondary,
                       ),
                     ),
                   ],
                   if (actionLabel != null) ...[
-                    const SizedBox(height: 14),
-                    OutlinedButton(
-                      onPressed: onAction,
-                      child: Text(actionLabel!),
+                    const SizedBox(height: AppSpace.lg),
+                    PressScale(
+                      child: OutlinedButton(
+                        onPressed: onAction,
+                        child: Text(actionLabel!),
+                      ),
                     ),
                   ],
                 ],

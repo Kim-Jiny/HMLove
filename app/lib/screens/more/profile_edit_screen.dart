@@ -14,6 +14,7 @@ import '../../widgets/cute/loader.dart';
 import '../../widgets/cute/motion.dart';
 import '../../widgets/cute/profile_avatar.dart';
 import '../../widgets/soft_ui.dart';
+import '../../core/design_tokens.dart';
 
 class ProfileEditScreen extends ConsumerStatefulWidget {
   const ProfileEditScreen({super.key});
@@ -48,7 +49,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       showDragHandle: true,
       builder: (context) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.xl,
+            AppSpace.xs,
+            AppSpace.xl,
+            AppSpace.lg,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -59,7 +65,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 background: AppTheme.primarySoft,
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpace.md),
               _SourceTile(
                 icon: Icons.photo_library_rounded,
                 label: '앨범에서 선택',
@@ -189,23 +195,30 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       appBar: AppBar(
         title: const Text('프로필 수정'),
         actions: [
-          TextButton(
-            onPressed: _isSaving ? null : _saveProfile,
-            child: _isSaving
-                ? const CuteLoader(size: 12)
-                : Text(
-                    '저장',
-                    style: TextStyle(
-                      color: AppTheme.primaryColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
+          PressScale(
+            child: TextButton(
+              onPressed: _isSaving ? null : _saveProfile,
+              child: _isSaving
+                  ? const CuteLoader(size: 12)
+                  : Text(
+                      '저장',
+                      style: TextStyle(
+                        color: AppTheme.primaryColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: AppType.body,
+                      ),
                     ),
-                  ),
+            ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.page,
+          AppSpace.lg,
+          AppSpace.page,
+          AppSpace.xxxl,
+        ),
         child: Column(
           children: staggered([
             // Profile Image
@@ -234,7 +247,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       bottom: 0,
                       right: 0,
                       child: Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(AppSpace.sm),
                         decoration: BoxDecoration(
                           color: AppTheme.primaryColor,
                           shape: BoxShape.circle,
@@ -250,12 +263,15 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             Text(
               '사진이 없으면 귀여운 기본 얼굴이 보여요',
-              style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+              style: TextStyle(
+                fontSize: AppType.caption,
+                color: AppTheme.textHint,
+              ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: AppSpace.xxl),
 
             // Nickname
             TextField(
@@ -266,7 +282,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 prefixIcon: Icon(Icons.person_outline),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
 
             // Email (read-only)
             TextFormField(
@@ -280,7 +296,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 fillColor: AppTheme.backgroundColor,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
 
             // Birth Date
             Bouncy(
@@ -297,20 +313,23 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                       ? DateFormat('yyyy년 M월 d일').format(_birthDate!)
                       : '선택하세요',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.body,
                     color: _birthDate != null ? null : AppTheme.textHint,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.sm),
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(
-                padding: EdgeInsets.only(left: 4),
+                padding: EdgeInsets.only(left: AppSpace.xs),
                 child: Text(
                   '생일은 오늘의 운세와 기념일에 쓰여요',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textHint),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.textHint,
+                  ),
                 ),
               ),
             ),
@@ -342,7 +361,7 @@ class _SourceTile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(AppSpace.lg),
         decoration: AppTheme.cardDecoration(),
         child: Row(
           children: [
@@ -352,10 +371,13 @@ class _SourceTile extends StatelessWidget {
               background: background,
               size: 42,
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: AppSpace.lg),
             Text(
               label,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                fontSize: AppType.body,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),

@@ -7,12 +7,13 @@ import '../../core/theme.dart';
 import '../../models/diary_entry.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/diary_provider.dart';
-import '../../widgets/cute/loader.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
 import '../../widgets/soft_ui.dart';
 import 'diary_write_screen.dart';
 import '../../widgets/common/state_views.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class DiaryScreen extends ConsumerStatefulWidget {
   /// true 면 추억 화면 안에 넣는 모양(제목 없이 탭만).
@@ -81,15 +82,17 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen>
       ),
       floatingActionButton: widget.embedded
           ? null
-          : FloatingActionButton.extended(
-              onPressed: () => _write(),
-              backgroundColor: AppTheme.primaryColor,
-              icon: Icon(Icons.edit_rounded, color: AppTheme.onPrimary),
-              label: Text(
-                '쓰기',
-                style: TextStyle(
-                  color: AppTheme.onPrimary,
-                  fontWeight: FontWeight.w800,
+          : PressScale(
+              child: FloatingActionButton.extended(
+                onPressed: () => _write(),
+                backgroundColor: AppTheme.primaryColor,
+                icon: Icon(Icons.edit_rounded, color: AppTheme.onPrimary),
+                label: Text(
+                  '쓰기',
+                  style: TextStyle(
+                    color: AppTheme.onPrimary,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),
@@ -140,7 +143,7 @@ class _DiaryList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (loading && entries.isEmpty) return const Center(child: CuteLoader());
+    if (loading && entries.isEmpty) return Skeleton.cards(height: 120);
     return RefreshIndicator(
       color: AppTheme.primaryColor,
       onRefresh: () => ref.read(diaryProvider.notifier).fetch(scope),
@@ -153,7 +156,7 @@ class _DiaryList extends ConsumerWidget {
                   )
                 : EmptyState(title: _emptyTitle, message: _emptyText))
           : ListView.builder(
-              padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
+              padding: const EdgeInsets.fromLTRB(0, AppSpace.sm, 0, 96),
               itemCount: entries.length,
               itemBuilder: (_, i) => FadeSlideIn(
                 index: i.clamp(0, 6),
@@ -189,7 +192,7 @@ class _DiaryCard extends StatelessWidget {
       child: CartoonCard(
         color: AppTheme.paperColor,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -197,7 +200,7 @@ class _DiaryCard extends StatelessWidget {
                 children: [
                   if (entry.mood != null) ...[
                     MoodFace(moodKey: entry.mood, size: 34),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpace.md),
                   ],
                   Expanded(
                     child: Column(
@@ -209,7 +212,7 @@ class _DiaryCard extends StatelessWidget {
                             'ko',
                           ).format(entry.entryDate),
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: AppType.sub,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
@@ -221,7 +224,7 @@ class _DiaryCard extends StatelessWidget {
                                 moodLabels[entry.mood] ?? '',
                             ].join(' · '),
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppType.caption,
                               color: AppTheme.textSecondary,
                             ),
                           ),
@@ -230,12 +233,12 @@ class _DiaryCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               Text(
                 entry.content,
                 maxLines: 8,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 16, height: 1.8),
+                style: const TextStyle(fontSize: AppType.body, height: 1.8),
               ),
             ],
           ),

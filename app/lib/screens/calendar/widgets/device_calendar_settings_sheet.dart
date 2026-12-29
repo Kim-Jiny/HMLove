@@ -5,9 +5,11 @@ import 'package:geolocator/geolocator.dart';
 import '../../../core/device_calendar_service.dart';
 import '../../../core/theme.dart';
 import '../../../providers/calendar_provider.dart';
-import '../../../widgets/cute/loader.dart';
 import 'holiday_diagnosis_sheet.dart';
 import '../../../widgets/common/confirm_dialog.dart';
+import '../../../core/design_tokens.dart';
+import '../../../widgets/cute/motion.dart';
+import '../../../widgets/common/skeleton.dart';
 
 // 기기 캘린더 설정 바텀시트
 class DeviceCalendarSettingsSheet extends StatefulWidget {
@@ -112,10 +114,10 @@ class _DeviceCalendarSettingsSheetState
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        left: 24,
-        right: 24,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+        left: AppSpace.xxl,
+        right: AppSpace.xxl,
+        top: AppSpace.lg,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xxl,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -129,17 +131,23 @@ class _DeviceCalendarSettingsSheetState
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.xl),
             const Text(
               '기기 캘린더 연동',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: AppType.title,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             Text(
               '구글/애플 캘린더와 일정을 동기화합니다',
-              style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: AppType.sub,
+                color: AppTheme.textSecondary,
+              ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.xl),
 
             // 공휴일 표시 토글 (기기 캘린더 동기화와 독립)
             SwitchListTile(
@@ -159,7 +167,7 @@ class _DeviceCalendarSettingsSheetState
               ),
               subtitle: const Text(
                 '기기 설정의 공휴일 캘린더를 자동 감지해 표시',
-                style: TextStyle(fontSize: 12),
+                style: TextStyle(fontSize: AppType.caption),
               ),
               secondary: Icon(
                 Icons.flag_outlined,
@@ -173,18 +181,22 @@ class _DeviceCalendarSettingsSheetState
             // 공휴일이 안 보일 때 원인을 사용자가 직접 확인할 수 있는 진단.
             Align(
               alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => _showHolidayDiagnosis(context),
-                icon: const Icon(Icons.help_outline, size: 16),
-                label: const Text(
-                  '공휴일이 안 보이나요?',
-                  style: TextStyle(fontSize: 12),
-                ),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  foregroundColor: AppTheme.textSecondary,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              child: PressScale(
+                child: TextButton.icon(
+                  onPressed: () => _showHolidayDiagnosis(context),
+                  icon: const Icon(Icons.help_outline, size: 16),
+                  label: const Text(
+                    '공휴일이 안 보이나요?',
+                    style: TextStyle(fontSize: AppType.caption),
+                  ),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.sm,
+                    ),
+                    foregroundColor: AppTheme.textSecondary,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                 ),
               ),
             ),
@@ -226,7 +238,7 @@ class _DeviceCalendarSettingsSheetState
               ),
               subtitle: Text(
                 _isEnabled ? '연동 중' : '꺼짐',
-                style: const TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: AppType.caption),
               ),
               secondary: Icon(
                 Icons.calendar_month,
@@ -238,10 +250,10 @@ class _DeviceCalendarSettingsSheetState
 
             // 캘린더 목록
             if (_isEnabled && _isLoading)
-              const Padding(padding: EdgeInsets.all(20), child: CuteLoader()),
+              Skeleton.list(count: 3, scroll: false),
             if (_isEnabled && !_isLoading && _calendars.isNotEmpty) ...[
               const Divider(),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
 
               // 기본 쓰기 캘린더 선택
               if (_writableCalendars.isNotEmpty) ...[
@@ -250,24 +262,27 @@ class _DeviceCalendarSettingsSheetState
                   child: Text(
                     '일정 기록 캘린더',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       fontWeight: FontWeight.w600,
                       color: AppTheme.textSecondary,
                     ),
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpace.xxs),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
                     '앱에서 추가한 일정이 저장될 캘린더',
-                    style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+                    style: TextStyle(
+                      fontSize: AppType.caption,
+                      color: AppTheme.textHint,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -289,7 +304,9 @@ class _DeviceCalendarSettingsSheetState
                               Container(
                                 width: 10,
                                 height: 10,
-                                margin: const EdgeInsets.only(right: 8),
+                                margin: const EdgeInsets.only(
+                                  right: AppSpace.sm,
+                                ),
                                 decoration: BoxDecoration(
                                   color: cal.color != null
                                       ? Color(cal.color!)
@@ -300,7 +317,7 @@ class _DeviceCalendarSettingsSheetState
                               Expanded(
                                 child: Text(
                                   cal.name ?? '(이름 없음)',
-                                  style: const TextStyle(fontSize: 14),
+                                  style: const TextStyle(fontSize: AppType.sub),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -316,7 +333,7 @@ class _DeviceCalendarSettingsSheetState
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
               ],
 
               // 상대방 일정 동기화 토글
@@ -328,11 +345,17 @@ class _DeviceCalendarSettingsSheetState
                 },
                 title: const Text(
                   '상대방 일정도 동기화',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: AppType.sub,
+                  ),
                 ),
                 subtitle: Text(
                   '상대방이 추가한 일정도 기기 캘린더에 저장',
-                  style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.textHint,
+                  ),
                 ),
                 secondary: Icon(
                   Icons.people_outline,
@@ -344,7 +367,7 @@ class _DeviceCalendarSettingsSheetState
                 contentPadding: EdgeInsets.zero,
               ),
               const Divider(),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
 
               // 표시할 캘린더 선택
               Align(
@@ -352,13 +375,13 @@ class _DeviceCalendarSettingsSheetState
                 child: Text(
                   '표시할 캘린더',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppType.sub,
                     fontWeight: FontWeight.w600,
                     color: AppTheme.textSecondary,
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpace.xs),
               ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.of(context).size.height * 0.25,
@@ -387,12 +410,12 @@ class _DeviceCalendarSettingsSheetState
                       },
                       title: Text(
                         cal.name ?? '(이름 없음)',
-                        style: const TextStyle(fontSize: 14),
+                        style: const TextStyle(fontSize: AppType.sub),
                       ),
                       subtitle: cal.accountName != null
                           ? Text(
                               cal.accountName!,
-                              style: const TextStyle(fontSize: 11),
+                              style: const TextStyle(fontSize: AppType.caption),
                             )
                           : null,
                       secondary: Container(
@@ -415,13 +438,13 @@ class _DeviceCalendarSettingsSheetState
             ],
             if (_isEnabled && !_isLoading && _calendars.isEmpty)
               Padding(
-                padding: EdgeInsets.all(20),
+                padding: EdgeInsets.all(AppSpace.xl),
                 child: Text(
                   '사용 가능한 캘린더가 없습니다',
                   style: TextStyle(color: AppTheme.textSecondary),
                 ),
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
           ],
         ),
       ),

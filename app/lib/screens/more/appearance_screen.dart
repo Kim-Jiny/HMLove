@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
 import '../../providers/appearance_provider.dart';
+import '../../core/design_tokens.dart';
 
 /// 두 사람의 색과 밝기를 고른다.
 class AppearanceScreen extends ConsumerWidget {
@@ -22,29 +23,37 @@ class AppearanceScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('화면과 색')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.xl,
+          AppSpace.sm,
+          AppSpace.xl,
+          AppSpace.xxxl,
+        ),
         children: [
           Text(
             '앞의 색이 나, 뒤의 색이 상대예요. 이 기기에만 적용돼요.',
-            style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+            style: TextStyle(
+              fontSize: AppType.sub,
+              color: AppTheme.textSecondary,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           for (final p in AppPalette.all)
             _PaletteTile(
               palette: p,
               selected: p.id == appearance.palette.id,
               onTap: () => notifier.setPalette(p),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           Text(
             '화면 모드',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppType.sub,
               fontWeight: FontWeight.w600,
               color: AppTheme.textSecondary,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           SegmentedButton<ThemeMode>(
             showSelectedIcon: false,
             segments: [
@@ -80,7 +89,7 @@ class _PaletteTile extends StatelessWidget {
       decoration: BoxDecoration(color: c, shape: BoxShape.circle),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpace.sm),
       child: Semantics(
         button: true,
         selected: selected,
@@ -97,7 +106,7 @@ class _PaletteTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpace.lg),
               child: Row(
                 children: [
                   SizedBox(
@@ -110,12 +119,12 @@ class _PaletteTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: AppSpace.lg),
                   Expanded(
                     child: Text(
                       palette.name,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary,
                       ),

@@ -6,6 +6,7 @@ import '../../../core/theme.dart';
 import '../../../widgets/common/pair_mark.dart';
 import '../../../widgets/cute/mood_face.dart';
 import '../../../widgets/cute/motion.dart';
+import '../../../core/design_tokens.dart';
 
 /// 로그인·가입 화면 머리: 표식, 제목, 한 줄 설명.
 class AuthHero extends StatelessWidget {
@@ -36,12 +37,12 @@ class AuthHero extends StatelessWidget {
             letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         Text(
           subtitle,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 14,
+            fontSize: AppType.sub,
             height: 1.5,
             color: AppTheme.textSecondary,
           ),
@@ -67,7 +68,7 @@ class ErrorBanner extends StatelessWidget {
         child: Opacity(opacity: v.clamp(0, 1), child: child),
       ),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpace.md),
         decoration: BoxDecoration(
           color: const Color(0xFFFFEEEE),
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
@@ -75,12 +76,12 @@ class ErrorBanner extends StatelessWidget {
         child: Row(
           children: [
             const MoodFace(moodKey: 'sad', size: 32),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.md),
             Expanded(
               child: Text(
                 message,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                   height: 1.4,
                   fontWeight: FontWeight.w500,
                   color: AppTheme.errorColor,
@@ -123,7 +124,7 @@ class PasswordStrengthBar extends StatelessWidget {
       AppTheme.mint,
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: 8, left: 4),
+      padding: const EdgeInsets.only(top: AppSpace.sm, left: AppSpace.xs),
       child: Row(
         children: [
           for (var i = 0; i < 3; i++) ...[
@@ -137,13 +138,13 @@ class PasswordStrengthBar extends StatelessWidget {
                 ),
               ),
             ),
-            if (i < 2) const SizedBox(width: 4),
+            if (i < 2) const SizedBox(width: AppSpace.xs),
           ],
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.md),
           Text(
             labels[level],
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w600,
               color: colors[level],
             ),
@@ -176,21 +177,23 @@ class AuthPrimaryButton extends StatelessWidget {
         ),
         child: SizedBox(
           height: 54,
-          child: ElevatedButton(
-            onPressed: onPressed,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: loading
-                  ? SizedBox(
-                      key: ValueKey('loading'),
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        color: AppTheme.onPrimary,
-                      ),
-                    )
-                  : Text(label, key: const ValueKey('label')),
+          child: PressScale(
+            child: ElevatedButton(
+              onPressed: onPressed,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: loading
+                    ? SizedBox(
+                        key: ValueKey('loading'),
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: AppTheme.onPrimary,
+                        ),
+                      )
+                    : Text(label, key: const ValueKey('label')),
+              ),
             ),
           ),
         ),

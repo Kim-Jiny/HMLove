@@ -19,6 +19,8 @@ import '../../widgets/common/unsaved_guard.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../widgets/common/state_views.dart';
 import '../../widgets/common/sheet_handle.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
   /// true 면 추억 화면 안에 넣는 모양(제목·더하기 버튼 없이).
@@ -161,10 +163,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
             watch: [contentController],
             child: Padding(
               padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 16,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                left: AppSpace.xl,
+                right: AppSpace.xl,
+                top: AppSpace.lg,
+                bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -177,50 +179,55 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                       const Text(
                         '오늘의 이야기',
                         style: TextStyle(
-                          fontSize: 18,
+                          fontSize: AppType.title,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.3,
                         ),
                       ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          minimumSize: Size.zero,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 22,
-                            vertical: 10,
+                      PressScale(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: Size.zero,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.xxl,
+                              vertical: AppSpace.md,
+                            ),
+                          ),
+                          onPressed: _isUploadingImages
+                              ? null
+                              : () async {
+                                  final text = contentController.text.trim();
+                                  if (text.isEmpty && imageUrls.isEmpty) return;
+
+                                  final success = await ref
+                                      .read(feedProvider.notifier)
+                                      .createFeed(
+                                        content: text,
+                                        imageUrls: imageUrls,
+                                      );
+
+                                  if (!context.mounted) return;
+                                  // 실패하면 쓴 내용을 지키기 위해 창을 닫지 않는다.
+                                  if (success) {
+                                    Navigator.pop(context);
+                                  } else {
+                                    showTopSnackBar(
+                                      context,
+                                      ref.read(feedProvider).error ??
+                                          '피드 작성에 실패했습니다',
+                                      isError: true,
+                                    );
+                                  }
+                                },
+                          child: const Text(
+                            '게시',
+                            style: TextStyle(fontSize: AppType.body),
                           ),
                         ),
-                        onPressed: _isUploadingImages
-                            ? null
-                            : () async {
-                                final text = contentController.text.trim();
-                                if (text.isEmpty && imageUrls.isEmpty) return;
-
-                                final success = await ref
-                                    .read(feedProvider.notifier)
-                                    .createFeed(
-                                      content: text,
-                                      imageUrls: imageUrls,
-                                    );
-
-                                if (!context.mounted) return;
-                                // 실패하면 쓴 내용을 지키기 위해 창을 닫지 않는다.
-                                if (success) {
-                                  Navigator.pop(context);
-                                } else {
-                                  showTopSnackBar(
-                                    context,
-                                    ref.read(feedProvider).error ??
-                                        '피드 작성에 실패했습니다',
-                                    isError: true,
-                                  );
-                                }
-                              },
-                        child: const Text('게시', style: TextStyle(fontSize: 16)),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.lg),
                   // Image previews
                   if (imageUrls.isNotEmpty)
                     SizedBox(
@@ -230,7 +237,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                         itemCount: imageUrls.length,
                         itemBuilder: (context, index) {
                           return Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.only(right: AppSpace.sm),
                             child: Stack(
                               children: [
                                 Container(
@@ -253,7 +260,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                                       () => imageUrls.removeAt(index),
                                     ),
                                     child: Container(
-                                      padding: const EdgeInsets.all(2),
+                                      padding: const EdgeInsets.all(
+                                        AppSpace.xxs,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: AppTheme.cardColor,
                                         shape: BoxShape.circle,
@@ -272,18 +281,18 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                         },
                       ),
                     ),
-                  if (imageUrls.isNotEmpty) const SizedBox(height: 12),
+                  if (imageUrls.isNotEmpty) const SizedBox(height: AppSpace.md),
                   if (_isUploadingImages)
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
+                      padding: EdgeInsets.symmetric(vertical: AppSpace.md),
                       child: Row(
                         children: [
                           CuteLoader(size: 12),
-                          SizedBox(width: 10),
+                          SizedBox(width: AppSpace.md),
                           Text(
                             '사진을 올리는 중이에요',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppType.caption,
                               color: AppTheme.textSecondary,
                             ),
                           ),
@@ -292,8 +301,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                     ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
+                      horizontal: AppSpace.lg,
+                      vertical: AppSpace.xs,
                     ),
                     decoration: BoxDecoration(
                       color: AppTheme.backgroundColor,
@@ -313,7 +322,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.lg),
                   Row(
                     children: [
                       _AttachChip(
@@ -327,7 +336,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                                 setModalState,
                               ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.sm),
                       _AttachChip(
                         icon: Icons.camera_alt_rounded,
                         label: '카메라',
@@ -343,7 +352,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                       Text(
                         '${imageUrls.length}/5',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppType.caption,
                           fontWeight: FontWeight.w700,
                           color: imageUrls.length >= 5
                               ? AppTheme.errorColor
@@ -409,18 +418,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
         toolbarHeight: widget.embedded ? 44 : null,
         automaticallyImplyLeading: !widget.embedded,
         actions: [
-          IconButton(
-            tooltip: _isGridView ? '목록으로 보기' : '모아 보기',
-            icon: Icon(
-              _isGridView ? Icons.view_list : Icons.grid_view_rounded,
-              size: 22,
+          PressScale(
+            child: IconButton(
+              tooltip: _isGridView ? '목록으로 보기' : '모아 보기',
+              icon: Icon(
+                _isGridView ? Icons.view_list : Icons.grid_view_rounded,
+                size: 22,
+              ),
+              onPressed: () => setState(() => _isGridView = !_isGridView),
             ),
-            onPressed: () => setState(() => _isGridView = !_isGridView),
           ),
         ],
       ),
       body: feeds.isEmpty && feedState.isLoading
-          ? const Center(child: CuteLoader())
+          ? _isGridView
+                ? Skeleton.grid()
+                : Skeleton.feed()
           : RefreshIndicator(
               color: AppTheme.primaryColor,
               onRefresh: () async {
@@ -444,10 +457,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
             ),
       floatingActionButton: widget.embedded
           ? null
-          : FloatingActionButton(
-              onPressed: _showCreatePostSheet,
-              backgroundColor: AppTheme.primaryColor,
-              child: Icon(Icons.add, color: AppTheme.onPrimary),
+          : PressScale(
+              child: FloatingActionButton(
+                onPressed: _showCreatePostSheet,
+                backgroundColor: AppTheme.primaryColor,
+                child: Icon(Icons.add, color: AppTheme.onPrimary),
+              ),
             ),
     );
   }
@@ -473,7 +488,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
         if (isLoading)
           const SliverToBoxAdapter(
             child: Center(
-              child: Padding(padding: EdgeInsets.all(16), child: CuteLoader()),
+              child: Padding(
+                padding: EdgeInsets.all(AppSpace.lg),
+                child: CuteLoader(),
+              ),
             ),
           ),
       ],
@@ -486,9 +504,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
       itemCount: feeds.length + (isLoading ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == feeds.length) {
-          return const Center(
-            child: Padding(padding: EdgeInsets.all(16), child: CuteLoader()),
-          );
+          return Skeleton.cards(count: 1, scroll: false);
         }
 
         final feed = feeds[index];
@@ -526,7 +542,10 @@ class _AttachChip extends StatelessWidget {
       child: Bouncy(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: 9,
+          ),
           decoration: BoxDecoration(
             color: AppTheme.primarySoft,
             borderRadius: BorderRadius.circular(20),
@@ -535,11 +554,11 @@ class _AttachChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: 17, color: AppTheme.primaryColor),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpace.sm),
               Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: AppType.sub,
                   fontWeight: FontWeight.w700,
                 ),
               ),

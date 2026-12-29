@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
-import '../../widgets/cute/loader.dart';
 import '../../models/daily_question.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/couple_provider.dart';
 import '../../providers/question_provider.dart';
 import '../../widgets/soft_ui.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class QuestionScreen extends ConsumerStatefulWidget {
   const QuestionScreen({super.key});
@@ -71,16 +73,11 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
           ]);
         },
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.page),
           children: [
             // 오늘의 질문 카드
             if (state.isLoading && state.today == null)
-              const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(32),
-                  child: CuteLoader(),
-                ),
-              )
+              Skeleton.article(scroll: false, inset: false)
             else if (state.today != null)
               _TodayQuestionCard(
                 question: state.today!,
@@ -93,22 +90,25 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
                 onSubmit: _submitAnswer,
               ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
 
             // 히스토리
             const Text(
               '지난 질문',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: AppType.body,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             if (state.history.isEmpty && !state.isHistoryLoading)
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(AppSpace.xxl),
                   child: Text(
                     '아직 지난 질문이 없어요',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                       color: AppTheme.textSecondary,
                     ),
                   ),
@@ -116,7 +116,7 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
               ),
             ...state.history.map(
               (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: AppSpace.sm),
                 child: _HistoryCard(
                   item: item,
                   userId: userId ?? '',
@@ -129,17 +129,17 @@ class _QuestionScreenState extends ConsumerState<QuestionScreen> {
             if (state.hasMore)
               Center(
                 child: state.isHistoryLoading
-                    ? const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: CuteLoader(),
-                      )
-                    : TextButton(
-                        onPressed: () =>
-                            ref.read(questionProvider.notifier).fetchHistory(),
-                        child: const Text('더 보기'),
+                    ? Skeleton.cards(count: 1, scroll: false, inset: false)
+                    : PressScale(
+                        child: TextButton(
+                          onPressed: () => ref
+                              .read(questionProvider.notifier)
+                              .fetchHistory(),
+                          child: const Text('더 보기'),
+                        ),
                       ),
               ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
           ],
         ),
       ),
@@ -166,164 +166,93 @@ class _TodayQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CartoonCard(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 헤더
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppTheme.lavender.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.quiz_outlined,
-                    color: AppTheme.lavender,
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  '오늘의 질문',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-                const Spacer(),
-                Text(
-                  question.date,
-                  style: TextStyle(fontSize: 12, color: AppTheme.textHint),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // 질문 텍스트
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.lavender.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                question.questionText,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  height: 1.5,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 내 답변
-            if (question.myAnswer != null) ...[
-              _AnswerBubble(
-                label: '나의 답변',
-                answer: question.myAnswer!.answer,
-                color: AppTheme.primaryColor,
-              ),
-              const SizedBox(height: 8),
-            ],
-
-            // 파트너 답변
-            if (question.partnerAnswer != null) ...[
-              _AnswerBubble(
-                label: '$partnerName의 답변',
-                answer: question.partnerAnswer!.answer,
-                color: AppTheme.youColor,
-              ),
-            ] else if (question.partnerAnswered) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.youSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.lock_outline,
-                      size: 16,
-                      color: AppTheme.textHint,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '$partnerName이(가) 답변했어요! 둘 다 답변하면 공개됩니다.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppTheme.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ] else if (question.myAnswer != null) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppTheme.lavenderSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  '$partnerName의 답변을 기다리고 있어요...',
-                  style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ],
-
-            // 답변 입력 (아직 미답변일 때)
-            if (question.myAnswer == null) ...[
-              const SizedBox(height: 12),
-              TextField(
-                controller: answerController,
-                maxLength: 500,
-                maxLines: 3,
-                decoration: InputDecoration(
-                  hintText: '답변을 입력하세요',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  counterText: '',
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: isSubmitting ? null : onSubmit,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: isSubmitting
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppTheme.onPrimary,
-                          ),
-                        )
-                      : const Text('답변 제출'),
-                ),
-              ),
-            ],
-          ],
+    final mine = question.myAnswer;
+    final theirs = question.partnerAnswer;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          question.date,
+          style: TextStyle(
+            fontSize: AppType.caption,
+            color: AppTheme.textSecondary,
+          ),
         ),
-      ),
+        const SizedBox(height: AppSpace.sm),
+        Text(
+          question.questionText,
+          style: TextStyle(
+            fontSize: AppType.heading,
+            fontWeight: FontWeight.w700,
+            height: 1.4,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        const SizedBox(height: AppSpace.xxl),
+
+        // 상대 답변: 상대 색
+        if (theirs != null)
+          _AnswerBubble(
+            label: '$partnerName의 답',
+            answer: theirs.answer,
+            color: AppTheme.youSoft,
+          )
+        else if (question.partnerAnswered)
+          _AnswerBubble(
+            label: partnerName,
+            answer: '답을 쓰면 볼 수 있어요',
+            color: AppTheme.youSoft,
+          ),
+        const SizedBox(height: AppSpace.md),
+
+        // 내 답변: 내 색
+        if (mine != null) ...[
+          _AnswerBubble(
+            label: '나의 답',
+            answer: mine.answer,
+            color: AppTheme.primarySoft,
+          ),
+          if (theirs == null && !question.partnerAnswered) ...[
+            const SizedBox(height: AppSpace.md),
+            Text(
+              '$partnerName의 답을 기다리고 있어요',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: AppType.sub,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ],
+        ] else ...[
+          TextField(
+            controller: answerController,
+            maxLength: 500,
+            minLines: 4,
+            maxLines: 8,
+            decoration: InputDecoration(
+              hintText: '내 답',
+              fillColor: AppTheme.primarySoft,
+              counterText: '',
+            ),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          PressScale(
+            child: FilledButton(
+              onPressed: isSubmitting ? null : onSubmit,
+              child: isSubmitting
+                  ? SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppTheme.onPrimary,
+                      ),
+                    )
+                  : const Text('답 남기기'),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -341,31 +270,35 @@ class _AnswerBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: color,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpace.lg),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: AppType.caption,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textPrimary,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
+          const SizedBox(height: AppSpace.xs),
+          Text(
             answer,
-            style: const TextStyle(fontSize: 14, height: 1.4),
+            style: TextStyle(
+              fontSize: AppType.sub,
+              height: 1.5,
+              color: AppTheme.textPrimary,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -385,17 +318,28 @@ class _HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CartoonCard(
       child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.xs,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(
+          AppSpace.lg,
+          0,
+          AppSpace.lg,
+          AppSpace.lg,
+        ),
         title: Text(
           item.questionText,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+          style: const TextStyle(
+            fontSize: AppType.sub,
+            fontWeight: FontWeight.w500,
+          ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
         subtitle: Text(
           item.date,
-          style: TextStyle(fontSize: 11, color: AppTheme.textHint),
+          style: TextStyle(fontSize: AppType.caption, color: AppTheme.textHint),
         ),
         trailing: Icon(
           item.bothAnswered ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -410,7 +354,7 @@ class _HistoryCard extends StatelessWidget {
               color: AppTheme.primaryColor,
             ),
           if (item.myAnswer != null && item.partnerAnswer != null)
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
           if (item.partnerAnswer != null)
             _AnswerBubble(
               label: '$partnerName의 답변',
@@ -419,10 +363,13 @@ class _HistoryCard extends StatelessWidget {
             )
           else if (item.partnerAnswered)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: AppSpace.sm),
               child: Text(
                 '$partnerName이(가) 답변했어요 (아직 미공개)',
-                style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+                style: TextStyle(
+                  fontSize: AppType.sub,
+                  color: AppTheme.textSecondary,
+                ),
               ),
             ),
           if (item.myAnswer == null &&
@@ -430,7 +377,7 @@ class _HistoryCard extends StatelessWidget {
               !item.partnerAnswered)
             Text(
               '답변 없음',
-              style: TextStyle(fontSize: 14, color: AppTheme.textHint),
+              style: TextStyle(fontSize: AppType.sub, color: AppTheme.textHint),
             ),
         ],
       ),

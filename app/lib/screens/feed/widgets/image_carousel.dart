@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
 import '../../chat/full_screen_image_viewer.dart';
+import '../../../core/design_tokens.dart';
 
 // ─── Image Carousel ───
 
@@ -97,7 +98,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 (index) => Container(
                   width: 6,
                   height: 6,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  margin: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: _currentPage == index
@@ -113,7 +114,10 @@ class _ImageCarouselState extends State<ImageCarousel> {
             top: 12,
             right: 12,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.sm,
+                vertical: AppSpace.xs,
+              ),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(12),
@@ -122,7 +126,7 @@ class _ImageCarouselState extends State<ImageCarousel> {
                 '${_currentPage + 1}/${widget.imageUrls.length}',
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 12,
+                  fontSize: AppType.caption,
                   fontWeight: FontWeight.w500,
                 ),
               ),
