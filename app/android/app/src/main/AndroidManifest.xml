@@ -124,6 +124,13 @@
                     android:host="oauth" />
             </intent-filter>
         </activity>
+        <!-- 푸시 알림의 상태바 아이콘과 강조색 -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_woori" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
