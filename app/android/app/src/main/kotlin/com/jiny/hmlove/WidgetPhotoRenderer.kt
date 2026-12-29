@@ -21,7 +21,9 @@ internal fun applyWidgetPhoto(
     views: RemoteViews,
     prefs: SharedPreferences,
     options: Bundle,
-    small: Boolean = false
+    small: Boolean = false,
+    /** 사진이 위젯 일부(머리)만 덮을 때의 높이. 그때는 위쪽 모서리만 둥글게. */
+    headerHeightDp: Int? = null
 ) {
     val path = (if (small) prefs.getString("widgetPhotoSmall", null) else null)
         ?: prefs.getString("widgetPhoto", null) ?: return
@@ -32,7 +34,8 @@ internal fun applyWidgetPhoto(
 
     // 세로 화면 기준 크기. 런처가 알려주지 않으면 4x2 로 본다.
     val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 320
-    val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 160
+    val heightDp = headerHeightDp
+        ?: options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 160
 
     // RemoteViews 로 보낼 수 있는 크기에는 한도가 있어 긴 변을 720px 로 제한한다.
     val scale = minOf(
@@ -60,7 +63,8 @@ internal fun applyWidgetPhoto(
     val canvas = Canvas(output)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     val radius = 24f * scale
-    canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), radius, radius, paint)
+    val bottom = if (headerHeightDp != null) height + radius else height.toFloat()
+    canvas.drawRoundRect(RectF(0f, 0f, width.toFloat(), bottom), radius, radius, paint)
     paint.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN)
     canvas.drawBitmap(
         source,

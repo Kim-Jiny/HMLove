@@ -935,104 +935,100 @@ struct LargeWidgetView: View {
         return data.holidayTitles[Self.holidayKeyFormatter.string(from: date)]
     }
 
+    private var monthNumber: String { "\(calendar.component(.month, from: displayDate))월" }
+    private var yearText: String { "\(calendar.component(.year, from: displayDate))" }
+
     @ViewBuilder
-    private var monthHeader: some View {
+    private var monthNav: some View {
         if #available(iOS 17.0, *) {
-            HStack(spacing: 0) {
-                Button(intent: PrevMonthIntent()) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(theme.primary)
-                        .frame(width: 26, height: 22)
-                        .background(Circle().fill(theme.card).frame(width: 24, height: 24))
-                }
-                .buttonStyle(.plain)
-
-                Spacer(minLength: 6)
-
-                Text(yearMonthText)
-                    .font(.system(size: 14, weight: .heavy, design: .default))
-                    .foregroundColor(theme.textPrimary)
-
-                Spacer(minLength: 6)
-
+            HStack(spacing: 4) {
+                Button(intent: PrevMonthIntent()) { navLabel("chevron.left") }
+                    .buttonStyle(.plain)
+                Spacer()
                 Button(intent: TodayMonthIntent()) {
                     Text("오늘")
-                        .font(.system(size: 10, weight: .heavy, design: .default))
-                        .foregroundColor(theme.primary)
-                        .padding(.horizontal, 8)
-                        .frame(height: 22)
-                        .background(Circle().fill(theme.card).frame(width: 24, height: 24))
-                }
-                .buttonStyle(.plain)
-                .padding(.trailing, 4)
-
-                Button(intent: NextMonthIntent()) {
-                    Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(theme.primary)
-                        .frame(width: 26, height: 22)
-                        .background(Circle().fill(theme.card).frame(width: 24, height: 24))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 3, y: 1)
+                        .frame(width: 34, height: 26)
                 }
                 .buttonStyle(.plain)
+                Button(intent: NextMonthIntent()) { navLabel("chevron.right") }
+                    .buttonStyle(.plain)
             }
-        } else {
-            Text(yearMonthText)
-                .font(.system(size: 14, weight: .heavy, design: .default))
-                .foregroundColor(theme.textPrimary)
         }
+    }
+
+    private func navLabel(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 13, weight: .bold))
+            .foregroundColor(.white)
+            .shadow(color: .black.opacity(0.5), radius: 3, y: 1)
+            .frame(width: 28, height: 26)
+    }
+
+    /// 머리: 배경 사진 위에 월·기념일·일수.
+    private var header: some View {
+        ZStack {
+            PhotoBackground()
+            VStack(spacing: 0) {
+                monthNav
+                    .padding(.horizontal, 8)
+                    .padding(.top, 6)
+                Spacer(minLength: 0)
+                HStack(alignment: .bottom, spacing: 8) {
+                    Text(monthNumber)
+                        .font(.system(size: 34, weight: .bold))
+                        .fixedSize()
+                    VStack(alignment: .leading, spacing: 1) {
+                        if let name = data.nextAnniversaryName,
+                           let daysLeft = data.nextAnniversaryDaysLeft {
+                            Text("\(name)까지 D-\(daysLeft)")
+                        }
+                        Text(yearText)
+                    }
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .padding(.bottom, 5)
+                    Spacer(minLength: 4)
+                    HStack(spacing: 4) {
+                        Image(systemName: "heart.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(WidgetPalette.you)
+                        Text("\(data.daysTogether)일")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundColor(Color(hex: "18171D"))
+                    }
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Color.white))
+                    .shadow(color: .clear, radius: 0)
+                    .padding(.bottom, 3)
+                }
+                .foregroundColor(.white)
+                .padding(.leading, 16)
+                .padding(.trailing, 12)
+                .padding(.bottom, 8)
+            }
+        }
+        .frame(height: 100)
     }
 
     var body: some View {
         calendarContent
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
     }
 
     private var calendarContent: some View {
         VStack(spacing: 0) {
-            // Top bar: couple name + D-Day
-            HStack {
-                HStack(spacing: 4) {
-                    Circle().fill(WidgetPalette.me).frame(width: 7, height: 7)
-                    Text(data.displayMyName)
-                    Circle().fill(WidgetPalette.you).frame(width: 7, height: 7)
-                        .padding(.leading, 4)
-                    Text(data.displayPartnerName)
-                }
-                .font(.system(size: 12, weight: .bold))
-                .foregroundColor(theme.textPrimary)
-                .lineLimit(1)
-                Spacer()
-                if let name = data.nextAnniversaryName,
-                   let daysLeft = data.nextAnniversaryDaysLeft {
-                    Text("\(name) D-\(daysLeft)")
-                        .font(.system(size: 10, weight: .semibold, design: .default))
-                        .foregroundColor(theme.textSecondary)
-                        .padding(.trailing, 4)
-                }
-                Text("\(data.daysTogether)일")
-                    .font(.system(size: 12, weight: .heavy, design: .default))
-                    .foregroundColor(theme.textPrimary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(Capsule().fill(theme.card))
-            }
-            .padding(.horizontal, 14)
-            .padding(.top, 13)
-            .padding(.bottom, 4)
-
-            // Month header with prev / title / today / next navigation
-            monthHeader
-                .padding(.horizontal, 10)
-                .padding(.bottom, 3)
+            header
+                .padding(.bottom, 6)
 
             // Weekday headers
             HStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { index in
                     Text(weekdaySymbols[index])
                         .font(.system(size: 11, weight: .bold, design: .default))
-                        .foregroundColor(index == 0 ? theme.primary : theme.textSecondary)
+                        .foregroundColor(index == 0 ? WidgetPalette.you : theme.textSecondary)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -1042,7 +1038,8 @@ struct LargeWidgetView: View {
             // Calendar grid 6x7
             let days = calendarDays
             VStack(spacing: 0) {
-                ForEach(0..<6, id: \.self) { row in
+                // 다음 달만 있는 여섯째 주는 그리지 않는다.
+                ForEach(0..<(days.count > 35 && days[35].isCurrentMonth ? 6 : 5), id: \.self) { row in
                     HStack(spacing: 0) {
                         ForEach(0..<7, id: \.self) { col in
                             let index = row * 7 + col
@@ -1057,16 +1054,15 @@ struct LargeWidgetView: View {
                                     ZStack {
                                         if today {
                                             Circle()
-                                                .fill(theme.textPrimary)
-                                                .frame(width: 16, height: 16)
+                                                .strokeBorder(theme.textPrimary, lineWidth: 1.5)
+                                                .frame(width: 20, height: 20)
                                         }
                                         Text("\(dayItem.day)")
                                             .font(.system(size: 10, weight: (today || holiday) ? .heavy : .medium, design: .default))
                                             .foregroundColor(
-                                                today ? theme.background :
-                                                !dayItem.isCurrentMonth ? theme.textSecondary.opacity(0.55) :
+                                                                                                !dayItem.isCurrentMonth ? theme.textSecondary.opacity(0.55) :
                                                 holiday ? WidgetPalette.holiday :
-                                                col == 0 ? theme.primary :
+                                                col == 0 ? WidgetPalette.you :
                                                 theme.textPrimary
                                             )
                                     }
@@ -1086,14 +1082,14 @@ struct LargeWidgetView: View {
                                     ForEach(Array(dayEvents.enumerated()), id: \.offset) { _, event in
                                         Text(event.title)
                                             .font(.system(size: 6, weight: .bold))
-                                            .foregroundColor(theme.textPrimary)
+                                            .foregroundColor(WidgetPalette.onPrimary)
                                             .lineLimit(1)
                                             .truncationMode(.tail)
                                             .padding(.horizontal, 1)
                                             .frame(maxWidth: .infinity, minHeight: 8, maxHeight: 8)
                                             .background(
                                                 RoundedRectangle(cornerRadius: 2.5, style: .continuous)
-                                                    .fill(event.tint.opacity(0.22))
+                                                    .fill(event.tint)
                                             )
                                             .clipped()
                                     }

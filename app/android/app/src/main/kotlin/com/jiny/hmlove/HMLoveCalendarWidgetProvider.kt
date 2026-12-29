@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -126,21 +127,8 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
 
     private fun applyStyle(views: RemoteViews, style: WidgetStyle) {
         style.card(views)
-        style.circle(views, R.id.cal_dot_me, style.me)
-        style.circle(views, R.id.cal_dot_you, style.you)
-        style.text(views, R.id.cal_couple_names, style.textPrimary)
-        style.text(views, R.id.cal_partner_name, style.textPrimary)
-        style.text(views, R.id.cal_dday_info, style.textSecondary)
-        style.text(views, R.id.cal_month_title, style.textPrimary)
 
-        for (id in intArrayOf(R.id.cal_prev_month, R.id.cal_today_month, R.id.cal_next_month)) {
-            style.text(views, id, style.primary)
-            style.backgroundTint(views, id, style.card)
-        }
-        style.text(views, R.id.cal_settings_btn, style.textSecondary)
-        style.backgroundTint(views, R.id.cal_settings_btn, style.card)
-
-        style.text(views, R.id.cal_weekday_sun, style.primary)
+        style.text(views, R.id.cal_weekday_sun, style.you)
         for (id in intArrayOf(
             R.id.cal_weekday_mon, R.id.cal_weekday_tue, R.id.cal_weekday_wed,
             R.id.cal_weekday_thu, R.id.cal_weekday_fri, R.id.cal_weekday_sat
@@ -463,9 +451,14 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
 
                 val style = WidgetStyle(context, prefs)
                 applyStyle(views, style)
+                runCatching {
+                    applyWidgetPhoto(
+                        context, views, prefs,
+                        appWidgetManager.getAppWidgetOptions(appWidgetId),
+                        headerHeightDp = 100
+                    )
+                }
 
-                val myName = prefs.getString("myName", "나") ?: "나"
-                val partnerName = prefs.getString("partnerName", "상대방") ?: "상대방"
                 val startDate = prefs.getString("startDate", "") ?: ""
 
                 // Calculate D-Day
@@ -478,14 +471,16 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
 
                 val anniversary = if (parsed != null) calcNextAnniversary(parsed) else null
 
-                views.setTextViewText(R.id.cal_couple_names, myName)
-                views.setTextViewText(R.id.cal_partner_name, partnerName)
-
-                var ddayText = "${daysTogether}일"
-                if (anniversary != null) {
-                    ddayText += " · ${anniversary.first} D-${anniversary.second}"
-                }
-                views.setTextViewText(R.id.cal_dday_info, ddayText)
+                val daysPill = android.text.SpannableString("♥ ${daysTogether}일")
+                daysPill.setSpan(
+                    android.text.style.ForegroundColorSpan(style.you.light),
+                    0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                views.setTextViewText(R.id.cal_days_pill, daysPill)
+                views.setTextViewText(
+                    R.id.cal_dday_info,
+                    if (anniversary != null) "${anniversary.first}까지 D-${anniversary.second}" else ""
+                )
 
                 // Determine display month.
                 // Widget owns its own month state via prev/next/today buttons.
@@ -502,7 +497,8 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                     currentMonth
                 }
 
-                views.setTextViewText(R.id.cal_month_title, "${displayMonth.year}년 ${displayMonth.monthValue}월")
+                views.setTextViewText(R.id.cal_month_title, "${displayMonth.monthValue}월")
+                views.setTextViewText(R.id.cal_year, "${displayMonth.year}")
 
                 // Parse calendar events for the displayed month.
                 // Prefer per-month cache; fall back to the generic blob (legacy).
@@ -581,6 +577,12 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                     views.removeAllViews(rowId)
                 }
 
+                // 다음 달만 있는 여섯째 주는 숨긴다.
+                views.setViewVisibility(
+                    R.id.cal_row_5,
+                    if (firstWeekday + daysInMonth > 35) View.VISIBLE else View.GONE
+                )
+
                 for (cellIndex in 0 until 42) {
                     val row = cellIndex / 7
                     val col = cellIndex % 7
@@ -631,18 +633,16 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                     if (isToday) {
                         cellView.setInt(R.id.cell_day, "setBackgroundResource", R.drawable.widget_calendar_today_bg)
                         style.backgroundTint(cellView, R.id.cell_day, style.textPrimary)
-                        style.text(cellView, R.id.cell_day, style.background)
-                    } else {
-                        style.text(
-                            cellView, R.id.cell_day,
-                            when {
-                                !isCurrentMonth -> style.textSecondary.alpha(130)
-                                isHoliday -> style.holiday
-                                col == 0 -> style.primary
-                                else -> style.textPrimary
-                            }
-                        )
                     }
+                    style.text(
+                        cellView, R.id.cell_day,
+                        when {
+                            !isCurrentMonth -> style.textSecondary.alpha(130)
+                            isHoliday -> style.holiday
+                            col == 0 -> style.you
+                            else -> style.textPrimary
+                        }
+                    )
 
                     // 휴일명을 가장 위에 (배경 없는 빨간 텍스트)
                     if (holidayTitle != null) {
@@ -669,8 +669,8 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                                     .getOrDefault(style.me.light)
                                     .let { Tone(it, it) }
                             }
-                            style.text(barView, R.id.event_bar_text, style.textPrimary)
-                            style.backgroundTint(barView, R.id.event_bar_text, tint.alpha(56))
+                            style.text(barView, R.id.event_bar_text, style.onPrimary)
+                            style.backgroundTint(barView, R.id.event_bar_text, tint)
                             cellView.addView(R.id.cell_events_container, barView)
                         }
                     }
