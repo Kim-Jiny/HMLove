@@ -610,7 +610,7 @@ class _AnniversaryMilestoneSelector extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
-                    color: isSelected ? AppTheme.ink : AppTheme.borderColor,
+                    color: Colors.transparent,
                     width: isSelected ? 1.3 : 1,
                   ),
                 ),
@@ -695,7 +695,7 @@ class _AnniversaryRemindDaysSelector extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
-                    color: isSelected ? AppTheme.ink : AppTheme.borderColor,
+                    color: Colors.transparent,
                     width: isSelected ? 1.3 : 1,
                   ),
                 ),
@@ -733,10 +733,7 @@ class _SubToggle extends StatelessWidget {
         decoration: BoxDecoration(
           color: value ? AppTheme.primarySoft : AppTheme.cardColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: value ? AppTheme.ink : AppTheme.borderColor,
-            width: value ? 1.3 : 1,
-          ),
+          border: Border.all(color: Colors.transparent, width: value ? 1.3 : 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

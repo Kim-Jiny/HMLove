@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../cute/mood_face.dart';
+import 'pair_mark.dart';
 
 /// 목록이 비었을 때의 공통 화면: 그림 + 한 줄 제목 + 설명.
 ///
@@ -35,15 +36,7 @@ class EmptyState extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ExcludeSemantics(
-                    child:
-                        art ??
-                        const MoodFace(
-                          moodKey: 'peaceful',
-                          size: 72,
-                          pop: true,
-                        ),
-                  ),
+                  ExcludeSemantics(child: art ?? const PairMark(size: 56)),
                   const SizedBox(height: 16),
                   Text(
                     title,

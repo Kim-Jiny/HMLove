@@ -86,6 +86,19 @@ class AppTheme {
   static Color get warningColor =>
       isDark ? const Color(0xFFF5C35A) : const Color(0xFFC98A0B);
 
+  /// 게임 칸처럼 서로 구분돼야 하는 색. 흰 글자를 올릴 수 있는 진하기이며
+  /// 고른 색 조합과 무관하다.
+  static const List<Color> series = [
+    Color(0xFF3D5FD9),
+    Color(0xFFD93F5C),
+    Color(0xFF167A5C),
+    Color(0xFFA8620F),
+    Color(0xFF7B4DB0),
+    Color(0xFF0E7490),
+    Color(0xFFB8356B),
+    Color(0xFF55534F),
+  ];
+
   // Radius - 새 화면은 이 값만 쓴다(8·12·16·20·24).
   static const double radiusXs = 8;
   static const double radiusSm = 12;

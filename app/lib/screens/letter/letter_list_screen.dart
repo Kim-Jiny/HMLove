@@ -9,7 +9,6 @@ import '../../providers/letter_provider.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/common/state_views.dart';
-import '../../widgets/cute/sticker.dart';
 
 class LetterListScreen extends ConsumerStatefulWidget {
   /// true 면 추억 화면 안에 넣는 모양(제목 없이 탭만).
@@ -199,11 +198,7 @@ class _LetterListTab extends StatelessWidget {
       return RefreshIndicator(
         color: AppTheme.primaryColor,
         onRefresh: onRefresh,
-        child: EmptyState(
-          art: const Sticker(StickerKind.gift, size: 72),
-          title: emptyMessage,
-          message: emptySubMessage,
-        ),
+        child: EmptyState(title: emptyMessage, message: emptySubMessage),
       );
     }
 

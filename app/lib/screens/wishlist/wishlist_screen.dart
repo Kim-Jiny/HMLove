@@ -108,7 +108,6 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                 ? const Center(child: CuteLoader())
                 : items.isEmpty
                 ? const EmptyState(
-                    art: Sticker(StickerKind.heart, size: 72),
                     title: '아직 위시가 없어요',
                     message: '함께 하고 싶은 것들을 추가해 보세요!',
                   )

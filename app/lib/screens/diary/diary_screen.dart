@@ -10,7 +10,6 @@ import '../../providers/diary_provider.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
-import '../../widgets/cute/sticker.dart';
 import '../../widgets/soft_ui.dart';
 import 'diary_write_screen.dart';
 import '../../widgets/common/state_views.dart';
@@ -152,11 +151,7 @@ class _DiaryList extends ConsumerWidget {
                     onRetry: () =>
                         ref.read(diaryProvider.notifier).fetch(scope),
                   )
-                : EmptyState(
-                    art: const Sticker(StickerKind.heart, size: 64),
-                    title: _emptyTitle,
-                    message: _emptyText,
-                  ))
+                : EmptyState(title: _emptyTitle, message: _emptyText))
           : ListView.builder(
               padding: const EdgeInsets.fromLTRB(0, 8, 0, 96),
               itemCount: entries.length,

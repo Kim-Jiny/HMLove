@@ -34,12 +34,13 @@ class DoodleCanvasScreen extends ConsumerStatefulWidget {
 }
 
 class _DoodleCanvasScreenState extends ConsumerState<DoodleCanvasScreen> {
-  static final _palette = <Color>[
+  // 그림에 남는 색이라 화면 테마를 따라가지 않는다.
+  static const _palette = <Color>[
     Color(0xFF333333),
-    AppTheme.primaryColor,
-    AppTheme.errorColor,
-    AppTheme.sky,
-    AppTheme.butter,
+    Color(0xFF3D5FD9),
+    Color(0xFFD93F5C),
+    Color(0xFF2E9E6B),
+    Color(0xFFE0A100),
   ];
 
   static const _widths = <double>[3.0, 6.0, 12.0];

@@ -329,16 +329,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
     );
   }
 
-  static final _ladderColors = [
-    AppTheme.primaryColor,
-    AppTheme.sky,
-    AppTheme.mint,
-    AppTheme.peach,
-    AppTheme.lavender,
-    AppTheme.mint,
-    AppTheme.peach,
-    Color(0xFF607D8B),
-  ];
+  static const _ladderColors = AppTheme.series;
 
   Widget _buildLadder() {
     return Column(

@@ -29,16 +29,7 @@ class _RouletteScreenState extends State<RouletteScreen>
   int _resultIndex = 0;
   List<String> _spinOptions = []; // spin 시점의 옵션 스냅샷
 
-  static final _colors = [
-    AppTheme.primaryColor,
-    AppTheme.lavender,
-    AppTheme.lavender,
-    AppTheme.sky,
-    AppTheme.mint,
-    AppTheme.mint,
-    AppTheme.peach,
-    AppTheme.peach,
-  ];
+  static const _colors = AppTheme.series;
 
   @override
   void initState() {

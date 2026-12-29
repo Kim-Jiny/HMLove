@@ -6,7 +6,7 @@ import 'router.dart';
 import 'theme.dart';
 
 /// 알림 타입별 아이콘/색상 매핑
-final _typeConfig = <String, ({IconData icon, Color color})>{
+Map<String, ({IconData icon, Color color})> get _typeConfig => {
   'chat': (icon: Icons.chat_bubble, color: AppTheme.sky),
   'feed': (icon: Icons.photo, color: AppTheme.mint),
   'feed_like': (icon: Icons.favorite, color: AppTheme.primaryColor),

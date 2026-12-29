@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme.dart';
+import '../../widgets/common/pair_mark.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/couple_provider.dart';
@@ -179,21 +180,7 @@ class _CoupleConnectScreenState extends ConsumerState<CoupleConnectScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Center(
-                child: Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primarySoft,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.favorite_rounded,
-                    size: 44,
-                    color: AppTheme.primaryColor,
-                  ),
-                ),
-              ),
+              Center(child: const PairMark(size: 72)),
               const SizedBox(height: 24),
               const Text(
                 '사랑하는 사람과\n연결하세요',
