@@ -214,14 +214,15 @@ class PushNotificationService {
         GoRouter.of(context).go('/calendar');
         break;
       case 'notice':
-        GoRouter.of(context).go('/more');
+        GoRouter.of(context).push('/more');
         break;
       case 'inquiry':
-        GoRouter.of(context).go('/more');
+        GoRouter.of(context).push('/more');
         break;
       case 'couple_left':
         onCoupleLeft?.call();
-        GoRouter.of(context).go('/more');
+        GoRouter.of(context).go('/home');
+        GoRouter.of(context).push('/more');
         return;
       default:
         GoRouter.of(context).go('/home');

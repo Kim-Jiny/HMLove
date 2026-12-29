@@ -4,18 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
+import '../../widgets/common/sheet_row.dart';
 import '../../core/top_snackbar.dart';
 import '../../widgets/banner_ad_widget.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/couple_provider.dart';
 import '../../providers/inquiry_provider.dart';
-import '../../providers/letter_provider.dart';
 import '../couple/invite_code_dialog.dart';
 import '../../widgets/cute/profile_avatar.dart';
 import '../../widgets/soft_ui.dart';
-import '../../widgets/cute/sticker.dart';
-import '../../widgets/cute/mood_face.dart';
-import '../../widgets/cute/motion.dart';
 import 'inquiry_screen.dart';
 import 'notification_settings_screen.dart';
 import 'privacy_policy_screen.dart';
@@ -145,13 +142,12 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
   Widget build(BuildContext context) {
     final user = ref.watch(currentUserProvider);
     final coupleState = ref.watch(coupleProvider);
-    final unreadLetters = ref.watch(unreadLettersCountProvider);
     final unreadInquiries = ref.watch(unreadInquiryCountProvider);
     final partner = coupleState.couple?.getPartner(user?.id ?? '');
     final isSolo = ref.watch(isSoloProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('더보기')),
+      appBar: AppBar(title: const Text('우리')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -328,93 +324,35 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
               const SizedBox(height: 16),
             ],
 
-            // 기능 그리드 (하는 일별로 묶음)
-            const SectionTitle(title: '기록'),
-            _FeatureGrid(
-              children: [
-                _GridTile(
-                  label: '일기',
-                  background: AppTheme.mintSoft,
-                  icon: Icon(
-                    Icons.menu_book_rounded,
-                    color: AppTheme.mint,
-                    size: 30,
+            const SectionTitle(title: '가끔 쓰는 것'),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  SheetRow(
+                    icon: Icons.auto_awesome_outlined,
+                    title: '오늘의 운세',
+                    onTap: () => context.push('/fortune'),
                   ),
-                  onTap: () => context.push('/diary'),
-                ),
-                _GridTile(
-                  label: '편지함',
-                  background: AppTheme.lavenderSoft,
-                  badge: unreadLetters,
-                  icon: const Sticker(StickerKind.gift, size: 34),
-                  onTap: () => context.push('/letter'),
-                ),
-                _GridTile(
-                  label: '다툼 기록',
-                  background: AppTheme.mintSoft,
-                  icon: const MoodFace(moodKey: 'angry', size: 38),
-                  onTap: () => context.push('/fight'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const SectionTitle(title: '함께 놀기'),
-            _FeatureGrid(
-              children: [
-                _GridTile(
-                  label: '오늘의 질문',
-                  background: AppTheme.skySoft,
-                  icon: Icon(Icons.quiz_rounded, color: AppTheme.sky, size: 30),
-                  onTap: () => context.push('/question'),
-                ),
-                _GridTile(
-                  label: '오늘의 운세',
-                  background: AppTheme.butterSoft,
-                  icon: const Sticker(StickerKind.sparkle, size: 34),
-                  onTap: () => context.push('/fortune'),
-                ),
-                if (!isSolo)
-                  _GridTile(
-                    label: '그림 보내기',
-                    background: AppTheme.mintSoft,
-                    icon: Icon(
-                      Icons.brush_rounded,
-                      color: AppTheme.mint,
-                      size: 30,
+                  SheetRow(
+                    icon: Icons.forum_outlined,
+                    title: '다툼 기록',
+                    onTap: () => context.push('/fight'),
+                  ),
+                  SheetRow(
+                    icon: Icons.question_mark_rounded,
+                    title: '지난 질문',
+                    onTap: () => context.push('/question'),
+                  ),
+                  if (!isSolo)
+                    SheetRow(
+                      icon: Icons.brush_outlined,
+                      title: '그림 보관함',
+                      onTap: () => context.go('/doodle'),
                     ),
-                    onTap: () => context.push('/doodle'),
-                  ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            const SectionTitle(title: '추억과 계획'),
-            _FeatureGrid(
-              children: [
-                _GridTile(
-                  label: '기념일',
-                  background: AppTheme.primarySoft,
-                  icon: Icon(
-                    Icons.celebration_rounded,
-                    color: AppTheme.primaryColor,
-                    size: 30,
-                  ),
-                  onTap: () => context.push('/anniversary'),
-                ),
-                _GridTile(
-                  label: '위시리스트',
-                  background: AppTheme.peachSoft,
-                  icon: const Sticker(StickerKind.heart, size: 32),
-                  onTap: () => context.push('/wishlist'),
-                ),
-                _GridTile(
-                  label: '포토맵',
-                  background: AppTheme.primarySoft,
-                  icon: const Sticker(StickerKind.pin, size: 32),
-                  onTap: () => context.push('/photo-map'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
             const SizedBox(height: 8),
 
             // Banner Ad
@@ -614,80 +552,6 @@ class _RelationChip extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// 더보기 그리드 한 칸: 스티커 아이콘 + 이름.
-class _GridTile extends StatelessWidget {
-  final String label;
-  final Widget icon;
-  final Color background;
-  final int badge;
-  final VoidCallback onTap;
-
-  const _GridTile({
-    required this.label,
-    required this.icon,
-    required this.background,
-    required this.onTap,
-    this.badge = 0,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Bouncy(
-      onTap: onTap,
-      pressedScale: 0.92,
-      child: Container(
-        decoration: AppTheme.cardDecoration(),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Badge(
-              isLabelVisible: badge > 0,
-              label: Text(badge > 9 ? '9+' : '$badge'),
-              backgroundColor: AppTheme.primaryColor,
-              child: Container(
-                width: 54,
-                height: 54,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: background,
-                  shape: BoxShape.circle,
-                ),
-                child: icon,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 3칸짜리 기능 타일 묶음.
-class _FeatureGrid extends StatelessWidget {
-  final List<Widget> children;
-  const _FeatureGrid({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 3,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 14,
-      crossAxisSpacing: 14,
-      childAspectRatio: 0.92,
-      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-      children: children,
     );
   }
 }

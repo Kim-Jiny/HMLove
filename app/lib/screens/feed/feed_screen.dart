@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../widgets/cute/motion.dart';
 import '../../core/top_snackbar.dart';
 import '../../widgets/cute/loader.dart';
+import '../../providers/compose_provider.dart';
 import '../../providers/feed_provider.dart';
 import 'widgets/comments_screen.dart';
 import 'widgets/feed_card.dart';
@@ -20,7 +21,10 @@ import '../../widgets/common/state_views.dart';
 import '../../widgets/common/sheet_handle.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
-  const FeedScreen({super.key});
+  /// true 면 추억 화면 안에 넣는 모양(제목·더하기 버튼 없이).
+  final bool embedded;
+
+  const FeedScreen({super.key, this.embedded = false});
 
   @override
   ConsumerState<FeedScreen> createState() => _FeedScreenState();
@@ -389,9 +393,21 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     final feedState = ref.watch(feedProvider);
     final feeds = feedState.feeds;
 
+    if (ref.watch(composeProvider) == ComposeRequest.post) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || ref.read(composeProvider) != ComposeRequest.post) {
+          return;
+        }
+        ref.read(composeProvider.notifier).clear();
+        _showCreatePostSheet();
+      });
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('피드'),
+        title: widget.embedded ? null : const Text('피드'),
+        toolbarHeight: widget.embedded ? 44 : null,
+        automaticallyImplyLeading: !widget.embedded,
         actions: [
           IconButton(
             tooltip: _isGridView ? '목록으로 보기' : '모아 보기',
@@ -426,11 +442,13 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
                       message: '첫 번째 이야기를 공유해 보세요!',
                     ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showCreatePostSheet,
-        backgroundColor: AppTheme.primaryColor,
-        child: Icon(Icons.add, color: AppTheme.onPrimary),
-      ),
+      floatingActionButton: widget.embedded
+          ? null
+          : FloatingActionButton(
+              onPressed: _showCreatePostSheet,
+              backgroundColor: AppTheme.primaryColor,
+              child: Icon(Icons.add, color: AppTheme.onPrimary),
+            ),
     );
   }
 

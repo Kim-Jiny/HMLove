@@ -12,7 +12,10 @@ import '../../widgets/common/state_views.dart';
 import '../../widgets/cute/sticker.dart';
 
 class LetterListScreen extends ConsumerStatefulWidget {
-  const LetterListScreen({super.key});
+  /// true 면 추억 화면 안에 넣는 모양(제목 없이 탭만).
+  final bool embedded;
+
+  const LetterListScreen({super.key, this.embedded = false});
 
   @override
   ConsumerState<LetterListScreen> createState() => _LetterListScreenState();
@@ -55,7 +58,9 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('편지함'),
+        title: widget.embedded ? null : const Text('편지함'),
+        toolbarHeight: widget.embedded ? 0 : null,
+        automaticallyImplyLeading: !widget.embedded,
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: AppTheme.primaryColor,
@@ -161,12 +166,14 @@ class _LetterListScreenState extends ConsumerState<LetterListScreen>
                 ),
               ],
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          context.push('/letter/write');
-        },
-        child: const Icon(Icons.edit),
-      ),
+      floatingActionButton: widget.embedded
+          ? null
+          : FloatingActionButton(
+              onPressed: () {
+                context.push('/letter/write');
+              },
+              child: const Icon(Icons.edit),
+            ),
     );
   }
 }

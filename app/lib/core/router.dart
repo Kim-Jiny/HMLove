@@ -14,7 +14,7 @@ import '../screens/main_shell.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/calendar/calendar_screen.dart';
-import '../screens/feed/feed_screen.dart';
+import '../screens/memories/memories_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/photo/photo_map_screen.dart';
 import '../providers/fight_provider.dart';
@@ -44,7 +44,6 @@ final shellBranchKeys = <int, GlobalKey<NavigatorState>>{
   1: GlobalKey<NavigatorState>(debugLabel: 'chat'),
   2: GlobalKey<NavigatorState>(debugLabel: 'calendar'),
   3: GlobalKey<NavigatorState>(debugLabel: 'feed'),
-  4: GlobalKey<NavigatorState>(debugLabel: 'more'),
 };
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -93,7 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           'doodle' => '/doodle',
           'home' => '/home',
           'feed' => '/feed',
-          'more' => '/more',
+          'more' => '/home',
           'chat' => '/chat',
           'letter' => '/letter',
           'question' => '/question',
@@ -269,6 +268,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const QuestionScreen(),
       ),
 
+      // 우리 (설정). 탭이 아니라 오늘 화면의 내 얼굴에서 연다.
+      GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
+
       // Main Shell with bottom navigation
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -318,16 +320,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/feed',
-                builder: (context, state) => const FeedScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            navigatorKey: shellBranchKeys[4]!,
-            routes: [
-              GoRoute(
-                path: '/more',
-                builder: (context, state) => const MoreScreen(),
+                builder: (context, state) => const MemoriesScreen(),
               ),
             ],
           ),

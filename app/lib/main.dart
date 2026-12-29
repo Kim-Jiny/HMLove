@@ -298,7 +298,7 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
       case 'feed':
         return '/feed';
       case 'more':
-        return '/more';
+        return '/home';
       case 'chat':
         return '/chat';
       case 'letter':

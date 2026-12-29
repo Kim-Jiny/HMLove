@@ -14,6 +14,11 @@ import 'package:hive/hive.dart';
 import 'package:hmlove/core/api_client.dart';
 import 'package:hmlove/core/constants.dart';
 import 'package:hmlove/core/theme.dart';
+import 'package:hmlove/providers/compose_provider.dart';
+import 'package:hmlove/screens/auth/login_screen.dart';
+import 'package:hmlove/widgets/common/pair_mark.dart';
+import 'package:hmlove/screens/add_sheet.dart';
+import 'package:hmlove/screens/memories/memories_screen.dart';
 import 'package:hmlove/widgets/cute/mood_face.dart';
 import 'package:hmlove/screens/more/appearance_screen.dart';
 import 'package:hmlove/providers/auth_provider.dart';
@@ -50,8 +55,25 @@ class _FakeServer implements HttpClientAdapter {
               'createdAt': '2024-03-14T00:00:00.000',
               'updatedAt': '2024-03-14T00:00:00.000',
             },
+            'question': {
+              'id': 'q1',
+              'questionText': '상대가 개그맨이 된다면?',
+              'date': '2026-12-29',
+              'partnerAnswer': {'answered': true},
+              'bothAnswered': false,
+              'canReveal': false,
+            },
+            'missions': {
+              'daily': {
+                'id': 'm1',
+                'type': 'DAILY',
+                'title': '서로 칭찬 한 가지 하기',
+                'description': '',
+                'date': '2026-12-29',
+              },
+            },
           }
-        : <String, dynamic>{};
+        : _sample[options.path] ?? <String, dynamic>{};
     return ResponseBody.fromString(
       jsonEncode(body),
       isWrite ? 500 : 200,
@@ -73,6 +95,38 @@ Map<String, dynamic> _user(String id, String name) => {
   'isCoupleComplete': true,
   'createdAt': '2024-03-14T00:00:00.000',
   'updatedAt': '2024-03-14T00:00:00.000',
+};
+
+final _sample = <String, Map<String, dynamic>>{
+  '/diary': {
+    'entries': [
+      {
+        'id': 'd1',
+        'authorId': 'me',
+        'author': {'nickname': '지니'},
+        'kind': 'SHARED',
+        'entryDate': '2026-12-28T12:00:00.000',
+        'mood': 'peaceful',
+        'content': '오늘은 아무 일도 없었는데도 네 얼굴을 보니까 다 괜찮아졌어.',
+      },
+    ],
+  },
+  '/letter': {
+    'letters': [
+      {
+        'id': 'l1',
+        'title': '올해도 고마웠어',
+        'deliveryDate': '2026-12-27T09:00:00.000',
+        'status': 'DELIVERED',
+        'writerId': 'you',
+        'writerNickname': '하루',
+        'receiverId': 'me',
+        'coupleId': 'c1',
+        'createdAt': '2026-12-20T00:00:00.000',
+        'updatedAt': '2026-12-20T00:00:00.000',
+      },
+    ],
+  },
 };
 
 final _shot = GlobalKey();
@@ -158,6 +212,27 @@ Future<void> _loadFont(String family, List<String> paths) async {
     );
   }
   await loader.load();
+}
+
+class _AddHost extends ConsumerWidget {
+  const _AddHost();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    bottomNavigationBar: CuteNavBar(
+      selectedBranch: 0,
+      onSelect: (_) {},
+      onAdd: () => showAddSheet(context, ref, goBranch: (_) {}),
+      entries: const [
+        NavEntry(
+          branch: 0,
+          label: '오늘',
+          icon: Icons.home_outlined,
+          activeIcon: Icons.home,
+        ),
+      ],
+    ),
+  );
 }
 
 class _Faces extends StatelessWidget {
@@ -308,27 +383,67 @@ void main() {
   });
 
   group('화면 구성', () {
-    testWidgets('홈: 일기 바로가기와 콕 보내기 안내가 있다', (tester) async {
+    testWidgets('오늘: 함께한 날과 콕 보내기, 기다리는 것', (tester) async {
       _phone(tester);
       await tester.pumpWidget(_app(const HomeScreen()));
       await _settle(tester);
 
-      expect(find.text('일기'), findsOneWidget);
-      expect(find.text('콕 보내기'), findsOneWidget);
-      expect(find.text('위시리스트'), findsNothing);
+      expect(find.text('보고 싶어 보내기'), findsOneWidget);
+      expect(find.text('나를 기다리는 것'), findsOneWidget);
+      expect(find.text('답하기'), findsOneWidget);
+      expect(find.text('완료'), findsOneWidget);
       await _capture(tester, 'home');
     });
 
-    testWidgets('더보기: 묶음별 메뉴와 계정 관리', (tester) async {
-      _phone(tester, size: const Size(393, 1300));
+    testWidgets('우리: 가끔 쓰는 것과 계정 관리', (tester) async {
+      _phone(tester, size: const Size(393, 1100));
       await tester.pumpWidget(_app(const MoreScreen()));
       await _settle(tester);
 
-      for (final title in ['기록', '함께 놀기', '추억과 계획', '계정 관리']) {
+      for (final title in ['가끔 쓰는 것', '다툼 기록', '화면과 색', '계정 관리']) {
         expect(find.text(title), findsOneWidget);
       }
       expect(find.text('회원탈퇴'), findsNothing);
       await _capture(tester, 'more');
+    });
+
+    testWidgets('추억: 네 가지 탭', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_app(const MemoriesScreen()));
+      await _settle(tester);
+
+      for (final title in ['전체', '사진', '일기', '편지']) {
+        expect(find.text(title), findsOneWidget);
+      }
+      await _capture(tester, 'memories');
+    });
+
+    testWidgets('추억을 보는 중에 사진 올리기를 고르면 작성창이 열린다', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_app(const MemoriesScreen()));
+      await _settle(tester);
+
+      ProviderScope.containerOf(
+        tester.element(find.byType(MemoriesScreen)),
+      ).read(composeProvider.notifier).request(ComposeRequest.post);
+      await _settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      await _capture(tester, 'compose_post');
+    });
+
+    testWidgets('더하기 시트: 작성 항목이 모여 있다', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(_app(const _AddHost()));
+      await _settle(tester);
+      await tester.tap(find.byIcon(Icons.add));
+      await _settle(tester);
+
+      for (final title in ['사진이나 글', '교환일기', '편지', '일정']) {
+        expect(find.text(title), findsOneWidget);
+      }
+      await _capture(tester, 'add_sheet');
     });
 
     testWidgets('계정 관리에 해제·탈퇴가 있다', (tester) async {
@@ -347,6 +462,7 @@ void main() {
       await _settle(tester);
 
       expect(find.text('월'), findsNWidgets(2)); // 요일 '월' + 형식 버튼
+      expect(find.text('위시'), findsOneWidget);
       expect(find.text('2 weeks'), findsNothing);
       await _capture(tester, 'calendar');
     });
@@ -375,9 +491,12 @@ void main() {
     for (final (name, screen) in <(String, Widget)>[
       ('home', const HomeScreen()),
       ('more', const MoreScreen()),
+      ('memories', const MemoriesScreen()),
       ('calendar', const CalendarScreen()),
       ('letter', const LetterWriteScreen()),
       ('faces', const _Faces()),
+      ('login', const LoginScreen()),
+      ('splashmark', const Scaffold(body: Center(child: PairMark(size: 96)))),
     ]) {
       testWidgets('다크 $name', (tester) async {
         AppTheme.isDark = true;
@@ -397,6 +516,7 @@ void main() {
       ('계정 관리', const AccountScreen()),
       ('캘린더', const CalendarScreen()),
       ('편지 쓰기', const LetterWriteScreen()),
+      ('추억', const MemoriesScreen()),
     ]) {
       testWidgets(name, (tester) async {
         _phone(tester, size: const Size(360, 740));
@@ -414,14 +534,9 @@ void main() {
             bottomNavigationBar: CuteNavBar(
               selectedBranch: 0,
               onSelect: (_) {},
+              onAdd: () {},
               entries: [
-                for (final (i, label) in [
-                  '캘린더',
-                  '채팅',
-                  '홈',
-                  '피드',
-                  '더보기',
-                ].indexed)
+                for (final (i, label) in ['오늘', '대화', '추억', '일정'].indexed)
                   NavEntry(
                     branch: i,
                     label: label,

@@ -142,8 +142,6 @@ class _SocialSignupScreenState extends ConsumerState<SocialSignupScreen> {
               children: staggered([
                 AuthHero(
                   compact: true,
-                  leftMood: 'happy',
-                  rightMood: 'love',
                   title: '${pending.provider.displayName} 계정으로 시작하기',
                   subtitle: '닉네임과 생년월일만 입력하면 끝나요',
                 ),

@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/constants.dart';
+import '../../core/next_anniversary.dart';
+import '../../widgets/common/sheet_row.dart';
 import '../../core/mood_emojis.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
@@ -13,7 +15,6 @@ import '../../core/widget_service.dart';
 import '../../widgets/banner_ad_widget.dart';
 import '../couple/invite_code_dialog.dart';
 import 'widgets/home_sections.dart';
-import '../../widgets/cute/sticker.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/couple_provider.dart';
 import '../../providers/mood_provider.dart';
@@ -33,31 +34,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-Map<String, dynamic>? _getNextAnniversary(DateTime? startDate) {
-  if (startDate == null) return null;
-  final today = DateUtils.dateOnly(DateTime.now());
-  final start = DateUtils.dateOnly(startDate);
-  final milestones = [50, 100, 200, 300, 365, 500, 700, 730, 1000, 1095, 1461];
-  for (final days in milestones) {
-    final date = start.add(Duration(days: days - 1));
-    if (date.isAfter(today)) {
-      return {
-        'name': '$days일',
-        'date': date,
-        'daysLeft': date.difference(today).inDays,
-      };
-    }
-  }
-  int year = today.year - start.year;
-  if (DateTime(today.year, start.month, start.day).isBefore(today)) year++;
-  final nextAnniv = DateTime(start.year + year, start.month, start.day);
-  return {
-    'name': '$year주년',
-    'date': nextAnniv,
-    'daysLeft': nextAnniv.difference(today).inDays,
-  };
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen>
@@ -104,7 +80,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       return;
     }
     final u = ref.read(currentUserProvider);
-    final anniversary = _getNextAnniversary(couple.startDate);
+    final anniversary = nextAnniversary(couple.startDate);
     WidgetService.updateCoupleData(
       myName: u?.nickname ?? '나',
       partnerName: couple.partnerDisplayName(u?.id ?? ''),
@@ -261,7 +237,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     ref.listen(doodleProvider, (_, next) => _syncWidgetDoodle(next));
 
     final couple = coupleState.couple;
-    final anniversary = _getNextAnniversary(couple?.startDate);
+    final anniversary = nextAnniversary(couple?.startDate);
 
     Future<void> onCompleteMission(String id) async {
       final success = await ref
@@ -296,106 +272,135 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       );
     }
 
+    final myId = user?.id ?? '';
+    final partnerName = couple?.partnerDisplayName(myId) ?? '상대방';
+    final waiting = isSolo && couple != null;
+    final question = questionState.today;
+    final missions = [
+      (missionState.daily, '오늘 미션'),
+      (missionState.weekly, '이번 주 미션'),
+    ];
+
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('오늘'),
+        actions: [
+          IconButton(
+            tooltip: '알림',
+            icon: Badge(
+              isLabelVisible: unreadNotifications > 0,
+              label: Text('$unreadNotifications'),
+              backgroundColor: AppTheme.youColor,
+              child: const Icon(Icons.notifications_none_rounded),
+            ),
+            onPressed: () => context.push('/notifications'),
+          ),
+          IconButton(
+            tooltip: '우리 (설정)',
+            icon: MoodFace(moodKey: moodState.myMood?.emoji, size: 32),
+            onPressed: () => context.push('/more'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: RefreshIndicator(
         color: AppTheme.primaryColor,
-        edgeOffset: MediaQuery.paddingOf(context).top,
-        onRefresh: () async {
-          await fetchAndApplyHomeSummary(ref);
-        },
-        child: SingleChildScrollView(
+        onRefresh: () => fetchAndApplyHomeSummary(ref),
+        child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: staggered([
-              HomeHero(
-                myName: user?.nickname ?? '나',
-                partnerName:
-                    couple?.partnerDisplayName(user?.id ?? '') ?? '상대방',
-                myMood: moodState.myMood?.emoji,
-                partnerMood: moodState.partnerMood?.emoji,
-                daysTogether: daysTogether,
-                startDate: couple?.startDate,
-                waitingForPartner: isSolo && couple != null,
-                nextAnniversaryName: anniversary?['name'] as String?,
-                nextAnniversaryDaysLeft: anniversary?['daysLeft'] as int?,
-                actions: HeroIconButton(
-                  icon: Icons.notifications_none_rounded,
-                  badge: unreadNotifications,
-                  onTap: () => context.push('/notifications'),
-                ),
-                onEditDate: () => _showEditStartDate(couple?.startDate),
-                onPickMood: _showMoodPicker,
-                onInvite: () {
-                  if (couple != null) {
-                    showInviteCodeDialog(context, couple.inviteCode);
-                  }
-                },
-                onAnniversary: () => context.push('/anniversary'),
-                onPoke: isSolo && couple != null
-                    ? null
-                    : () => _sendPoke(PokeKind.miss),
-                onPokeLong: isSolo && couple != null ? null : _pickPoke,
-              ),
-
-              ShortcutRow(
-                items: [
-                  ShortcutItem(
-                    label: '편지',
-                    icon: const Sticker(StickerKind.gift, size: 30),
-                    background: AppTheme.lavenderSoft,
-                    badge: unreadLetters,
-                    onTap: () => context.push('/letter'),
-                  ),
-                  ShortcutItem(
-                    label: '일기',
-                    icon: Icon(Icons.menu_book_rounded, color: AppTheme.mint),
-                    background: AppTheme.mintSoft,
-                    onTap: () => context.push('/diary'),
-                  ),
-                  if (!isSolo)
-                    ShortcutItem(
-                      label: '그림',
-                      icon: Icon(Icons.brush_rounded, color: AppTheme.sky),
-                      background: AppTheme.skySoft,
-                      onTap: () => context.push('/doodle'),
+          padding: const EdgeInsets.only(top: 8, bottom: 28),
+          children: [
+            PairOrbs(
+              myName: user?.nickname ?? '나',
+              partnerName: partnerName,
+              myMood: moodState.myMood?.emoji,
+              partnerMood: moodState.partnerMood?.emoji,
+              onPickMood: _showMoodPicker,
+            ),
+            DaysTogether(
+              days: daysTogether,
+              startDate: couple?.startDate,
+              nextName: anniversary?['name'] as String?,
+              nextDaysLeft: anniversary?['daysLeft'] as int?,
+              onEditDate: () => _showEditStartDate(couple?.startDate),
+              onAnniversary: () => context.push('/anniversary'),
+            ),
+            PokeButtons(
+              waitingForPartner: waiting,
+              onInvite: () {
+                if (couple != null) {
+                  showInviteCodeDialog(context, couple.inviteCode);
+                }
+              },
+              onMiss: () => _sendPoke(PokeKind.miss),
+              onOther: _pickPoke,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '나를 기다리는 것',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textSecondary,
                     ),
-                  ShortcutItem(
-                    label: '운세',
-                    icon: const Sticker(StickerKind.sparkle, size: 30),
-                    background: AppTheme.butterSoft,
-                    onTap: () => context.push('/fortune'),
                   ),
-                  ShortcutItem(
-                    label: '위시',
-                    icon: const Sticker(StickerKind.heart, size: 28),
-                    background: AppTheme.peachSoft,
-                    onTap: () => context.push('/wishlist'),
-                  ),
+                  if (question != null)
+                    QuestionRow(
+                      question: question,
+                      partnerName: partnerName,
+                      waitingForPartner: isSolo,
+                      onTap: () => context.push('/question'),
+                    ),
+                  if (unreadLetters > 0)
+                    SheetRow(
+                      icon: Icons.mail_outline,
+                      color: AppTheme.youColor,
+                      background: AppTheme.youSoft,
+                      title: '$partnerName의 편지가 도착했어요',
+                      subtitle: '읽지 않은 편지 $unreadLetters통',
+                      action: '열기',
+                      onTap: () => context.push('/letter'),
+                    ),
+                  if (question == null &&
+                      unreadLetters == 0 &&
+                      missionState.daily == null &&
+                      missionState.weekly == null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Text(
+                        missionState.isLoading ? '불러오는 중이에요' : '지금은 기다리는 게 없어요',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppTheme.textHint,
+                        ),
+                      ),
+                    ),
+                  for (final (mission, label) in missions)
+                    if (mission != null)
+                      SheetRow(
+                        icon: mission.isCompleted
+                            ? Icons.check_circle
+                            : Icons.check,
+                        color: mission.isCompleted
+                            ? AppTheme.primaryColor
+                            : null,
+                        title: mission.title,
+                        subtitle: label,
+                        action: mission.isCompleted ? '취소' : '완료',
+                        onTap: () => mission.isCompleted
+                            ? onCancelMission(mission.id)
+                            : onCompleteMission(mission.id),
+                      ),
                 ],
               ),
-
-              const SectionHeader(title: '오늘의 질문'),
-              QuestionBubble(
-                question: questionState.today,
-                waitingForPartner: isSolo,
-                onTap: () => context.push('/question'),
-              ),
-
-              const SectionHeader(title: '커플 미션'),
-              MissionSection(
-                daily: missionState.daily,
-                weekly: missionState.weekly,
-                isLoading: missionState.isLoading,
-                onComplete: onCompleteMission,
-                onCancel: onCancelMission,
-              ),
-
-              const SizedBox(height: 20),
-              BannerAdWidget(adUnitId: AppConstants.adMobHomeBanner),
-              const SizedBox(height: 28),
-            ]),
-          ),
+            ),
+            const SizedBox(height: 20),
+            BannerAdWidget(adUnitId: AppConstants.adMobHomeBanner),
+          ],
         ),
       ),
     );

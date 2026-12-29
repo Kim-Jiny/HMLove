@@ -246,7 +246,8 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
               width: double.infinity,
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: AppTheme.cardColor,
+                // 종이 색은 쓴 사람의 색.
+                color: isWriter ? AppTheme.primarySoft : AppTheme.youSoft,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Column(
@@ -289,7 +290,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                               ),
                             ),
                             Text(
-                              'From',
+                              '보낸 사람',
                               style: TextStyle(
                                 fontSize: 11,
                                 color: AppTheme.textHint,

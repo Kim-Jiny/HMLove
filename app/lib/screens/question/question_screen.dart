@@ -235,14 +235,14 @@ class _TodayQuestionCard extends StatelessWidget {
               _AnswerBubble(
                 label: '$partnerName의 답변',
                 answer: question.partnerAnswer!.answer,
-                color: AppTheme.lavender,
+                color: AppTheme.youColor,
               ),
             ] else if (question.partnerAnswered) ...[
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppTheme.lavenderSoft,
+                  color: AppTheme.youSoft,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -415,7 +415,7 @@ class _HistoryCard extends StatelessWidget {
             _AnswerBubble(
               label: '$partnerName의 답변',
               answer: item.partnerAnswer!.answer,
-              color: AppTheme.lavender,
+              color: AppTheme.youColor,
             )
           else if (item.partnerAnswered)
             Padding(

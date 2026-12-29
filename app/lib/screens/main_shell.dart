@@ -12,6 +12,7 @@ import '../providers/calendar_provider.dart';
 import '../providers/chat_provider.dart';
 import '../providers/couple_provider.dart';
 import '../providers/letter_provider.dart';
+import 'add_sheet.dart';
 import 'cute_nav_bar.dart';
 
 class MainShell extends ConsumerStatefulWidget {
@@ -96,7 +97,7 @@ class _MainShellState extends ConsumerState<MainShell>
           content: const Text(
             '상대방이 커플을 해제했습니다.\n'
             '기존 데이터는 계속 확인할 수 있으며,\n'
-            '더보기 탭에서 초대 코드를 확인할 수 있습니다.',
+            '오늘 화면의 내 얼굴을 눌러 초대 코드를 확인할 수 있습니다.',
             style: TextStyle(height: 1.5),
           ),
           actions: [
@@ -131,8 +132,8 @@ class _MainShellState extends ConsumerState<MainShell>
   Widget build(BuildContext context) {
     final badges = ref.watch(badgeProvider);
     final isSolo = ref.watch(isSoloProvider);
-    // 상대가 연결되면 홈이 한가운데 오도록 5탭, 연결 전엔 채팅(branch 1)을 뺀 4탭.
-    final visibleBranches = isSolo ? const [0, 2, 3, 4] : const [2, 1, 0, 3, 4];
+    // 오늘 · 대화 · (더하기) · 추억 · 일정. 상대 연결 전에는 대화를 뺀다.
+    final visibleBranches = isSolo ? const [0, 3, 2] : const [0, 1, 3, 2];
 
     return PopScope(
       canPop: false,
@@ -179,40 +180,35 @@ class _MainShellState extends ConsumerState<MainShell>
         ),
         bottomNavigationBar: CuteNavBar(
           selectedBranch: widget.navigationShell.currentIndex,
+          onAdd: () => showAddSheet(context, ref, goBranch: _selectBranch),
           entries: [
             for (final branch in visibleBranches)
               switch (branch) {
                 0 => const NavEntry(
                   branch: 0,
-                  label: '홈',
+                  label: '오늘',
                   icon: Icons.home_outlined,
                   activeIcon: Icons.home_rounded,
                 ),
                 1 => NavEntry(
                   branch: 1,
-                  label: '채팅',
+                  label: '대화',
                   icon: Icons.chat_bubble_outline_rounded,
                   activeIcon: Icons.chat_bubble_rounded,
                   badge: badges.unreadChatCount,
                 ),
                 2 => const NavEntry(
                   branch: 2,
-                  label: '캘린더',
+                  label: '일정',
                   icon: Icons.calendar_month_outlined,
                   activeIcon: Icons.calendar_month_rounded,
                 ),
-                3 => NavEntry(
+                _ => NavEntry(
                   branch: 3,
-                  label: '피드',
-                  icon: Icons.auto_stories_outlined,
-                  activeIcon: Icons.auto_stories_rounded,
+                  label: '추억',
+                  icon: Icons.photo_outlined,
+                  activeIcon: Icons.photo_rounded,
                   badge: badges.unseenFeedCount,
-                ),
-                _ => const NavEntry(
-                  branch: 4,
-                  label: '더보기',
-                  icon: Icons.grid_view_outlined,
-                  activeIcon: Icons.grid_view_rounded,
                 ),
               },
           ],

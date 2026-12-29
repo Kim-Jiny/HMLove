@@ -9,10 +9,12 @@ import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
 import '../../providers/calendar_provider.dart';
 import '../../providers/mission_provider.dart';
-import 'widgets/add_option_tile.dart';
 import 'widgets/device_calendar_settings_sheet.dart';
 import '../../widgets/soft_ui.dart';
 import '../../widgets/common/confirm_dialog.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/compose_provider.dart';
+import 'widgets/next_anniversary_banner.dart';
 
 class CalendarScreen extends ConsumerStatefulWidget {
   const CalendarScreen({super.key});
@@ -46,6 +48,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final calendarState = ref.read(calendarProvider);
     return calendarState.getEventsForDay(day);
   }
+
+  Color _ownerColor(CalendarEvent e, String? myId) => switch (e.eventType) {
+    'holiday' => AppTheme.errorColor,
+    'anniversary' => AppTheme.usColor,
+    'device' => AppTheme.primaryColor,
+    _ when e.createdBy == null => AppTheme.usColor,
+    _ when e.createdBy == myId => AppTheme.primaryColor,
+    _ => AppTheme.youColor,
+  };
 
   Widget _buildDot(Color color) {
     return Container(
@@ -95,76 +106,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         },
       ),
     );
-  }
-
-  Future<void> _showAddEventSheet() async {
-    if (mounted) {
-      setState(() => _suppressBackgroundResize = true);
-    }
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.only(
-          left: 24,
-          right: 24,
-          top: 20,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppTheme.ink.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              '추가하기',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 24),
-            AddOptionTile(
-              icon: Icons.event,
-              title: '일정 추가',
-              subtitle: '기념일이나 약속을 추가하세요',
-              color: AppTheme.primaryColor,
-              onTap: () => Navigator.pop(context, 'event'),
-            ),
-            const SizedBox(height: 12),
-            AddOptionTile(
-              icon: Icons.mail_outline,
-              title: '편지 쓰기',
-              subtitle: '사랑하는 사람에게 편지를 보내세요',
-              color: AppTheme.peach,
-              onTap: () => Navigator.pop(context, 'letter'),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-
-    if (mounted) {
-      setState(() => _suppressBackgroundResize = false);
-    }
-
-    if (!mounted || action == null) return;
-
-    switch (action) {
-      case 'event':
-        await _showCreateEventDialog();
-        break;
-      case 'letter':
-        final selectedDate = _selectedDay ?? DateTime.now();
-        final dateStr = DateFormat('yyyy-MM-dd').format(selectedDate);
-        context.push('/letter/write?date=$dateStr');
-        break;
-    }
   }
 
   void _showEventDetail(CalendarEvent event) {
@@ -694,11 +635,25 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final selectedEvents = ref.watch(selectedDayEventsProvider);
     final missionCompletedDates = ref.watch(missionProvider).completedDates;
 
+    if (ref.watch(composeProvider) == ComposeRequest.event) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || ref.read(composeProvider) != ComposeRequest.event) {
+          return;
+        }
+        ref.read(composeProvider.notifier).clear();
+        _showCreateEventDialog();
+      });
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: !_suppressBackgroundResize,
       appBar: AppBar(
-        title: const Text('캘린더'),
+        title: const Text('일정'),
         actions: [
+          TextButton(
+            onPressed: () => context.push('/wishlist'),
+            child: const Text('위시'),
+          ),
           IconButton(
             icon: Icon(
               Icons.edit_calendar_outlined,
@@ -713,6 +668,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       ),
       body: Column(
         children: [
+          const NextAnniversaryBanner(),
           // Calendar Widget
           CartoonCard(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -823,34 +779,19 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
                     if (events.isEmpty && !hasMission) return null;
 
-                    final types = <String>{};
-                    for (final e in events) {
-                      types.add(e.eventType);
-                    }
-                    final dots = <Widget>[];
-                    if (hasMission) {
-                      dots.add(
+                    // 점 색은 누구의 것인지: 나 / 상대 / 함께, 그리고 공휴일.
+                    final myId = ref.read(currentUserProvider)?.id;
+                    final colors = <Color>{
+                      for (final e in events) _ownerColor(e, myId),
+                    };
+                    final dots = <Widget>[
+                      if (hasMission)
                         const Text(
                           '\u2764\uFE0F',
                           style: TextStyle(fontSize: 6),
                         ),
-                      );
-                    }
-                    if (types.contains('anniversary')) {
-                      dots.add(_buildDot(AppTheme.primaryColor));
-                    }
-                    if (types.contains('schedule')) {
-                      dots.add(_buildDot(AppTheme.sky));
-                    }
-                    if (types.contains('feed')) {
-                      dots.add(_buildDot(AppTheme.peach));
-                    }
-                    if (types.contains('device')) {
-                      dots.add(_buildDot(AppTheme.mint));
-                    }
-                    if (types.contains('holiday')) {
-                      dots.add(_buildDot(AppTheme.errorColor));
-                    }
+                      for (final color in colors) _buildDot(color),
+                    ];
 
                     return Positioned(
                       bottom: 1,
@@ -884,9 +825,10 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               spacing: 12,
               runSpacing: 4,
               children: [
-                _buildLegend(AppTheme.primaryColor, '기념일'),
-                _buildLegend(AppTheme.sky, '일정'),
-                _buildLegend(AppTheme.peach, '피드'),
+                _buildLegend(AppTheme.primaryColor, '나'),
+                _buildLegend(AppTheme.youColor, '상대'),
+                _buildLegend(AppTheme.usColor, '함께'),
+                _buildLegend(AppTheme.errorColor, '공휴일'),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -961,10 +903,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddEventSheet,
-        child: const Icon(Icons.add),
       ),
     );
   }

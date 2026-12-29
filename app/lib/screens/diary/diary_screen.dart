@@ -16,7 +16,10 @@ import 'diary_write_screen.dart';
 import '../../widgets/common/state_views.dart';
 
 class DiaryScreen extends ConsumerStatefulWidget {
-  const DiaryScreen({super.key});
+  /// true 면 추억 화면 안에 넣는 모양(제목 없이 탭만).
+  final bool embedded;
+
+  const DiaryScreen({super.key, this.embedded = false});
 
   @override
   ConsumerState<DiaryScreen> createState() => _DiaryScreenState();
@@ -63,7 +66,9 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen>
     final myId = ref.watch(currentUserProvider)?.id;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('일기'),
+        title: widget.embedded ? null : const Text('일기'),
+        toolbarHeight: widget.embedded ? 0 : null,
+        automaticallyImplyLeading: !widget.embedded,
         bottom: TabBar(
           controller: _tabs,
           labelColor: AppTheme.primaryColor,
@@ -75,18 +80,20 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen>
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _write(),
-        backgroundColor: AppTheme.primaryColor,
-        icon: Icon(Icons.edit_rounded, color: AppTheme.onPrimary),
-        label: Text(
-          '쓰기',
-          style: TextStyle(
-            color: AppTheme.onPrimary,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
+      floatingActionButton: widget.embedded
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _write(),
+              backgroundColor: AppTheme.primaryColor,
+              icon: Icon(Icons.edit_rounded, color: AppTheme.onPrimary),
+              label: Text(
+                '쓰기',
+                style: TextStyle(
+                  color: AppTheme.onPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
       body: TabBarView(
         controller: _tabs,
         children: [

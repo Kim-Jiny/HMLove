@@ -124,14 +124,13 @@ class MessageBubble extends StatelessWidget {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: isMe ? AppTheme.primarySoft : AppTheme.cardColor,
+                    color: isMe ? AppTheme.primaryColor : AppTheme.cardColor,
                     borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(16),
-                      topRight: const Radius.circular(16),
-                      bottomLeft: Radius.circular(isMe ? 16 : 4),
-                      bottomRight: Radius.circular(isMe ? 4 : 16),
+                      topLeft: const Radius.circular(19),
+                      topRight: const Radius.circular(19),
+                      bottomLeft: Radius.circular(isMe ? 19 : 6),
+                      bottomRight: Radius.circular(isMe ? 6 : 19),
                     ),
-                    border: Border.all(color: AppTheme.softOutline, width: 1.3),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,7 +149,9 @@ class MessageBubble extends StatelessWidget {
                           message.content,
                           style: TextStyle(
                             fontSize: 14,
-                            color: AppTheme.textPrimary,
+                            color: isMe
+                                ? AppTheme.onPrimary
+                                : AppTheme.textPrimary,
                           ),
                         ),
                     ],

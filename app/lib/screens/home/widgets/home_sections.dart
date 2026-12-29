@@ -4,690 +4,269 @@ import 'package:intl/intl.dart';
 import '../../../core/mood_emojis.dart';
 import '../../../core/theme.dart';
 import '../../../models/daily_question.dart';
-import '../../../providers/mission_provider.dart';
+import '../../../widgets/common/sheet_row.dart';
 import '../../../widgets/cute/mood_face.dart';
 import '../../../widgets/cute/motion.dart';
 
-/// 홈 상단 히어로: 화면 끝까지 닿는 파스텔 면 위에 두 사람의 오늘 기분과 D-day 를 둔다.
-/// 카드 테두리 없이 면 자체가 영역이 된다.
-class HomeHero extends StatelessWidget {
+/// 겹친 두 원: 왼쪽이 나, 오른쪽이 상대. 원 안에 오늘 기분.
+class PairOrbs extends StatelessWidget {
   final String myName;
   final String partnerName;
   final String? myMood;
   final String? partnerMood;
-  final int? daysTogether;
-  final DateTime? startDate;
-  final bool waitingForPartner;
-  final String? nextAnniversaryName;
-  final int? nextAnniversaryDaysLeft;
-  final Widget actions;
-  final VoidCallback onEditDate;
   final VoidCallback onPickMood;
-  final VoidCallback onInvite;
-  final VoidCallback onAnniversary;
-  final VoidCallback? onPoke;
-  final VoidCallback? onPokeLong;
 
-  const HomeHero({
+  const PairOrbs({
     super.key,
     required this.myName,
     required this.partnerName,
     required this.myMood,
     required this.partnerMood,
-    required this.daysTogether,
-    required this.startDate,
-    required this.waitingForPartner,
-    required this.nextAnniversaryName,
-    required this.nextAnniversaryDaysLeft,
-    required this.actions,
-    required this.onEditDate,
     required this.onPickMood,
-    required this.onInvite,
-    required this.onAnniversary,
-    this.onPoke,
-    this.onPokeLong,
   });
 
-  Widget _person(String name, String? mood, {required bool mine}) {
-    return Expanded(
-      child: Column(
-        children: [
-          Bouncy(
-            onTap: mine ? onPickMood : null,
-            pressedScale: 0.9,
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                MoodFace(moodKey: mood, size: 76, pop: true),
-                if (mine)
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: AppTheme.cardColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.edit_rounded,
-                        size: 11,
-                        color: AppTheme.primaryColor,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-          ),
-          Text(
-            mood == null
-                ? (mine ? '기분을 알려주세요' : '아직이에요')
-                : (moodLabels[mood] ?? ''),
-            style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
+  static const _size = 160.0;
+  static const _overlap = 22.0;
 
-  @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(20, top + 8, 20, 24),
-      decoration: BoxDecoration(
-        gradient: AppTheme.heroGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
-        border: Border(bottom: BorderSide.none),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Text(
-                '우리연애',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.primaryColor,
-                  letterSpacing: -0.3,
-                ),
-              ),
-              const Spacer(),
-              actions,
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _person(myName, myMood, mine: true),
-              Padding(
-                padding: const EdgeInsets.only(top: 20),
-                // 누르면 '보고싶어' 콕, 길게 누르면 다른 스티커 선택
-                child: Semantics(
-                  button: onPoke != null,
-                  label: onPoke == null ? null : '콕 보내기, 길게 누르면 스티커 선택',
-                  excludeSemantics: true,
-                  onTap: onPoke,
-                  onLongPress: onPokeLong,
-                  child: Bouncy(
-                    onTap: onPoke,
-                    onLongPress: onPokeLong,
-                    pressedScale: 0.8,
-                    child: Padding(
-                      padding: const EdgeInsets.all(6),
-                      child: Column(
-                        children: [
-                          Heartbeat(
-                            child: Icon(
-                              Icons.favorite_rounded,
-                              color: AppTheme.primaryColor.withValues(
-                                alpha: 0.9,
-                              ),
-                              size: 30,
-                            ),
-                          ),
-                          if (onPoke != null) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              '콕 보내기',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.primaryDark,
-                              ),
-                            ),
-                            Text(
-                              '꾹: 스티커',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: AppTheme.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              _person(partnerName, partnerMood, mine: false),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Bouncy(
-            onTap: onEditDate,
-            pressedScale: 0.96,
+  Widget _orb(String name, String? mood, Color soft, {required bool mine}) {
+    final moodText = mood == null
+        ? (mine ? '기분 남기기' : '아직이에요')
+        : (moodLabels[mood] ?? '');
+    return Semantics(
+      label: '$name, $moodText',
+      excludeSemantics: true,
+      button: mine,
+      onTap: mine ? onPickMood : null,
+      child: Bouncy(
+        onTap: mine ? onPickMood : null,
+        child: Container(
+          width: _size,
+          height: _size,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: BoxDecoration(color: soft, shape: BoxShape.circle),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
             child: Column(
               children: [
+                MoodFace(moodKey: mood, size: 64, pop: true),
+                const SizedBox(height: 6),
                 Text(
-                  daysTogether != null ? 'D+$daysTogether' : 'D+-',
+                  name,
                   style: TextStyle(
-                    fontSize: 54,
-                    height: 1.05,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.ink,
-                    letterSpacing: -1.5,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
                 Text(
-                  startDate != null
-                      ? '${DateFormat('yyyy.MM.dd').format(startDate!)} 부터 함께'
-                      : '',
-                  style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+                  moodText,
+                  style: TextStyle(fontSize: 11, color: AppTheme.textSecondary),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: _size * 2 - _overlap,
+          height: _size,
+          child: Stack(
             children: [
-              if (nextAnniversaryName != null)
-                _HeroPill(
-                  icon: Icons.celebration_rounded,
-                  label: '$nextAnniversaryName · D-$nextAnniversaryDaysLeft',
-                  onTap: onAnniversary,
+              _orb(myName, myMood, AppTheme.primarySoft, mine: true),
+              Positioned(
+                left: _size - _overlap,
+                child: _orb(
+                  partnerName,
+                  partnerMood,
+                  AppTheme.youSoft.withValues(alpha: 0.85),
+                  mine: false,
                 ),
-              if (waitingForPartner)
-                _HeroPill(
-                  icon: Icons.person_add_alt_1_rounded,
-                  label: '상대방 초대하기',
-                  onTap: onInvite,
-                ),
+              ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroPill extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  const _HeroPill({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Bouncy(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppTheme.cardColor,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: AppTheme.primaryColor),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.primaryColor,
-              ),
-            ),
-          ],
         ),
       ),
     );
   }
 }
 
-/// 히어로 우측 상단의 동그란 아이콘 버튼(알림 등).
-class HeroIconButton extends StatelessWidget {
-  final IconData icon;
-  final int badge;
-  final VoidCallback onTap;
-  const HeroIconButton({
+/// 함께한 날수와 다음 기념일. 날짜를 누르면 수정, 기념일 줄을 누르면 목록.
+class DaysTogether extends StatelessWidget {
+  final int? days;
+  final DateTime? startDate;
+  final String? nextName;
+  final int? nextDaysLeft;
+  final VoidCallback onEditDate;
+  final VoidCallback onAnniversary;
+
+  const DaysTogether({
     super.key,
-    required this.icon,
-    required this.onTap,
-    this.badge = 0,
+    required this.days,
+    required this.startDate,
+    required this.nextName,
+    required this.nextDaysLeft,
+    required this.onEditDate,
+    required this.onAnniversary,
   });
 
   @override
   Widget build(BuildContext context) {
-    final btn = Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: AppTheme.cardColor,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, size: 20, color: AppTheme.ink),
-    );
-    return Semantics(
-      label: badge > 0 ? '알림 $badge건' : '알림',
-      excludeSemantics: true,
-      button: true,
-      onTap: onTap,
-      child: Bouncy(
-        onTap: onTap,
-        pressedScale: 0.88,
-        child: badge > 0
-            ? Badge(
-                label: Text(badge > 9 ? '9+' : '$badge'),
-                backgroundColor: AppTheme.primaryColor,
-                child: btn,
-              )
-            : btn,
-      ),
-    );
-  }
-}
-
-/// 섹션 제목 줄: 카드 대신 이 한 줄이 영역을 구분한다.
-class SectionHeader extends StatelessWidget {
-  final String title;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-  const SectionHeader({
-    super.key,
-    required this.title,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 28, 24, 12),
-      child: Row(
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.3,
-            ),
-          ),
-          const Spacer(),
-          if (actionLabel != null)
-            Bouncy(
-              onTap: onAction,
-              child: Text(
-                '$actionLabel ›',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textSecondary,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 둥근 바로가기 버튼 한 줄 (편지·일기·그림·운세·위시).
-class ShortcutItem {
-  final String label;
-  final Widget icon;
-  final Color background;
-  final int badge;
-  final VoidCallback onTap;
-  const ShortcutItem({
-    required this.label,
-    required this.icon,
-    required this.background,
-    required this.onTap,
-    this.badge = 0,
-  });
-}
-
-class ShortcutRow extends StatelessWidget {
-  final List<ShortcutItem> items;
-  const ShortcutRow({super.key, required this.items});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 24, 12, 0),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          for (final e in items)
-            Bouncy(
-              onTap: e.onTap,
-              pressedScale: 0.86,
-              child: SizedBox(
-                width: 64,
-                child: Column(
-                  children: [
-                    Badge(
-                      isLabelVisible: e.badge > 0,
-                      label: Text('${e.badge}'),
-                      backgroundColor: AppTheme.primaryColor,
-                      child: Container(
-                        width: 58,
-                        height: 58,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: e.background,
-                          shape: BoxShape.circle,
-                        ),
-                        child: e.icon,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      e.label,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 오늘의 질문: 카드 대신 말풍선. 꼬리가 달려 "누가 말을 거는" 느낌을 준다.
-class QuestionBubble extends StatelessWidget {
-  final DailyQuestion? question;
-  final bool waitingForPartner;
-  final VoidCallback onTap;
-  const QuestionBubble({
-    super.key,
-    required this.question,
-    required this.waitingForPartner,
-    required this.onTap,
-  });
-
-  ({String text, Color color}) get _status {
-    final q = question;
-    if (q == null) return (text: '눌러서 확인해요', color: AppTheme.lavender);
-    if (q.myAnswer == null) return (text: '아직 답하지 않았어요', color: AppTheme.peach);
-    if (q.canReveal && q.partnerAnswer != null) {
-      return (text: '둘 다 답했어요', color: AppTheme.mint);
-    }
-    if (waitingForPartner) return (text: '답변을 남겼어요', color: AppTheme.mint);
-    return (text: '상대방 답변을 기다리는 중', color: AppTheme.sky);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final st = _status;
-    final q = question;
-    final action = q == null || q.myAnswer != null
-        ? (q != null && q.canReveal && q.partnerAnswer != null
-              ? '답변 보기 ›'
-              : '확인하기 ›')
-        : '답하러 가기 ›';
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Bouncy(
-        onTap: onTap,
-        pressedScale: 0.97,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppTheme.lavenderSoft,
-                borderRadius: BorderRadius.circular(24),
-              ),
+    final sub = TextStyle(fontSize: 14, color: AppTheme.textSecondary);
+    final start = startDate;
+    return Column(
+      children: [
+        const SizedBox(height: 12),
+        Semantics(
+          button: true,
+          hint: '사귄 날짜 수정',
+          child: InkWell(
+            onTap: onEditDate,
+            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    question?.questionText ?? '오늘의 질문을 불러오고 있어요',
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      height: 1.45,
+                    days == null ? '사귄 날을 알려주세요' : '$days일',
+                    style: TextStyle(
+                      fontSize: days == null ? 20 : 44,
+                      height: 1.2,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
+                      letterSpacing: days == null ? 0 : -1.5,
+                      color: AppTheme.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppTheme.cardColor,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          st.text,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: st.color,
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        action,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.lavender,
-                        ),
-                      ),
-                    ],
-                  ),
+                  if (start != null)
+                    Text(
+                      '${DateFormat('yyyy.MM.dd').format(start)}부터',
+                      style: sub,
+                    ),
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 36),
-              child: CustomPaint(
-                size: const Size(24, 14),
-                painter: _BubbleTailPainter(),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        if (nextName != null)
+          TextButton(
+            onPressed: onAnniversary,
+            child: Text(
+              '$nextName까지 $nextDaysLeft일 남았어요',
+              style: TextStyle(color: AppTheme.usColor),
+            ),
+          ),
+      ],
     );
   }
 }
 
-class _BubbleTailPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(0, -2)
-      ..lineTo(size.width * 0.35, size.height)
-      ..lineTo(size.width, -2)
-      ..close();
-    canvas.drawPath(path, Paint()..color = AppTheme.lavenderSoft);
-    final line = Paint()
-      ..color = AppTheme.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = AppTheme.outlineWidth
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, 0)
-        ..lineTo(size.width * 0.35, size.height)
-        ..lineTo(size.width, 0),
-      line,
-    );
-    // 말풍선 아랫변 선을 꼬리 부분만 지운다
-    canvas.drawLine(
-      const Offset(1.5, -1),
-      Offset(size.width - 1.5, -1),
-      Paint()
-        ..color = AppTheme.lavenderSoft
-        ..strokeWidth = AppTheme.outlineWidth + 1,
-    );
-  }
+/// 콕 보내기. 상대 연결 전에는 초대 버튼으로 바뀐다.
+class PokeButtons extends StatelessWidget {
+  final bool waitingForPartner;
+  final VoidCallback onInvite;
+  final VoidCallback onMiss;
+  final VoidCallback onOther;
 
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// 미션: 카드 없이 체크 줄로. 눌러서 완료/취소.
-class MissionSection extends StatelessWidget {
-  final Mission? daily;
-  final Mission? weekly;
-  final bool isLoading;
-  final void Function(String id) onComplete;
-  final void Function(String id) onCancel;
-  const MissionSection({
+  const PokeButtons({
     super.key,
-    required this.daily,
-    required this.weekly,
-    required this.isLoading,
-    required this.onComplete,
-    required this.onCancel,
+    required this.waitingForPartner,
+    required this.onInvite,
+    required this.onMiss,
+    required this.onOther,
   });
 
   @override
   Widget build(BuildContext context) {
-    final missions = [(daily, '오늘'), (weekly, '이번 주')];
-    if (isLoading && daily == null) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        child: Center(
-          child: Text('불러오는 중...', style: TextStyle(color: AppTheme.textHint)),
-        ),
+    final filled = FilledButton.styleFrom(
+      backgroundColor: AppTheme.youColor,
+      foregroundColor: AppTheme.onPrimary,
+      shape: const StadiumBorder(),
+    );
+    final plain = FilledButton.styleFrom(
+      backgroundColor: AppTheme.cardColor,
+      foregroundColor: AppTheme.textPrimary,
+      shape: const StadiumBorder(),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, left: 20, right: 20),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        children: waitingForPartner
+            ? [
+                FilledButton(
+                  style: filled,
+                  onPressed: onInvite,
+                  child: const Text('상대 초대하기'),
+                ),
+              ]
+            : [
+                FilledButton(
+                  style: filled,
+                  onPressed: onMiss,
+                  child: const Text('보고 싶어 보내기'),
+                ),
+                FilledButton(
+                  style: plain,
+                  onPressed: onOther,
+                  child: const Text('다른 콕'),
+                ),
+              ],
+      ),
+    );
+  }
+}
+
+/// 오늘의 질문 한 줄. 내 답 여부에 따라 행동 이름이 바뀐다.
+class QuestionRow extends StatelessWidget {
+  final DailyQuestion question;
+  final String partnerName;
+  final bool waitingForPartner;
+  final VoidCallback onTap;
+
+  const QuestionRow({
+    super.key,
+    required this.question,
+    required this.partnerName,
+    required this.waitingForPartner,
+    required this.onTap,
+  });
+
+  ({String status, String action}) get _state {
+    final q = question;
+    final revealed = q.canReveal && q.partnerAnswer != null;
+    if (q.myAnswer == null) {
+      final answered = q.partnerAnswered || q.partnerAnswer != null;
+      return (
+        status: answered ? '$partnerName님은 답했어요' : '아직 답하지 않았어요',
+        action: '답하기',
       );
     }
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        children: [
-          for (final (m, label) in missions)
-            if (m != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Bouncy(
-                  onTap: () =>
-                      m.isCompleted ? onCancel(m.id) : onComplete(m.id),
-                  pressedScale: 0.97,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: m.isCompleted
-                          ? AppTheme.mintSoft
-                          : AppTheme.cardColor,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          curve: Curves.elasticOut,
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: m.isCompleted
-                                ? AppTheme.mint
-                                : AppTheme.cardColor,
-                            shape: BoxShape.circle,
-                          ),
-                          child: m.isCompleted
-                              ? Icon(
-                                  Icons.check_rounded,
-                                  size: 18,
-                                  color: AppTheme.onPrimary,
-                                )
-                              : null,
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '$label 미션',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppTheme.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                m.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700,
-                                  decoration: m.isCompleted
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                  color: m.isCompleted
-                                      ? AppTheme.textSecondary
-                                      : AppTheme.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(m.emoji, style: const TextStyle(fontSize: 20)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-        ],
-      ),
+    if (revealed) return (status: '둘 다 답했어요', action: '보기');
+    return (
+      status: waitingForPartner ? '답변을 남겼어요' : '상대의 답을 기다려요',
+      action: '확인',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = _state;
+    return SheetRow(
+      icon: Icons.question_mark_rounded,
+      color: AppTheme.usColor,
+      background: AppTheme.usSoft,
+      title: question.questionText,
+      subtitle: state.status,
+      action: state.action,
+      onTap: onTap,
     );
   }
 }

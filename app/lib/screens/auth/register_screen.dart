@@ -108,8 +108,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               children: staggered([
                 const AuthHero(
                   compact: true,
-                  leftMood: 'excited',
-                  rightMood: 'love',
                   title: '새로운 계정을 만들어요',
                   subtitle: '사랑하는 사람과 함께할 준비를 시작하세요',
                 ),
