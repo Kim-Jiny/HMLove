@@ -1,4 +1,5 @@
 import '../screens/more/appearance_screen.dart';
+import '../screens/more/widget_decor_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -244,6 +245,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Notifications
+      GoRoute(
+        path: '/widget-decor',
+        builder: (context, state) => const WidgetDecorScreen(),
+      ),
       GoRoute(
         path: '/appearance',
         builder: (context, state) => const AppearanceScreen(),

@@ -9,6 +9,7 @@ import 'package:home_widget/home_widget.dart';
 import 'api_client.dart';
 import 'constants.dart';
 import 'mood_emojis.dart';
+import 'widget_photo.dart';
 
 /// debugPrint 는 release 에서도 실행돼 콘솔 노이즈가 남으므로 dev-only 헬퍼로 감쌈.
 void _devLog(String msg) {
@@ -95,7 +96,7 @@ class WidgetService {
           nextAnniversaryDaysLeft,
         ),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   /// Clear widget data on logout
@@ -106,6 +107,7 @@ class WidgetService {
     );
     final holidayMonths = await _loadTrackedMonths(_holidayEventMonthsKey);
 
+    await WidgetPhoto.reset();
     final clears = <Future<bool?>>[
       HomeWidget.saveWidgetData('isConnected', false),
       HomeWidget.saveWidgetData<String?>('authToken', null),
@@ -156,7 +158,7 @@ class WidgetService {
     }
 
     await Future.wait(clears);
-    await _refresh();
+    await refresh();
   }
 
   /// Update mood data
@@ -178,7 +180,7 @@ class WidgetService {
       HomeWidget.saveWidgetData('widgetUsLight', hex(palette.light.us)),
       HomeWidget.saveWidgetData('widgetUsDark', hex(palette.dark.us)),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   static Future<void> updateMoodData({
@@ -196,13 +198,13 @@ class WidgetService {
       HomeWidget.saveWidgetData<String?>('myMoodKey', myMoodKey),
       HomeWidget.saveWidgetData<String?>('partnerMoodKey', partnerMoodKey),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   /// Update today's schedule text for medium widget
   static Future<void> updateTodaySchedule(String? schedule) async {
     await HomeWidget.saveWidgetData('todaySchedule', schedule ?? '');
-    await _refresh();
+    await refresh();
   }
 
   /// 서버에서 /doodle/latest 를 직접 받아 위젯용 prefs 를 갱신하고 위젯 update broadcast.
@@ -311,7 +313,7 @@ class WidgetService {
       ),
       HomeWidget.saveWidgetData<String?>('doodleSenderName', senderName),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   /// 위젯이 현재 표시 중인 월(prev/next 네비게이션 반영). null/빈문자면 미설정 상태.
@@ -355,14 +357,14 @@ class WidgetService {
       futures.add(HomeWidget.saveWidgetData('calendarEvents', jsonStr));
     }
     await Future.wait(futures);
-    await _refresh();
+    await refresh();
   }
 
   /// Enable or disable the device-calendar overlay for the widget.
   /// Widgets gate their read of `deviceCalendarEvents_{ym}` keys on this flag.
   static Future<void> setDeviceCalendarEnabled(bool enabled) async {
     await HomeWidget.saveWidgetData('deviceCalendarEnabled', enabled);
-    await _refresh();
+    await refresh();
   }
 
   /// Push the user's device-calendar events for [yearMonth] to the widget.
@@ -379,14 +381,14 @@ class WidgetService {
       ),
       _trackMonth(_deviceCalendarEventMonthsKey, yearMonth),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   /// Enable or disable holiday display in widgets.
   /// Widgets gate their read of `holidayEvents_{ym}` on this flag.
   static Future<void> setHolidayOverlayEnabled(bool enabled) async {
     await HomeWidget.saveWidgetData('holidayOverlayEnabled', enabled);
-    await _refresh();
+    await refresh();
   }
 
   /// Push auto-detected OS holiday events for [yearMonth] to the widget.
@@ -400,7 +402,7 @@ class WidgetService {
       HomeWidget.saveWidgetData('holidayEvents_$yearMonth', jsonEncode(events)),
       _trackMonth(_holidayEventMonthsKey, yearMonth),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   static Future<void> _trackMonth(String storageKey, String yearMonth) async {
@@ -426,7 +428,7 @@ class WidgetService {
     return <String>[];
   }
 
-  static Future<void> _refresh() async {
+  static Future<void> refresh() async {
     // iOS는 동일 위젯 이름이므로 1회만 리로드, Android는 각 provider별 호출
     await HomeWidget.updateWidget(
       iOSName: _iosWidgetName,

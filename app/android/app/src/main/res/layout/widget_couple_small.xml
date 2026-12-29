@@ -4,102 +4,106 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-<LinearLayout
+<FrameLayout
     android:id="@+id/widget_card"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_card_bg"
-    android:padding="8dp"
-    android:gravity="center"
-    android:orientation="vertical">
+    android:background="@drawable/widget_photo_fallback">
 
-<LinearLayout
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal">
-<FrameLayout
-    android:layout_width="44dp"
-    android:layout_height="44dp"
-    >
     <ImageView
-        android:id="@+id/orb_my"
+        android:id="@+id/widget_photo"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
-        android:src="@drawable/widget_circle" />
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
-        <ImageView
-            android:id="@+id/mood_my_face"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:contentDescription="@null"
-            android:src="@drawable/mood_face_neutral" />
-    </LinearLayout>
-</FrameLayout>
-<FrameLayout
-    android:layout_width="44dp"
-    android:layout_height="44dp"
-    android:layout_marginStart="-7dp">
+        android:scaleType="centerCrop" />
+
     <ImageView
-        android:id="@+id/orb_partner"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
-        android:src="@drawable/widget_circle" />
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_shade" />
+
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
-        <ImageView
-            android:id="@+id/mood_partner_face"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:contentDescription="@null"
-            android:src="@drawable/mood_face_neutral" />
+        android:layout_gravity="top|start"
+        android:orientation="horizontal"
+        android:layout_margin="10dp">
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            >
+            <ImageView
+                android:id="@+id/orb_my"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:src="@drawable/widget_circle" />
+            <ImageView
+                android:id="@+id/mood_my_face"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/mood_face_neutral" />
+        </FrameLayout>
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="-9dp">
+            <ImageView
+                android:id="@+id/orb_partner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:src="@drawable/widget_circle" />
+            <ImageView
+                android:id="@+id/mood_partner_face"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/mood_face_neutral" />
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:padding="14dp"
+        >
+    <TextView
+        android:id="@+id/days_together"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:shadowColor="#80000000"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:text="365일"
+        android:textColor="#FFFFFF"
+        android:textSize="34sp"
+        android:textStyle="bold"
+         />
+    <TextView
+        android:id="@+id/next_anniversary"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:shadowColor="#80000000"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:layout_marginTop="2dp" />
     </LinearLayout>
 </FrameLayout>
-</LinearLayout>
-<TextView
-    android:id="@+id/days_together"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:ellipsize="end"
-    android:includeFontPadding="false"
-    android:singleLine="true"
-    android:textColor="@color/widget_text"
-    android:textSize="30sp"
-    android:text="365일"
-    android:layout_marginTop="4dp"
-    android:textStyle="bold" />
-<TextView
-    android:id="@+id/next_anniversary"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:ellipsize="end"
-    android:includeFontPadding="false"
-    android:singleLine="true"
-    android:textColor="@color/widget_us"
-    android:textSize="11sp"
-    android:layout_marginTop="3dp"
-    android:textStyle="bold" />
-</LinearLayout>
-
-<TextView
-    android:id="@+id/widget_settings_btn"
-    android:layout_width="24dp"
-    android:layout_height="24dp"
-    android:layout_gravity="top|end"
-    android:layout_margin="6dp"
-    android:gravity="center"
-    android:text="⚙"
-    android:textColor="@color/widget_text_sub"
-    android:textSize="12sp" />
 
 </FrameLayout>

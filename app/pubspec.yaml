@@ -98,6 +98,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/widget_bg/
+
   fonts:
     - family: Pretendard
       fonts:

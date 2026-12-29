@@ -25,38 +25,6 @@ struct PairMark: View {
     }
 }
 
-/// 앱 '오늘' 화면의 두 원: 사람의 색 원 안에 기분 얼굴(과 이름).
-struct PairOrbs: View {
-    let data: CoupleData
-    var diameter: CGFloat = 74
-    var showsName = true
-
-    var body: some View {
-        HStack(spacing: -diameter * 0.14) {
-            orb(data.myMoodKey, data.displayMyName, WidgetPalette.me)
-            orb(data.partnerMoodKey, data.displayPartnerName, WidgetPalette.you)
-        }
-    }
-
-    private func orb(_ mood: String?, _ name: String, _ color: Color) -> some View {
-        ZStack {
-            Circle().fill(WidgetPalette.soft(color))
-            VStack(spacing: 3) {
-                MoodFaceView(moodKey: mood, size: diameter * (showsName ? 0.46 : 0.66))
-                if showsName {
-                    Text(name)
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(WidgetPalette.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: diameter * 0.8)
-                }
-            }
-        }
-        .frame(width: diameter, height: diameter)
-    }
-}
-
 // MARK: - 콕 (보고싶어)
 
 @available(iOS 17.0, *)
@@ -64,8 +32,19 @@ struct PokeIntent: AppIntent {
     static var title: LocalizedStringResource = "보고싶어 콕"
     static var description = IntentDescription("상대에게 '보고싶어' 콕을 보냅니다.")
 
+    /// 한 번 보내면 이 시간 동안은 다시 보내지 않는다.
+    static let cooldown: TimeInterval = 60
+    static let sentAtKey = "widgetPokeSentAt"
+
+    static var coolingDownUntil: Date? {
+        let sentAt = UserDefaults(suiteName: "group.com.jiny.hmlove")?.double(forKey: sentAtKey) ?? 0
+        let until = Date(timeIntervalSince1970: sentAt + cooldown)
+        return sentAt > 0 && until > Date() ? until : nil
+    }
+
     func perform() async throws -> some IntentResult {
-        guard let defaults = UserDefaults(suiteName: "group.com.jiny.hmlove"),
+        guard PokeIntent.coolingDownUntil == nil,
+              let defaults = UserDefaults(suiteName: "group.com.jiny.hmlove"),
               let token = defaults.string(forKey: "authToken"),
               let baseUrl = defaults.string(forKey: "apiBaseUrl"),
               let url = URL(string: "\(baseUrl)/poke") else {
@@ -77,24 +56,35 @@ struct PokeIntent: AppIntent {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = #"{"kind":"miss"}"#.data(using: .utf8)
-        _ = try? await URLSession.shared.data(for: request)
+        defaults.set(Date().timeIntervalSince1970, forKey: PokeIntent.sentAtKey)
+        let response = try? await URLSession.shared.data(for: request).1 as? HTTPURLResponse
+        if !(200..<300).contains(response?.statusCode ?? 0) {
+            defaults.removeObject(forKey: PokeIntent.sentAtKey)
+        }
         return .result()
     }
 }
 
 /// '보고 싶어' 버튼. iOS 17+ 에서는 누르면 바로 콕이 간다.
 struct PokeButton: View {
+    var sent = false
+
     var body: some View {
         if #available(iOS 17.0, *) {
             Button(intent: PokeIntent()) {
                 HStack(spacing: 4) {
-                    Image(systemName: "heart.fill").font(.system(size: 9))
-                    Text("보고 싶어").font(.system(size: 11, weight: .bold))
+                    Image(systemName: sent ? "checkmark" : "heart.fill")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(WidgetPalette.you)
+                    Text(sent ? "보냈어요" : "보고 싶어")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(Color(hex: "18171D"))
                 }
-                .foregroundColor(WidgetPalette.onPrimary)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Capsule().fill(WidgetPalette.you))
+                .padding(.vertical, 8)
+                .background(Capsule().fill(Color.white.opacity(sent ? 0.7 : 1)))
+                // 눌러서 보내는 동안 흐려진다.
+                .invalidatableContent()
             }
             .buttonStyle(.plain)
         }

@@ -7,6 +7,7 @@
 
 import WidgetKit
 import SwiftUI
+import UIKit
 import AppIntents
 
 // MARK: - Calendar Month Navigation Intents (iOS 17+)
@@ -292,6 +293,7 @@ struct CoupleData {
 struct CoupleEntry: TimelineEntry {
     let date: Date
     let data: CoupleData
+    var pokeSent = false
 }
 
 @available(iOS 17.0, *)
@@ -330,6 +332,13 @@ struct CoupleTimelineProvider: AppIntentTimelineProvider {
                 entries.append(CoupleEntry(date: nextMidnight, data: midnightData))
                 // After midnight entry, schedule next refresh 30 min later
                 nextMidnight = calendar.date(byAdding: .minute, value: 30, to: nextMidnight)!
+            }
+
+            // 콕 쿨타임: 그동안은 '보냈어요', 끝나는 시각에 버튼을 되돌린다.
+            if let until = PokeIntent.coolingDownUntil {
+                entries.append(CoupleEntry(date: until, data: data))
+                entries.sort { $0.date < $1.date }
+                for i in entries.indices { entries[i].pokeSent = entries[i].date < until }
             }
 
             let timeline = Timeline(entries: entries, policy: .after(nextUpdate))
@@ -690,36 +699,92 @@ struct CoupleTimelineProvider: AppIntentTimelineProvider {
     }
 }
 
+// MARK: - 사진 배경
+
+/// 앱이 App Group 에 넣어 둔 배경 사진. 없으면 두 사람의 색.
+struct PhotoBackground: View {
+    var small = false
+    private var defaults: UserDefaults? { UserDefaults(suiteName: "group.com.jiny.hmlove") }
+
+    var body: some View {
+        let path = (small ? defaults?.string(forKey: "widgetPhotoSmall") : nil)
+            ?? defaults?.string(forKey: "widgetPhoto")
+        let alignY = CGFloat(defaults?.double(forKey: "widgetPhotoAlignY") ?? 0)
+        GeometryReader { geo in
+            ZStack {
+                if let path = path, let image = UIImage(contentsOfFile: path), image.size.width > 0 {
+                    let scale = max(geo.size.width / image.size.width, geo.size.height / image.size.height)
+                    let w = image.size.width * scale
+                    let h = image.size.height * scale
+                    Image(uiImage: image)
+                        .resizable()
+                        .frame(width: w, height: h)
+                        .position(x: geo.size.width / 2,
+                                  y: h / 2 - (h - geo.size.height) * (alignY + 1) / 2)
+                } else {
+                    LinearGradient(colors: [WidgetPalette.me, WidgetPalette.you],
+                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                }
+                LinearGradient(
+                    stops: [.init(color: .black.opacity(0.3), location: 0),
+                            .init(color: .clear, location: 0.3),
+                            .init(color: .black.opacity(0.65), location: 1)],
+                    startPoint: .top, endPoint: .bottom)
+            }
+        }
+        .clipped()
+    }
+}
+
+/// 사진 위에 얹는 두 사람의 기분 얼굴. 테두리가 사람의 색.
+struct FaceRings: View {
+    let data: CoupleData
+    var size: CGFloat = 34
+
+    var body: some View {
+        HStack(spacing: -size * 0.28) {
+            ring(data.myMoodKey, WidgetPalette.me)
+            ring(data.partnerMoodKey, WidgetPalette.you)
+        }
+    }
+
+    private func ring(_ mood: String?, _ color: Color) -> some View {
+        MoodFaceView(moodKey: mood, size: size - 6)
+            .padding(3)
+            .background(Circle().fill(color))
+    }
+}
+
+private extension View {
+    /// 사진 위 흰 글자.
+    func onPhoto() -> some View {
+        foregroundColor(.white).shadow(color: .black.opacity(0.45), radius: 3, y: 1)
+    }
+}
+
 // MARK: - Small Widget (D-Day)
 
 struct SmallWidgetView: View {
     let data: CoupleData
-    private var theme: CalendarWidgetTheme { data.calendarTheme }
 
     var body: some View {
-        VStack(spacing: 2) {
-            PairOrbs(data: data, diameter: 46, showsName: false)
-                .padding(.bottom, 2)
+        VStack(alignment: .leading, spacing: 0) {
+            FaceRings(data: data)
+            Spacer(minLength: 0)
             Text("\(data.daysTogether)일")
                 .font(.system(size: 34, weight: .bold))
-                .foregroundColor(theme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .onPhoto()
             if let name = data.nextAnniversaryName,
                let daysLeft = data.nextAnniversaryDaysLeft {
                 Text("\(name)까지 D-\(daysLeft)")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundColor(theme.isDefault ? WidgetPalette.us : theme.primary)
-            } else {
-                Text("\(data.startDate)부터")
-                    .font(.system(size: 11))
-                    .foregroundColor(theme.textSecondary)
+                    .onPhoto()
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .padding(12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
 
@@ -727,36 +792,39 @@ struct SmallWidgetView: View {
 
 struct MediumWidgetView: View {
     let data: CoupleData
-    private var theme: CalendarWidgetTheme { data.calendarTheme }
-
-    private var scheduleText: String {
-        data.todaySchedule.isEmpty ? "오늘 일정 없음" : data.todaySchedule
-    }
+    var pokeSent = false
 
     var body: some View {
-        HStack(spacing: 12) {
-            PairOrbs(data: data, diameter: 76)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text("\(data.daysTogether)일")
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundColor(theme.textPrimary)
-                    .minimumScaleFactor(0.6)
-                if let name = data.nextAnniversaryName,
-                   let daysLeft = data.nextAnniversaryDaysLeft {
-                    Text("\(name)까지 D-\(daysLeft)")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(theme.isDefault ? WidgetPalette.us : theme.primary)
-                }
-                Text(scheduleText)
-                    .font(.system(size: 11))
-                    .foregroundColor(theme.textSecondary)
-                PokeButton()
-                    .padding(.top, 4)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top) {
+                Text(data.todaySchedule)
+                    .font(.system(size: 12, weight: .semibold))
+                    .onPhoto()
+                Spacer(minLength: 8)
+                FaceRings(data: data, size: 36)
             }
-            .lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(data.displayMyName) · \(data.displayPartnerName)")
+                        .font(.system(size: 13, weight: .semibold))
+                        .onPhoto()
+                    Text("\(data.daysTogether)일")
+                        .font(.system(size: 38, weight: .bold))
+                        .onPhoto()
+                    if let name = data.nextAnniversaryName,
+                       let daysLeft = data.nextAnniversaryDaysLeft {
+                        Text("\(name)까지 D-\(daysLeft)")
+                            .font(.system(size: 11, weight: .semibold))
+                            .onPhoto()
+                    }
+                }
+                Spacer(minLength: 8)
+                PokeButton(sent: pokeSent)
+            }
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -1074,17 +1142,26 @@ struct HMLoveWidget: Widget {
 }
 
 struct WidgetContentView: View {
+    @Environment(\.widgetFamily) var family
     let entry: CoupleEntry
+
+    /// 작은·중간 위젯은 사진 배경, 달력은 테마 색.
+    @ViewBuilder
+    private var background: some View {
+        if entry.data.isConnected && family != .systemLarge {
+            PhotoBackground(small: family == .systemSmall)
+        } else {
+            entry.data.calendarTheme.background
+        }
+    }
 
     var body: some View {
             if #available(iOS 17.0, *) {
                 WidgetView(entry: entry)
-                    .containerBackground(for: .widget) {
-                        entry.data.calendarTheme.background
-                    }
+                    .containerBackground(for: .widget) { background }
             } else {
                 WidgetView(entry: entry)
-                    .background(entry.data.calendarTheme.background)
+                    .background(background)
             }
     }
 }
@@ -1122,12 +1199,12 @@ struct WidgetView: View {
             case .systemSmall:
                 SmallWidgetView(data: entry.data)
             case .systemMedium:
-                MediumWidgetView(data: entry.data)
+                MediumWidgetView(data: entry.data, pokeSent: entry.pokeSent)
             case .systemLarge:
                 LargeWidgetView(data: entry.data)
                     .widgetURL(URL(string: "hmlove://calendar?homeWidget=true"))
             default:
-                MediumWidgetView(data: entry.data)
+                MediumWidgetView(data: entry.data, pokeSent: entry.pokeSent)
             }
         }
     }

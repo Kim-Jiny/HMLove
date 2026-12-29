@@ -5,6 +5,10 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.content.SharedPreferences
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -136,9 +140,8 @@ internal fun applyCoupleContent(
         prefs.getSafeLong("nextAnniversaryDaysLeft", 0)
     } else null
 
-    style.card(views)
-    style.circle(views, R.id.orb_my, style.me, 36)
-    style.circle(views, R.id.orb_partner, style.you, 36)
+    style.circle(views, R.id.orb_my, style.me)
+    style.circle(views, R.id.orb_partner, style.you)
     views.setImageViewResource(
         R.id.mood_my_face,
         moodFaceResFor(prefs.getString("myMoodKey", null), prefs.getString("myMoodEmoji", null))
@@ -149,15 +152,12 @@ internal fun applyCoupleContent(
     )
 
     views.setTextViewText(R.id.days_together, "${daysTogether}일")
-    style.text(views, R.id.days_together, style.textPrimary)
 
     if (name != null && daysLeft != null) {
         views.setTextViewText(R.id.next_anniversary, "${name}까지 D-$daysLeft")
     } else {
         views.setTextViewText(R.id.next_anniversary, if (startDate.isEmpty()) "" else "${startDate}부터")
     }
-    style.text(views, R.id.next_anniversary, style.anniversary)
-    style.text(views, R.id.widget_settings_btn, style.textSecondary)
 }
 
 class HMLoveWidgetProvider : AppWidgetProvider() {
@@ -177,29 +177,39 @@ class HMLoveWidgetProvider : AppWidgetProvider() {
 
         views.setOnClickPendingIntent(R.id.widget_root, launchAppIntent(context))
         views.setOnClickPendingIntent(R.id.widget_poke_btn, PokeReceiver.pendingIntent(context))
-        views.setOnClickPendingIntent(
-            R.id.widget_settings_btn,
-            widgetSettingsPendingIntent(context)
-        )
 
         runCatching { applyCoupleContent(context, views, prefs) }
 
         runCatching {
-            val style = WidgetStyle(context, prefs)
-            views.setTextViewText(R.id.mood_my_name, prefs.getString("myName", "나") ?: "나")
-            views.setTextViewText(R.id.mood_partner_name, prefs.getString("partnerName", "상대방") ?: "상대방")
-            style.text(views, R.id.mood_my_name, style.textPrimary)
-            style.text(views, R.id.mood_partner_name, style.textPrimary)
+            val myName = prefs.getString("myName", "나") ?: "나"
+            val partnerName = prefs.getString("partnerName", "상대방") ?: "상대방"
+            views.setTextViewText(R.id.couple_names, "$myName · $partnerName")
+            views.setTextViewText(R.id.today_schedule, prefs.getString("todaySchedule", "") ?: "")
 
-            val schedule = prefs.getString("todaySchedule", "") ?: ""
-            views.setTextViewText(R.id.today_schedule, schedule.ifEmpty { "오늘 일정 없음" })
-            style.text(views, R.id.today_schedule, style.textSecondary)
-
-            style.backgroundTint(views, R.id.widget_poke_btn, style.you)
-            style.text(views, R.id.widget_poke_btn, style.onPrimary)
+            val sent = PokeReceiver.isCoolingDown(context)
+            val poke = SpannableString(if (sent) "✓ 보냈어요" else "♥ 보고 싶어")
+            poke.setSpan(
+                ForegroundColorSpan(WidgetStyle(context, prefs).you.light),
+                0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            views.setTextViewText(R.id.widget_poke_btn, poke)
+            views.setInt(
+                R.id.widget_poke_btn, "setBackgroundResource",
+                if (sent) R.drawable.widget_poke_sent_bg else R.drawable.widget_white_pill
+            )
         }
 
         return views
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle
+    ) {
+        // 크기가 바뀌면(폴더블을 펼치는 경우 포함) 사진을 다시 자른다.
+        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
     }
 
     override fun onUpdate(
@@ -217,7 +227,11 @@ class HMLoveWidgetProvider : AppWidgetProvider() {
                 continue
             }
 
-            appWidgetManager.updateAppWidget(appWidgetId, buildMediumWidgetViews(context, prefs))
+            val views = buildMediumWidgetViews(context, prefs)
+            runCatching {
+                applyWidgetPhoto(context, views, prefs, appWidgetManager.getAppWidgetOptions(appWidgetId))
+            }
+            appWidgetManager.updateAppWidget(appWidgetId, views)
         }
     }
 }

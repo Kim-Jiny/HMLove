@@ -28,6 +28,7 @@ import 'core/router.dart';
 import 'core/social_auth_service.dart';
 import 'core/store_mode.dart';
 import 'core/theme.dart';
+import 'core/widget_photo.dart';
 import 'core/widget_service.dart';
 import 'firebase_options.dart';
 import 'providers/appearance_provider.dart';
@@ -244,6 +245,14 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
     final last = _widgetAppearance;
     if (last?.palette == appearance.palette && last?.mode == appearance.mode) {
       return;
+    }
+    // 첫 실행: 위젯 배경 사진(기본 이미지 포함)을 한 번 넣어 둔다.
+    if (last == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        WidgetPhoto.push().catchError(
+          (Object e) => debugPrint('[Widget] photo: $e'),
+        );
+      });
     }
     _widgetAppearance = appearance;
     WidgetService.updateAppearance(

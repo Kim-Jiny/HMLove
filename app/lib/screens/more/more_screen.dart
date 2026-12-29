@@ -383,6 +383,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   ),
                   const Divider(height: 1, indent: 72),
                   MenuTile(
+                    icon: Icons.widgets_outlined,
+                    title: '위젯 꾸미기',
+                    subtitle: '홈 화면 위젯의 배경 사진',
+                    color: AppTheme.youColor,
+                    onTap: () => context.push('/widget-decor'),
+                  ),
+                  const Divider(height: 1, indent: 72),
+                  MenuTile(
                     icon: Icons.notifications_outlined,
                     title: '알림 설정',
                     subtitle: '알림을 관리하세요',
