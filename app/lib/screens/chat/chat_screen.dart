@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../widgets/common/content_frame.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
@@ -337,7 +338,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   Future<void> _openRoulette() async {
     final result = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const RouletteScreen()),
+      MaterialPageRoute(
+        builder: (_) => const ContentFrame(child: RouletteScreen()),
+      ),
     );
     if (result == null || !mounted) return;
 
@@ -359,7 +362,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
   Future<void> _openLadder() async {
     final result = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => const LadderScreen()),
+      MaterialPageRoute(
+        builder: (_) => const ContentFrame(child: LadderScreen()),
+      ),
     );
     if (result == null || !mounted) return;
 
@@ -428,7 +433,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const ChatMediaGalleryScreen(),
+                    builder: (_) =>
+                        const ContentFrame(child: ChatMediaGalleryScreen()),
                   ),
                 );
               },
@@ -440,7 +446,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 Navigator.pop(context);
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const ChatLinksScreen()),
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const ContentFrame(child: ChatLinksScreen()),
+                  ),
                 );
               },
             ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../widgets/common/content_frame.dart';
 import '../core/theme.dart';
 import '../models/diary_entry.dart';
 import '../providers/compose_provider.dart';
@@ -22,7 +23,9 @@ Future<void> showAddSheet(
   final navigator = Navigator.of(context, rootNavigator: true);
 
   void diary(DiaryKind kind) => navigator.push(
-    MaterialPageRoute(builder: (_) => DiaryWriteScreen(kind: kind)),
+    MaterialPageRoute(
+      builder: (_) => ContentFrame(child: DiaryWriteScreen(kind: kind)),
+    ),
   );
 
   final options = <(IconData, String, String?, VoidCallback)>[

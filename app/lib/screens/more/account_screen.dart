@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/common/content_frame.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
@@ -388,7 +389,10 @@ class AccountScreen extends ConsumerWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const SocialLinkScreen()),
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        const ContentFrame(child: SocialLinkScreen()),
+                  ),
                 );
               },
             ),

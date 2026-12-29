@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/common/content_frame.dart';
 import '../core/theme.dart';
 import '../widgets/cute/motion.dart';
 import '../core/design_tokens.dart';
@@ -65,7 +66,14 @@ class CuteNavBar extends StatelessWidget {
         color: AppTheme.backgroundColor,
         border: Border(top: BorderSide(color: AppTheme.borderColor)),
       ),
-      child: Row(children: items),
+      // 넓은 화면에서는 칸이 벌어지지 않게 가운데에 모은다.
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: WideLayout.content),
+          child: Row(children: items),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import '../screens/more/appearance_screen.dart';
+import '../widgets/common/content_frame.dart';
 import '../screens/more/widget_decor_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -181,20 +182,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Auth routes
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const ContentFrame(child: LoginScreen()),
+      ),
       GoRoute(
         path: '/register',
-        builder: (context, state) => const RegisterScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: RegisterScreen()),
       ),
       GoRoute(
         path: '/social-signup',
-        builder: (context, state) => const SocialSignupScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: SocialSignupScreen()),
       ),
 
       // Couple connect
       GoRoute(
         path: '/couple-connect',
-        builder: (context, state) => const CoupleConnectScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: CoupleConnectScreen()),
       ),
 
       // Photo Map
@@ -206,75 +213,94 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Fight routes
       GoRoute(
         path: '/fight',
-        builder: (context, state) => const FightListScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: FightListScreen()),
       ),
       GoRoute(
         path: '/fight/write',
-        builder: (context, state) => FightWriteScreen(
-          fight: state.extra is Fight ? state.extra as Fight : null,
+        builder: (context, state) => ContentFrame(
+          child: FightWriteScreen(
+            fight: state.extra is Fight ? state.extra as Fight : null,
+          ),
         ),
       ),
 
       // Letter routes
       GoRoute(
         path: '/letter',
-        builder: (context, state) => const LetterListScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: LetterListScreen()),
       ),
       GoRoute(
         path: '/letter/write',
-        builder: (context, state) => LetterWriteScreen(
-          letter: state.extra is Letter ? state.extra as Letter : null,
+        builder: (context, state) => ContentFrame(
+          child: LetterWriteScreen(
+            letter: state.extra is Letter ? state.extra as Letter : null,
+          ),
         ),
       ),
       GoRoute(
         path: '/letter/:id',
-        builder: (context, state) =>
-            LetterReadScreen(letterId: state.pathParameters['id']!),
+        builder: (context, state) => ContentFrame(
+          child: LetterReadScreen(letterId: state.pathParameters['id']!),
+        ),
       ),
 
       // Fortune
       GoRoute(
         path: '/fortune',
-        builder: (context, state) => const FortuneScreen(),
+        builder: (context, state) => const ContentFrame(child: FortuneScreen()),
       ),
 
       // Anniversary
       GoRoute(
         path: '/anniversary',
-        builder: (context, state) => const AnniversaryScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: AnniversaryScreen()),
       ),
 
       // Notifications
       GoRoute(
         path: '/widget-decor',
-        builder: (context, state) => const WidgetDecorScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: WidgetDecorScreen()),
       ),
       GoRoute(
         path: '/appearance',
-        builder: (context, state) => const AppearanceScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: AppearanceScreen()),
       ),
       GoRoute(
         path: '/notifications',
-        builder: (context, state) => const NotificationScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: NotificationScreen()),
       ),
 
       // Wishlist
       GoRoute(
         path: '/wishlist',
-        builder: (context, state) => const WishlistScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: WishlistScreen()),
       ),
 
       // Diary
-      GoRoute(path: '/diary', builder: (context, state) => const DiaryScreen()),
+      GoRoute(
+        path: '/diary',
+        builder: (context, state) => const ContentFrame(child: DiaryScreen()),
+      ),
 
       // Question
       GoRoute(
         path: '/question',
-        builder: (context, state) => const QuestionScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: QuestionScreen()),
       ),
 
       // 우리 (설정). 탭이 아니라 오늘 화면의 내 얼굴에서 연다.
-      GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
+      GoRoute(
+        path: '/more',
+        builder: (context, state) => const ContentFrame(child: MoreScreen()),
+      ),
 
       // Main Shell with bottom navigation
       StatefulShellRoute.indexedStack(
@@ -290,15 +316,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => const HomeScreen(),
+                builder: (context, state) => const ContentFrame(
+                  maxWidth: WideLayout.twoPaneContent,
+                  child: HomeScreen(),
+                ),
               ),
               GoRoute(
                 path: '/doodle',
-                builder: (context, state) => const DoodleHistoryScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: DoodleHistoryScreen()),
               ),
               GoRoute(
                 path: '/doodle/canvas',
-                builder: (context, state) => const DoodleCanvasScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: DoodleCanvasScreen()),
               ),
             ],
           ),
@@ -307,7 +338,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/chat',
-                builder: (context, state) => const ChatScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: ChatScreen()),
               ),
             ],
           ),
@@ -316,7 +348,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/calendar',
-                builder: (context, state) => const CalendarScreen(),
+                builder: (context, state) => const ContentFrame(
+                  maxWidth: WideLayout.twoPaneContent,
+                  child: CalendarScreen(),
+                ),
               ),
             ],
           ),
@@ -325,7 +360,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/feed',
-                builder: (context, state) => const MemoriesScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: MemoriesScreen()),
               ),
             ],
           ),

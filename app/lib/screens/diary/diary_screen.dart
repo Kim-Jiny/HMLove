@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../widgets/common/content_frame.dart';
 import '../../core/mood_emojis.dart';
 import '../../core/theme.dart';
 import '../../models/diary_entry.dart';
@@ -55,7 +56,9 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => DiaryWriteScreen(kind: kind, existing: existing),
+        builder: (_) => ContentFrame(
+          child: DiaryWriteScreen(kind: kind, existing: existing),
+        ),
       ),
     );
   }

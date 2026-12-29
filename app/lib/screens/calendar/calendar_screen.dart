@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../widgets/common/content_frame.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
@@ -707,8 +708,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
+      body: _arrange(
+        WideLayout.isTwoPane(context),
+        month: [
           const NextAnniversaryBanner(),
           // Calendar Widget
           CartoonCard(
@@ -906,7 +908,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           // Loading indicator
           if (calendarState.isLoading)
             const Shimmer(child: SkeletonBox(height: AppSpace.xxs)),
-
+        ],
+        day: [
           // Mood for selected day
           if (_selectedDay != null &&
               calendarState.getMoodsForDay(_selectedDay!).isNotEmpty)
@@ -955,6 +958,41 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// 넓은 화면에서는 달력과 그날 일정을 나란히, 좁으면 위아래로 놓는다.
+  Widget _arrange(
+    bool twoPane, {
+    required List<Widget> month,
+    required List<Widget> day,
+  }) {
+    if (!twoPane) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // 접은 폴더블처럼 낮은 화면에서는 달력 아래가 모자라므로 통째로 스크롤한다.
+          if (constraints.maxHeight >= 580) {
+            return Column(children: [...month, ...day]);
+          }
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                ...month,
+                SizedBox(height: 280, child: Column(children: day)),
+              ],
+            ),
+          );
+        },
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(child: Column(children: month)),
+        ),
+        Expanded(child: Column(children: day)),
+      ],
     );
   }
 

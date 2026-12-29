@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../widgets/common/content_frame.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../widgets/cute/motion.dart';
@@ -388,10 +389,12 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FeedDetailScreen(
-          initialIndex: initialIndex,
-          onComment: _openComments,
-          onDelete: _showDeleteConfirm,
+        builder: (_) => ContentFrame(
+          child: FeedDetailScreen(
+            initialIndex: initialIndex,
+            onComment: _openComments,
+            onDelete: _showDeleteConfirm,
+          ),
         ),
       ),
     );
@@ -521,7 +524,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   void _openComments(Feed feed) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => CommentsScreen(feed: feed)),
+      MaterialPageRoute(
+        builder: (_) => ContentFrame(child: CommentsScreen(feed: feed)),
+      ),
     );
   }
 }

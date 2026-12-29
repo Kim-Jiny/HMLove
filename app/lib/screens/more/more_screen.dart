@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import '../../widgets/common/content_frame.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../widgets/common/sheet_row.dart';
@@ -142,7 +143,9 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
   void _openInquiry(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const InquiryScreen()),
+      MaterialPageRoute(
+        builder: (_) => const ContentFrame(child: InquiryScreen()),
+      ),
     );
   }
 
@@ -169,7 +172,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => const ProfileEditScreen(),
+                        builder: (_) =>
+                            const ContentFrame(child: ProfileEditScreen()),
                       ),
                     );
                   },
@@ -399,7 +403,9 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const NotificationSettingsScreen(),
+                          builder: (_) => const ContentFrame(
+                            child: NotificationSettingsScreen(),
+                          ),
                         ),
                       );
                     },
@@ -423,7 +429,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const PrivacyPolicyScreen(),
+                          builder: (_) =>
+                              const ContentFrame(child: PrivacyPolicyScreen()),
                         ),
                       );
                     },
@@ -452,7 +459,10 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const AccountScreen()),
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          const ContentFrame(child: AccountScreen()),
+                    ),
                   );
                 },
               ),

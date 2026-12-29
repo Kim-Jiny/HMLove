@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../widgets/common/content_frame.dart';
 import '../../../providers/feed_provider.dart';
 import 'comments_screen.dart';
 import 'feed_card.dart';
@@ -58,7 +59,10 @@ class _FeedDetailScreenState extends ConsumerState<FeedDetailScreen> {
               onComment: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => CommentsScreen(feed: feed)),
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        ContentFrame(child: CommentsScreen(feed: feed)),
+                  ),
                 );
               },
               onDelete: () async {

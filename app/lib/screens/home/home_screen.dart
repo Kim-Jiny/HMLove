@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../widgets/common/content_frame.dart';
 import '../../core/constants.dart';
 import '../../core/next_anniversary.dart';
 import '../../widgets/common/sheet_row.dart';
@@ -108,6 +109,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
       receivedAt: latest?.createdAt,
       senderName: latest?.senderNickname,
     );
+  }
+
+  /// 넓은 화면에서는 두 묶음을 나란히, 좁으면 위아래로 놓는다.
+  List<Widget> _arrange(
+    bool twoPane, {
+    required List<Widget> us,
+    required List<Widget> waiting,
+  }) {
+    if (!twoPane) return [...us, ...waiting];
+    Widget column(List<Widget> children) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+    return [
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [column(us), column(waiting)],
+      ),
+    ];
   }
 
   Future<void> _sendPoke(PokeKind kind) async {
@@ -320,107 +342,112 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                   top: AppSpace.sm,
                   bottom: AppSpace.xxl,
                 ),
-                children: [
-                  PairOrbs(
-                    myName: user?.nickname ?? '나',
-                    partnerName: partnerName,
-                    myMood: moodState.myMood?.emoji,
-                    partnerMood: moodState.partnerMood?.emoji,
-                    onPickMood: _showMoodPicker,
-                  ),
-                  DaysTogether(
-                    days: daysTogether,
-                    startDate: couple?.startDate,
-                    nextName: anniversary?['name'] as String?,
-                    nextDaysLeft: anniversary?['daysLeft'] as int?,
-                    onEditDate: () => _showEditStartDate(couple?.startDate),
-                    onAnniversary: () => context.push('/anniversary'),
-                  ),
-                  PokeButtons(
-                    waitingForPartner: waiting,
-                    onInvite: () {
-                      if (couple != null) {
-                        showInviteCodeDialog(context, couple.inviteCode);
-                      }
-                    },
-                    onMiss: () => _sendPoke(PokeKind.miss),
-                    onOther: _pickPoke,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.xl,
-                      AppSpace.xxl,
-                      AppSpace.xl,
-                      0,
+                children: _arrange(
+                  WideLayout.isTwoPane(context),
+                  us: [
+                    PairOrbs(
+                      myName: user?.nickname ?? '나',
+                      partnerName: partnerName,
+                      myMood: moodState.myMood?.emoji,
+                      partnerMood: moodState.partnerMood?.emoji,
+                      onPickMood: _showMoodPicker,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          '나를 기다리는 것',
-                          style: TextStyle(
-                            fontSize: AppType.sub,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                        if (question != null)
-                          QuestionRow(
-                            question: question,
-                            partnerName: partnerName,
-                            waitingForPartner: isSolo,
-                            onTap: () => context.push('/question'),
-                          ),
-                        if (unreadLetters > 0)
-                          SheetRow(
-                            icon: Icons.mail_outline,
-                            color: AppTheme.youColor,
-                            background: AppTheme.youSoft,
-                            title: '$partnerName의 편지가 도착했어요',
-                            subtitle: '읽지 않은 편지 $unreadLetters통',
-                            action: '열기',
-                            onTap: () => context.push('/letter'),
-                          ),
-                        if (question == null &&
-                            unreadLetters == 0 &&
-                            missionState.daily == null &&
-                            missionState.weekly == null)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpace.lg,
+                    DaysTogether(
+                      days: daysTogether,
+                      startDate: couple?.startDate,
+                      nextName: anniversary?['name'] as String?,
+                      nextDaysLeft: anniversary?['daysLeft'] as int?,
+                      onEditDate: () => _showEditStartDate(couple?.startDate),
+                      onAnniversary: () => context.push('/anniversary'),
+                    ),
+                    PokeButtons(
+                      waitingForPartner: waiting,
+                      onInvite: () {
+                        if (couple != null) {
+                          showInviteCodeDialog(context, couple.inviteCode);
+                        }
+                      },
+                      onMiss: () => _sendPoke(PokeKind.miss),
+                      onOther: _pickPoke,
+                    ),
+                  ],
+                  waiting: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.xl,
+                        AppSpace.xxl,
+                        AppSpace.xl,
+                        0,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            '나를 기다리는 것',
+                            style: TextStyle(
+                              fontSize: AppType.sub,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textSecondary,
                             ),
-                            child: Text(
-                              missionState.isLoading
-                                  ? '불러오는 중이에요'
-                                  : '지금은 기다리는 게 없어요',
-                              style: TextStyle(
-                                fontSize: AppType.sub,
-                                color: AppTheme.textHint,
+                          ),
+                          if (question != null)
+                            QuestionRow(
+                              question: question,
+                              partnerName: partnerName,
+                              waitingForPartner: isSolo,
+                              onTap: () => context.push('/question'),
+                            ),
+                          if (unreadLetters > 0)
+                            SheetRow(
+                              icon: Icons.mail_outline,
+                              color: AppTheme.youColor,
+                              background: AppTheme.youSoft,
+                              title: '$partnerName의 편지가 도착했어요',
+                              subtitle: '읽지 않은 편지 $unreadLetters통',
+                              action: '열기',
+                              onTap: () => context.push('/letter'),
+                            ),
+                          if (question == null &&
+                              unreadLetters == 0 &&
+                              missionState.daily == null &&
+                              missionState.weekly == null)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpace.lg,
+                              ),
+                              child: Text(
+                                missionState.isLoading
+                                    ? '불러오는 중이에요'
+                                    : '지금은 기다리는 게 없어요',
+                                style: TextStyle(
+                                  fontSize: AppType.sub,
+                                  color: AppTheme.textHint,
+                                ),
                               ),
                             ),
-                          ),
-                        for (final (mission, label) in missions)
-                          if (mission != null)
-                            SheetRow(
-                              icon: mission.isCompleted
-                                  ? Icons.check_circle
-                                  : Icons.check,
-                              color: mission.isCompleted
-                                  ? AppTheme.primaryColor
-                                  : null,
-                              title: mission.title,
-                              subtitle: label,
-                              action: mission.isCompleted ? '취소' : '완료',
-                              onTap: () => mission.isCompleted
-                                  ? onCancelMission(mission.id)
-                                  : onCompleteMission(mission.id),
-                            ),
-                      ],
+                          for (final (mission, label) in missions)
+                            if (mission != null)
+                              SheetRow(
+                                icon: mission.isCompleted
+                                    ? Icons.check_circle
+                                    : Icons.check,
+                                color: mission.isCompleted
+                                    ? AppTheme.primaryColor
+                                    : null,
+                                title: mission.title,
+                                subtitle: label,
+                                action: mission.isCompleted ? '취소' : '완료',
+                                onTap: () => mission.isCompleted
+                                    ? onCancelMission(mission.id)
+                                    : onCompleteMission(mission.id),
+                              ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpace.xl),
-                  BannerAdWidget(adUnitId: AppConstants.adMobHomeBanner),
-                ],
+                    const SizedBox(height: AppSpace.xl),
+                    BannerAdWidget(adUnitId: AppConstants.adMobHomeBanner),
+                  ],
+                ),
               ),
       ),
     );
