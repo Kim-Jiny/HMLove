@@ -223,10 +223,14 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           ),
           // Center pin (tip aligned exactly to map center)
           if (_ready)
-            const Center(
+            Center(
               child: Padding(
                 padding: EdgeInsets.only(bottom: 48),
-                child: Icon(Icons.location_on, color: Colors.red, size: 48),
+                child: Icon(
+                  Icons.location_on,
+                  color: AppTheme.errorColor,
+                  size: 48,
+                ),
               ),
             ),
           // Pin shadow (at map center point)
@@ -276,9 +280,9 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on,
-                        color: Colors.red,
+                        color: AppTheme.errorColor,
                         size: 24,
                       ),
                       const SizedBox(width: AppSpace.md),

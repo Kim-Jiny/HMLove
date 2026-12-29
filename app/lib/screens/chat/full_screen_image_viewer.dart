@@ -9,7 +9,6 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/theme.dart';
 import '../../core/top_snackbar.dart';
 import '../../widgets/cute/loader.dart';
 import '../../widgets/cute/mood_face.dart';
@@ -417,7 +416,7 @@ class _ViewerButton extends StatelessWidget {
           ),
           child: busy
               ? const Center(child: CuteLoader(size: 8))
-              : Icon(icon, size: 22, color: AppTheme.ink),
+              : Icon(icon, size: 22, color: _FullScreenImageViewerState._bg),
         ),
       ),
     );
@@ -439,7 +438,7 @@ class _Pill extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          color: AppTheme.ink,
+          color: _FullScreenImageViewerState._bg,
           fontSize: AppType.sub,
           fontWeight: FontWeight.w700,
         ),

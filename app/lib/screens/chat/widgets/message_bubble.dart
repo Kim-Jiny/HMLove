@@ -70,10 +70,10 @@ class MessageBubble extends StatelessWidget {
                     else if (message.status == MessageStatus.failed)
                       GestureDetector(
                         onTap: onRetry,
-                        child: const Icon(
+                        child: Icon(
                           Icons.error_outline,
                           size: 16,
-                          color: Colors.red,
+                          color: AppTheme.errorColor,
                         ),
                       )
                     else ...[

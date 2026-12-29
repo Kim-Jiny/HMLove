@@ -16,6 +16,7 @@ import 'add_sheet.dart';
 import 'cute_nav_bar.dart';
 import '../core/design_tokens.dart';
 import '../widgets/cute/motion.dart';
+import '../core/theme.dart';
 
 class MainShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
@@ -89,9 +90,9 @@ class _MainShellState extends ConsumerState<MainShell>
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.info_outline, color: Colors.orange, size: 24),
+              Icon(Icons.info_outline, color: AppTheme.usColor, size: 24),
               SizedBox(width: AppSpace.sm),
               Text('커플 해제 알림'),
             ],

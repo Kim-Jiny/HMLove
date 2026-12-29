@@ -345,6 +345,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(radiusMd),
         ),
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: primarySoft,
+          selectedForegroundColor: textPrimary,
+          foregroundColor: textSecondary,
+          side: BorderSide(color: borderColor),
+        ),
+      ),
       chipTheme: ChipThemeData(
         backgroundColor: primarySoft,
         selectedColor: primaryColor,

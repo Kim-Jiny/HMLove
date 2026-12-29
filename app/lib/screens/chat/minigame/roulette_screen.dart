@@ -187,9 +187,9 @@ class _RouletteScreenState extends State<RouletteScreen>
                         PressScale(
                           child: IconButton(
                             tooltip: '항목 삭제',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.remove_circle_outline,
-                              color: Colors.red,
+                              color: AppTheme.errorColor,
                               size: 22,
                             ),
                             onPressed: () => _removeOption(i),
@@ -367,7 +367,7 @@ class _WheelPainter extends CustomPainter {
       center,
       radius * 0.12,
       Paint()
-        ..color = Colors.grey.shade300
+        ..color = AppTheme.borderColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2,
     );

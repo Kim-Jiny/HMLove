@@ -69,9 +69,9 @@ class LocationBubble extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on,
-                            color: Colors.red,
+                            color: AppTheme.errorColor,
                             size: 36,
                           ),
                           const SizedBox(height: AppSpace.xs),
@@ -136,7 +136,7 @@ class LocationBubble extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on, size: 18, color: Colors.red),
+                  Icon(Icons.location_on, size: 18, color: AppTheme.errorColor),
                   const SizedBox(width: AppSpace.sm),
                   Expanded(
                     child: Text(

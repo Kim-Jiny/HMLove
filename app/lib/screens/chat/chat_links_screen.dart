@@ -169,9 +169,9 @@ class _ChatLinksScreenState extends State<ChatLinksScreen> {
                   ),
                   title: Text(
                     _displayUrl(item.url),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: AppType.sub,
-                      color: Colors.blue,
+                      color: AppTheme.primaryColor,
                       decoration: TextDecoration.underline,
                     ),
                     maxLines: 2,

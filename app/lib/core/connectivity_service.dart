@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'design_tokens.dart';
+import 'theme.dart';
 
 /// true = online, false = offline
 final connectivityProvider = NotifierProvider<ConnectivityNotifier, bool>(
@@ -47,7 +48,7 @@ class OfflineBanner extends ConsumerWidget {
         vertical: AppSpace.sm,
         horizontal: AppSpace.lg,
       ),
-      color: Colors.red.shade600,
+      color: AppTheme.errorColor,
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

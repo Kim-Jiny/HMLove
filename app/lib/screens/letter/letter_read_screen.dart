@@ -271,7 +271,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryLight.withValues(alpha: 0.2),
+                            color: AppTheme.cardColor,
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -282,7 +282,9 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                               style: TextStyle(
                                 fontSize: AppType.body,
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryColor,
+                                color: isWriter
+                                    ? AppTheme.primaryColor
+                                    : AppTheme.youColor,
                               ),
                             ),
                           ),
@@ -352,7 +354,9 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                   Center(
                     child: Icon(
                       Icons.favorite,
-                      color: AppTheme.primaryLight.withValues(alpha: 0.5),
+                      color: isWriter
+                          ? AppTheme.primaryColor
+                          : AppTheme.youColor,
                       size: 28,
                     ),
                   ),

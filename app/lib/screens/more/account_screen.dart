@@ -24,14 +24,18 @@ class AccountScreen extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.warning_amber_rounded, color: Colors.red, size: 24),
+            Icon(
+              Icons.warning_amber_rounded,
+              color: AppTheme.errorColor,
+              size: 24,
+            ),
             SizedBox(width: AppSpace.sm),
             Text('회원탈퇴'),
           ],
         ),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -51,7 +55,10 @@ class AccountScreen extends ConsumerWidget {
             SizedBox(height: AppSpace.md),
             Text(
               '이 작업은 되돌릴 수 없습니다.',
-              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: AppTheme.errorColor,
+              ),
             ),
           ],
         ),
@@ -65,7 +72,7 @@ class AccountScreen extends ConsumerWidget {
           PressScale(
             child: TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text('다음', style: TextStyle(color: Colors.red.shade400)),
+              child: Text('다음', style: TextStyle(color: AppTheme.errorColor)),
             ),
           ),
         ],
@@ -86,10 +93,10 @@ class AccountScreen extends ConsumerWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              title: const Text(
+              title: Text(
                 '최종 확인',
                 style: TextStyle(
-                  color: Colors.red,
+                  color: AppTheme.errorColor,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -126,7 +133,9 @@ class AccountScreen extends ConsumerWidget {
                     onPressed: controller.text.trim() == '탈퇴'
                         ? () => Navigator.pop(ctx, true)
                         : null,
-                    style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.errorColor,
+                    ),
                     child: const Text('회원탈퇴'),
                   ),
                 ),
@@ -179,7 +188,7 @@ class AccountScreen extends ConsumerWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.heart_broken, color: Colors.red.shade400, size: 24),
+            Icon(Icons.heart_broken, color: AppTheme.errorColor, size: 24),
             const SizedBox(width: AppSpace.sm),
             const Text('커플 해제'),
           ],
@@ -201,7 +210,7 @@ class AccountScreen extends ConsumerWidget {
           PressScale(
             child: TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: Text('다음', style: TextStyle(color: Colors.red.shade400)),
+              child: Text('다음', style: TextStyle(color: AppTheme.errorColor)),
             ),
           ),
         ],
@@ -222,14 +231,14 @@ class AccountScreen extends ConsumerWidget {
             children: [
               Icon(
                 Icons.warning_amber_rounded,
-                color: Colors.red.shade700,
+                color: AppTheme.errorColor,
                 size: 28,
               ),
               const SizedBox(width: AppSpace.sm),
-              Text('데이터 삭제 경고', style: TextStyle(color: Colors.red.shade700)),
+              Text('데이터 삭제 경고', style: TextStyle(color: AppTheme.errorColor)),
             ],
           ),
-          content: const Column(
+          content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -253,7 +262,7 @@ class AccountScreen extends ConsumerWidget {
                 '이 작업은 되돌릴 수 없습니다.',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
-                  color: Colors.red,
+                  color: AppTheme.errorColor,
                 ),
               ),
             ],
@@ -270,7 +279,7 @@ class AccountScreen extends ConsumerWidget {
                 onPressed: () => Navigator.pop(ctx, true),
                 child: Text(
                   '그래도 해제',
-                  style: TextStyle(color: Colors.red.shade700),
+                  style: TextStyle(color: AppTheme.errorColor),
                 ),
               ),
             ),
@@ -292,10 +301,10 @@ class AccountScreen extends ConsumerWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
-                title: const Text(
+                title: Text(
                   '최종 확인',
                   style: TextStyle(
-                    color: Colors.red,
+                    color: AppTheme.errorColor,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -333,7 +342,7 @@ class AccountScreen extends ConsumerWidget {
                           ? () => Navigator.pop(ctx, true)
                           : null,
                       style: FilledButton.styleFrom(
-                        backgroundColor: Colors.red,
+                        backgroundColor: AppTheme.errorColor,
                       ),
                       child: const Text('커플 해제'),
                     ),
@@ -423,7 +432,7 @@ class _DeleteItem extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpace.xs),
       child: Row(
         children: [
-          Icon(Icons.close, size: 14, color: Colors.red.shade300),
+          Icon(Icons.close, size: 14, color: AppTheme.errorColor),
           const SizedBox(width: AppSpace.sm),
           Text(text, style: const TextStyle(fontSize: AppType.sub)),
         ],

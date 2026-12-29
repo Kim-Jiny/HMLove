@@ -273,10 +273,10 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                         ),
                       ),
                       const SizedBox(width: AppSpace.sm),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward,
                         size: 16,
-                        color: Colors.grey,
+                        color: AppTheme.textHint,
                       ),
                       const SizedBox(width: AppSpace.sm),
                       Expanded(
@@ -299,9 +299,9 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                         PressScale(
                           child: IconButton(
                             tooltip: '항목 삭제',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.remove_circle_outline,
-                              color: Colors.red,
+                              color: AppTheme.errorColor,
                               size: 22,
                             ),
                             onPressed: () => _removePlayer(i),
@@ -380,7 +380,7 @@ class _LadderScreenState extends ConsumerState<LadderScreen>
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpace.md),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade50,
+                  color: AppTheme.softOutline,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -451,7 +451,7 @@ class _LadderPainter extends CustomPainter {
 
     // Draw vertical lines
     final vertPaint = Paint()
-      ..color = Colors.grey.shade300
+      ..color = AppTheme.borderColor
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
 
@@ -466,7 +466,7 @@ class _LadderPainter extends CustomPainter {
 
     // Draw horizontal rungs
     final rungPaint = Paint()
-      ..color = Colors.grey.shade400
+      ..color = AppTheme.borderColor
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
 
@@ -498,7 +498,7 @@ class _LadderPainter extends CustomPainter {
         canvas,
         goals[i],
         Offset(x, size.height - bottomPadding + 10),
-        Colors.grey.shade700,
+        AppTheme.textSecondary,
         fontSize: AppType.caption,
         above: false,
       );

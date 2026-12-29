@@ -680,8 +680,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
       }
       actions.add(
         ListTile(
-          leading: const Icon(Icons.delete_outline, color: Colors.red),
-          title: const Text('삭제', style: TextStyle(color: Colors.red)),
+          leading: Icon(Icons.delete_outline, color: AppTheme.errorColor),
+          title: Text('삭제', style: TextStyle(color: AppTheme.errorColor)),
           onTap: () {
             Navigator.pop(context);
             setState(() {
@@ -838,8 +838,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                         : null,
                     child: Text(
                       '삭제 (${_selectedForDelete.length})',
-                      style: const TextStyle(
-                        color: Colors.red,
+                      style: TextStyle(
+                        color: AppTheme.errorColor,
                         fontWeight: FontWeight.bold,
                         fontSize: AppType.body,
                       ),
@@ -1002,7 +1002,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                           color: isCaptureSelected
                               ? AppTheme.primaryColor.withValues(alpha: 0.1)
                               : isDeleteSelected
-                              ? Colors.red.withValues(alpha: 0.08)
+                              ? AppTheme.errorColor.withValues(alpha: 0.08)
                               : isHighlighted
                               ? Colors.amber.withValues(alpha: 0.25)
                               : null,
@@ -1019,7 +1019,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                                               ? Icons.check_circle
                                               : Icons.radio_button_unchecked,
                                           color: isDeleteSelected
-                                              ? Colors.red
+                                              ? AppTheme.errorColor
                                               : AppTheme.textHint,
                                           size: 22,
                                         )
@@ -1085,12 +1085,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen>
                 horizontal: AppSpace.lg,
                 vertical: AppSpace.sm,
               ),
-              color: Colors.red.shade50,
+              color: AppTheme.errorColor.withValues(alpha: 0.12),
               child: Text(
                 chatState.error!,
                 style: TextStyle(
                   fontSize: AppType.caption,
-                  color: Colors.red.shade700,
+                  color: AppTheme.errorColor,
                 ),
               ),
             ),

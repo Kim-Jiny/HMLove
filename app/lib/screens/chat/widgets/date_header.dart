@@ -21,7 +21,7 @@ class DateHeader extends StatelessWidget {
             vertical: AppSpace.xs,
           ),
           decoration: BoxDecoration(
-            color: AppTheme.butterSoft,
+            color: AppTheme.softOutline,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(

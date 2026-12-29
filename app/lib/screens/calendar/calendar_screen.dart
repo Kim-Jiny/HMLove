@@ -219,17 +219,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                           Navigator.pop(context);
                           _showDeleteConfirm(event);
                         },
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_outline,
                           size: 18,
-                          color: Colors.red,
+                          color: AppTheme.errorColor,
                         ),
-                        label: const Text(
+                        label: Text(
                           '삭제',
-                          style: TextStyle(color: Colors.red),
+                          style: TextStyle(color: AppTheme.errorColor),
                         ),
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.red),
+                          side: BorderSide(color: AppTheme.errorColor),
                         ),
                       ),
                     ),

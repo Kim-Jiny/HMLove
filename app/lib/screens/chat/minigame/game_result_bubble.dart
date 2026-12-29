@@ -151,7 +151,7 @@ class _RouletteBubble extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: isWinner
                         ? AppTheme.primaryColor.withValues(alpha: 0.1)
-                        : Colors.grey.shade100,
+                        : AppTheme.softOutline,
                     borderRadius: BorderRadius.circular(12),
                     border: isWinner
                         ? Border.all(color: AppTheme.primaryColor, width: 1)

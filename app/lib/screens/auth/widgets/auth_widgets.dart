@@ -70,7 +70,7 @@ class ErrorBanner extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpace.md),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFEEEE),
+          color: AppTheme.errorColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
         ),
         child: Row(

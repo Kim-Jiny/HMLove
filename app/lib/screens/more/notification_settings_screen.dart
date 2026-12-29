@@ -1164,17 +1164,17 @@ class _RecordingIndicator extends StatelessWidget {
         vertical: AppSpace.md,
       ),
       decoration: BoxDecoration(
-        color: Colors.red.shade50,
+        color: AppTheme.errorColor.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.red.shade200),
+        border: Border.all(color: AppTheme.errorColor.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
           Container(
             width: 12,
             height: 12,
-            decoration: const BoxDecoration(
-              color: Colors.red,
+            decoration: BoxDecoration(
+              color: AppTheme.errorColor,
               shape: BoxShape.circle,
             ),
           ),
@@ -1183,11 +1183,11 @@ class _RecordingIndicator extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
+                Text(
                   '녹음 중...',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: Colors.red,
+                    color: AppTheme.errorColor,
                   ),
                 ),
                 const SizedBox(height: AppSpace.xxs),
@@ -1196,8 +1196,12 @@ class _RecordingIndicator extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: seconds / 5,
-                    backgroundColor: Colors.red.shade100,
-                    valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+                    backgroundColor: AppTheme.errorColor.withValues(
+                      alpha: 0.12,
+                    ),
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppTheme.errorColor,
+                    ),
                     minHeight: 4,
                   ),
                 ),
@@ -1209,7 +1213,7 @@ class _RecordingIndicator extends StatelessWidget {
             '${seconds}s / 5s',
             style: TextStyle(
               fontSize: AppType.caption,
-              color: Colors.red.shade700,
+              color: AppTheme.errorColor,
             ),
           ),
           const SizedBox(width: AppSpace.sm),
@@ -1217,8 +1221,8 @@ class _RecordingIndicator extends StatelessWidget {
             onTap: onStop,
             child: Container(
               padding: const EdgeInsets.all(AppSpace.sm),
-              decoration: const BoxDecoration(
-                color: Colors.red,
+              decoration: BoxDecoration(
+                color: AppTheme.errorColor,
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.stop, color: AppTheme.onPrimary, size: 20),

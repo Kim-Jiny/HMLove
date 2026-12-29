@@ -101,7 +101,9 @@ class HolidayDiagnosisSheet extends StatelessWidget {
                       width: 12,
                       height: 12,
                       decoration: BoxDecoration(
-                        color: c.color != null ? Color(c.color!) : Colors.grey,
+                        color: c.color != null
+                            ? Color(c.color!)
+                            : AppTheme.textHint,
                         shape: BoxShape.circle,
                       ),
                     ),
