@@ -11,9 +11,11 @@ import '../../providers/compose_provider.dart';
 import '../../providers/diary_provider.dart';
 import '../../providers/feed_provider.dart';
 import '../../providers/letter_provider.dart';
+import '../../widgets/common/content_frame.dart';
 import '../../widgets/common/state_views.dart';
 import '../diary/diary_screen.dart';
 import '../feed/feed_screen.dart';
+import '../feed/widgets/feed_detail_screen.dart';
 import '../letter/letter_list_screen.dart';
 import '../../core/design_tokens.dart';
 import '../../widgets/cute/motion.dart';
@@ -81,7 +83,7 @@ class _MemoriesScreenState extends ConsumerState<MemoriesScreen>
         child: TabBarView(
           controller: _tabs,
           children: [
-            _Timeline(onOpenPhotos: () => _tabs.animateTo(1)),
+            const _Timeline(),
             const FeedScreen(embedded: true),
             const DiaryScreen(embedded: true),
             const LetterListScreen(embedded: true),
@@ -111,8 +113,7 @@ class _Memory {
 }
 
 class _Timeline extends ConsumerStatefulWidget {
-  final VoidCallback onOpenPhotos;
-  const _Timeline({required this.onOpenPhotos});
+  const _Timeline();
 
   @override
   ConsumerState<_Timeline> createState() => _TimelineState();
@@ -144,6 +145,22 @@ class _TimelineState extends ConsumerState<_Timeline> {
     return false;
   }
 
+  void _push(Widget screen) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ContentFrame(child: screen)),
+    );
+  }
+
+  void _openFeed(String feedId) {
+    final index = ref
+        .read(feedProvider)
+        .feeds
+        .indexWhere((f) => f.id == feedId);
+    if (index < 0) return;
+    _push(FeedDetailScreen(initialIndex: index));
+  }
+
   List<_Memory> _merge() {
     final feed = ref.watch(feedProvider);
     final diary = ref.watch(diaryProvider);
@@ -157,7 +174,7 @@ class _TimelineState extends ConsumerState<_Timeline> {
           label: f.authorNickname ?? '',
           text: f.content,
           imageUrl: f.imageUrls.isEmpty ? null : f.imageUrls.first,
-          onTap: widget.onOpenPhotos,
+          onTap: () => _openFeed(f.id),
         ),
       for (final d in [
         ...diary.of(DiaryScope.shared),
@@ -170,7 +187,7 @@ class _TimelineState extends ConsumerState<_Timeline> {
               ? '나만 보는 일기'
               : '${d.authorName}의 교환일기',
           text: d.content,
-          onTap: () => context.push('/diary'),
+          onTap: () => _push(DiaryEntryScreen(entry: d)),
         ),
       for (final l in letters.where((l) => l.isDelivered))
         _Memory(

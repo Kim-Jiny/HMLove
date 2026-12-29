@@ -96,23 +96,38 @@ class WidgetService {
           nextAnniversaryDaysLeft,
         ),
     ]);
+    // 로그아웃·재연결 뒤에는 배경 사진이 비어 있으므로 다시 넣는다.
+    try {
+      if (await HomeWidget.getWidgetData<String>('widgetPhoto') == null) {
+        await WidgetPhoto.push();
+      }
+    } catch (e) {
+      _devLog('[WidgetService] photo restore failed: $e');
+    }
     await refresh();
   }
 
-  /// Clear widget data on logout
+  /// 로그아웃: 로그인 정보와 고른 배경 사진까지 모두 지운다.
   static Future<void> clearData() async {
+    await WidgetPhoto.reset();
+    await Future.wait([
+      HomeWidget.saveWidgetData<String?>('authToken', null),
+      HomeWidget.saveWidgetData<String?>('refreshToken', null),
+      HomeWidget.saveWidgetData<String?>('apiBaseUrl', null),
+    ]);
+    await clearCoupleData();
+  }
+
+  /// 커플 해제: 커플 데이터만 지운다. 로그인 정보와 배경 사진은 남는다.
+  static Future<void> clearCoupleData() async {
     final calendarMonths = await _loadTrackedMonths(_calendarEventMonthsKey);
     final deviceMonths = await _loadTrackedMonths(
       _deviceCalendarEventMonthsKey,
     );
     final holidayMonths = await _loadTrackedMonths(_holidayEventMonthsKey);
 
-    await WidgetPhoto.reset();
     final clears = <Future<bool?>>[
       HomeWidget.saveWidgetData('isConnected', false),
-      HomeWidget.saveWidgetData<String?>('authToken', null),
-      HomeWidget.saveWidgetData<String?>('refreshToken', null),
-      HomeWidget.saveWidgetData<String?>('apiBaseUrl', null),
       HomeWidget.saveWidgetData<String?>('myUserId', null),
       HomeWidget.saveWidgetData<String?>('myName', null),
       HomeWidget.saveWidgetData<String?>('partnerName', null),

@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/theme.dart';
@@ -12,6 +11,8 @@ import '../../widgets/common/confirm_dialog.dart';
 import '../../core/design_tokens.dart';
 import '../../widgets/cute/motion.dart';
 import '../../widgets/common/skeleton.dart';
+import '../../widgets/common/content_frame.dart';
+import 'doodle_canvas_screen.dart';
 
 class DoodleHistoryScreen extends ConsumerStatefulWidget {
   const DoodleHistoryScreen({super.key});
@@ -43,7 +44,13 @@ class _DoodleHistoryScreenState extends ConsumerState<DoodleHistoryScreen>
   }
 
   Future<void> _openCanvas() async {
-    final result = await context.push<bool>('/doodle/canvas');
+    // '우리'에서도 여는 화면이라 셸 라우트 대신 바로 올린다.
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ContentFrame(child: DoodleCanvasScreen()),
+      ),
+    );
     if (result == true && mounted) {
       ref.read(doodleProvider.notifier).fetchHistory();
     }

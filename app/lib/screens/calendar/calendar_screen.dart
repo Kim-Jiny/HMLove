@@ -898,8 +898,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 ),
                 if (calendarState.deviceCalendarEnabled)
                   _buildLegend(AppTheme.mint, '기기'),
-                if (calendarState.holidayOverlayEnabled)
-                  _buildLegend(AppTheme.errorColor, '공휴일'),
               ],
             ),
           ),

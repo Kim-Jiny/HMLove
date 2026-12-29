@@ -78,10 +78,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   void _syncWidgetCouple(dynamic coupleState) {
     final couple = coupleState.couple;
-    if (couple == null) {
-      WidgetService.clearData();
-      return;
-    }
+    // 아직 못 불러온 것일 수 있다(로딩·오프라인). 해제와 로그아웃은 각자 비운다.
+    if (couple == null) return;
     final u = ref.read(currentUserProvider);
     final anniversary = nextAnniversary(couple.startDate);
     WidgetService.updateCoupleData(

@@ -11,15 +11,8 @@ import '../../../widgets/common/confirm_dialog.dart';
 
 class FeedDetailScreen extends ConsumerStatefulWidget {
   final int initialIndex;
-  final void Function(Feed feed) onComment;
-  final void Function(Feed feed) onDelete;
 
-  const FeedDetailScreen({
-    super.key,
-    required this.initialIndex,
-    required this.onComment,
-    required this.onDelete,
-  });
+  const FeedDetailScreen({super.key, required this.initialIndex});
 
   @override
   ConsumerState<FeedDetailScreen> createState() => _FeedDetailScreenState();

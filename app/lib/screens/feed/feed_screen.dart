@@ -389,13 +389,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ContentFrame(
-          child: FeedDetailScreen(
-            initialIndex: initialIndex,
-            onComment: _openComments,
-            onDelete: _showDeleteConfirm,
-          ),
-        ),
+        builder: (_) =>
+            ContentFrame(child: FeedDetailScreen(initialIndex: initialIndex)),
       ),
     );
   }
@@ -473,6 +468,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   Widget _buildGridView(List<Feed> feeds, bool isLoading) {
     return CustomScrollView(
       controller: _scrollController,
+      // 게시물이 적어도 당겨서 새로고침할 수 있게.
+      physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverGrid(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -504,6 +501,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   Widget _buildListView(List<Feed> feeds, bool isLoading) {
     return ListView.builder(
       controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: feeds.length + (isLoading ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == feeds.length) {

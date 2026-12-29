@@ -30,6 +30,7 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell>
     with WidgetsBindingObserver {
   DateTime? _lastBackPressed;
+  int? _activeBranch;
 
   @override
   void initState() {
@@ -114,6 +115,20 @@ class _MainShellState extends ConsumerState<MainShell>
         ),
       );
     }
+  }
+
+  /// '+' 시트나 뒤로 가기로 탭이 바뀌어도 채팅 '보는 중' 상태가 따라가게 한다.
+  @override
+  void didUpdateWidget(MainShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final index = widget.navigationShell.currentIndex;
+    if (_activeBranch == index) return;
+    _activeBranch = index;
+    // 빌드 중에는 상태를 바꿀 수 없어 다음 프레임에 알린다.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(chatProvider.notifier).setChatScreenActive(index == 1);
+    });
   }
 
   void _selectBranch(int index) {

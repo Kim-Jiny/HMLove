@@ -116,7 +116,11 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
         if (eventType == "holiday") return "holiday"
         if (isAnniversary || eventType == "anniversary") return "us"
         if (eventType == "device") return "me"
-        val createdBy = if (obj.isNull("createdBy")) "" else obj.optString("createdBy", "")
+        // 서버 응답은 authorId, 앱이 저장한 것은 createdBy.
+        val createdBy = listOf("createdBy", "authorId")
+            .firstNotNullOfOrNull { key ->
+                if (obj.isNull(key)) null else obj.optString(key, "").ifEmpty { null }
+            } ?: ""
         return when {
             createdBy.isEmpty() -> "us"
             myUserId.isEmpty() -> ""
@@ -670,7 +674,7 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                                     .let { Tone(it, it) }
                             }
                             style.text(barView, R.id.event_bar_text, style.onPrimary)
-                            style.backgroundTint(barView, R.id.event_bar_text, tint)
+                            style.fill(barView, R.id.event_bar_text, tint)
                             cellView.addView(R.id.cell_events_container, barView)
                         }
                     }

@@ -89,16 +89,12 @@ class PokeReceiver : BroadcastReceiver() {
             var message = "콕을 보내지 못했어요"
             var sent = false
             try {
-                val conn = (URL("$base/poke").openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
-                    connectTimeout = 8000
-                    readTimeout = 8000
-                    doOutput = true
-                    setRequestProperty("Authorization", "Bearer $token")
-                    setRequestProperty("Content-Type", "application/json")
+                var code = post(base, token)
+                // access token 은 1시간이면 만료되므로 한 번 갱신하고 다시 보낸다.
+                if (code == 401 || code == 403) {
+                    WidgetTokenRefresher.refresh(prefs)?.let { code = post(base, it) }
                 }
-                conn.outputStream.use { it.write("""{"kind":"miss"}""".toByteArray()) }
-                when (conn.responseCode) {
+                when (code) {
                     201, 200 -> {
                         sent = true
                         message = "보고싶어 콕을 보냈어요"
@@ -106,9 +102,8 @@ class PokeReceiver : BroadcastReceiver() {
                     }
                     429 -> message = "조금만 천천히 보내주세요"
                     400 -> message = "상대방이 연결되면 보낼 수 있어요"
-                    401 -> message = "앱을 한 번 열어 다시 로그인해 주세요"
+                    401, 403 -> message = "앱을 한 번 열어 다시 로그인해 주세요"
                 }
-                conn.disconnect()
             } catch (_: Exception) {
             }
             ui.post {
@@ -121,6 +116,24 @@ class PokeReceiver : BroadcastReceiver() {
                 Toast.makeText(app, message, Toast.LENGTH_SHORT).show()
                 pending.finish()
             }
+        }
+    }
+
+    /** 콕을 보내고 응답 코드를 돌려준다. */
+    private fun post(base: String, token: String): Int {
+        val conn = (URL("$base/poke").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"
+            connectTimeout = 8000
+            readTimeout = 8000
+            doOutput = true
+            setRequestProperty("Authorization", "Bearer $token")
+            setRequestProperty("Content-Type", "application/json")
+        }
+        return try {
+            conn.outputStream.use { it.write("""{"kind":"miss"}""".toByteArray()) }
+            conn.responseCode
+        } finally {
+            conn.disconnect()
         }
     }
 

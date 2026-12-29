@@ -23,6 +23,7 @@ import 'widgets/menu_widgets.dart';
 import '../../widgets/common/confirm_dialog.dart';
 import '../../core/design_tokens.dart';
 import '../../widgets/cute/motion.dart';
+import '../doodle/doodle_history_screen.dart';
 
 final _appVersionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
@@ -362,7 +363,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                     SheetRow(
                       icon: Icons.brush_outlined,
                       title: '그림 보관함',
-                      onTap: () => context.go('/doodle'),
+                      // '우리' 위에 올려야 뒤로 버튼으로 돌아온다.
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              const ContentFrame(child: DoodleHistoryScreen()),
+                        ),
+                      ),
                     ),
                 ],
               ),

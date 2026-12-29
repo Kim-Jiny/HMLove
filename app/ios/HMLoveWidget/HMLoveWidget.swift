@@ -228,7 +228,9 @@ func ownerFromServer(_ dict: [String: Any], eventType: String, isAnniversary: Bo
     if eventType == "holiday" { return "holiday" }
     if isAnniversary || eventType == "anniversary" { return "us" }
     if eventType == "device" { return "me" }
-    guard let createdBy = dict["createdBy"] as? String, !createdBy.isEmpty else { return "us" }
+    // 서버 응답은 authorId, 앱이 저장한 것은 createdBy.
+    let author = (dict["createdBy"] as? String) ?? (dict["authorId"] as? String)
+    guard let createdBy = author, !createdBy.isEmpty else { return "us" }
     guard let myId = UserDefaults(suiteName: "group.com.jiny.hmlove")?.string(forKey: "myUserId") else { return nil }
     return createdBy == myId ? "me" : "you"
 }

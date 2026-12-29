@@ -117,6 +117,51 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen>
   }
 }
 
+/// 일기 한 편 보기. 추억에서 눌러 들어온다. 내 일기는 누르면 고친다.
+class DiaryEntryScreen extends ConsumerWidget {
+  final DiaryEntry entry;
+  const DiaryEntryScreen({super.key, required this.entry});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(diaryProvider);
+    // 고치거나 지운 내용이 바로 보이게 목록에서 다시 찾는다.
+    final current = [
+      ...state.of(DiaryScope.shared),
+      ...state.of(DiaryScope.mine),
+    ].where((e) => e.id == entry.id).firstOrNull;
+    final mine = entry.authorId == ref.watch(currentUserProvider)?.id;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(entry.kind == DiaryKind.private ? '나만 보는 일기' : '교환일기'),
+      ),
+      body: current == null
+          ? const EmptyState(title: '지워진 일기예요', message: '')
+          : SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+              child: _DiaryCard(
+                entry: current,
+                mine: mine,
+                showAuthor: current.kind != DiaryKind.private,
+                expanded: true,
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ContentFrame(
+                      child: DiaryWriteScreen(
+                        kind: current.kind,
+                        existing: current,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+    );
+  }
+}
+
 class _DiaryList extends ConsumerWidget {
   final DiaryScope scope;
   final List<DiaryEntry> entries;
@@ -180,11 +225,15 @@ class _DiaryCard extends StatelessWidget {
   final bool mine;
   final bool showAuthor;
   final VoidCallback onTap;
+
+  /// true 면 본문을 자르지 않는다.
+  final bool expanded;
   const _DiaryCard({
     required this.entry,
     required this.mine,
     required this.showAuthor,
     required this.onTap,
+    this.expanded = false,
   });
 
   @override
@@ -239,8 +288,8 @@ class _DiaryCard extends StatelessWidget {
               const SizedBox(height: AppSpace.md),
               Text(
                 entry.content,
-                maxLines: 8,
-                overflow: TextOverflow.ellipsis,
+                maxLines: expanded ? null : 8,
+                overflow: expanded ? null : TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: AppType.body, height: 1.8),
               ),
             ],

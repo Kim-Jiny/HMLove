@@ -94,6 +94,22 @@ class WidgetStyle(context: Context, prefs: SharedPreferences) {
         }
     }
 
-    fun card(views: RemoteViews) =
-        backgroundTint(views, R.id.widget_card, background.alpha(backgroundAlpha))
+    /**
+     * 면 전체를 [t] 색으로. Android 11 이하는 배경 tint 를 바꿀 수 없어 색을 직접 칠한다
+     * (모서리 둥글림은 없어진다).
+     */
+    fun fill(views: RemoteViews, id: Int, t: Tone) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            backgroundTint(views, id, t)
+        } else {
+            views.setInt(id, "setBackgroundColor", pick(t))
+        }
+    }
+
+    fun card(views: RemoteViews) {
+        // 기본 설정이면 Android 11 이하에서도 둥근 리소스 배경이 글자색과 맞는다.
+        val asResource = !themed && backgroundAlpha == 255 && mode != "light" && mode != "dark"
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && asResource) return
+        fill(views, R.id.widget_card, background.alpha(backgroundAlpha))
+    }
 }

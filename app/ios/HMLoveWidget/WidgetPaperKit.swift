@@ -50,18 +50,35 @@ struct PokeIntent: AppIntent {
               let url = URL(string: "\(baseUrl)/poke") else {
             return .result()
         }
+        defaults.set(Date().timeIntervalSince1970, forKey: PokeIntent.sentAtKey)
+        var status = await PokeIntent.send(url: url, token: token)
+        // access token 은 1시간이면 만료되므로 한 번 갱신하고 다시 보낸다.
+        if status == 401 || status == 403 {
+            let newToken: String? = await withCheckedContinuation { continuation in
+                DoodleWidgetTokenRefresher.refresh(defaults: defaults, baseUrl: baseUrl) {
+                    continuation.resume(returning: $0)
+                }
+            }
+            if let newToken = newToken {
+                status = await PokeIntent.send(url: url, token: newToken)
+            }
+        }
+        if !(200..<300).contains(status) {
+            defaults.removeObject(forKey: PokeIntent.sentAtKey)
+        }
+        return .result()
+    }
+
+    /// 콕을 보내고 응답 코드를 돌려준다. 연결에 실패하면 0.
+    private static func send(url: URL, token: String) async -> Int {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 8
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = #"{"kind":"miss"}"#.data(using: .utf8)
-        defaults.set(Date().timeIntervalSince1970, forKey: PokeIntent.sentAtKey)
         let response = try? await URLSession.shared.data(for: request).1 as? HTTPURLResponse
-        if !(200..<300).contains(response?.statusCode ?? 0) {
-            defaults.removeObject(forKey: PokeIntent.sentAtKey)
-        }
-        return .result()
+        return response?.statusCode ?? 0
     }
 }
 

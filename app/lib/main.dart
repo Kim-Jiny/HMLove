@@ -110,6 +110,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
                             _defaultWidgetEventColor(eventType, isAnniversary),
                         'isAnniversary': isAnniversary,
                         'eventType': eventType,
+                        // 위젯이 나/상대 색을 고르는 데 쓴다.
+                        'createdBy': event['createdBy'] ?? event['authorId'],
                       };
                     })
                     .toList();
