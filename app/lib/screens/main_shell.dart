@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/app_back.dart';
 import '../core/connectivity_service.dart';
 import '../core/push_notification_service.dart';
 import '../core/router.dart';
@@ -160,17 +160,17 @@ class _MainShellState extends ConsumerState<MainShell>
           return;
         }
 
-        // 홈 탭에서 2초 내 두 번 누르면 앱 종료
+        // 홈 탭에서 2초 내 두 번 누르면 백그라운드로 (앱은 끄지 않는다)
         final now = DateTime.now();
         if (_lastBackPressed != null &&
             now.difference(_lastBackPressed!) < const Duration(seconds: 2)) {
-          SystemNavigator.pop();
+          moveAppToBackground();
           return;
         }
         _lastBackPressed = now;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('한 번 더 누르면 앱이 종료됩니다'),
+            content: Text('한 번 더 누르면 홈 화면으로 나가요'),
             duration: Duration(seconds: 2),
             behavior: SnackBarBehavior.floating,
           ),

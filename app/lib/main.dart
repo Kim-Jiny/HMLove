@@ -17,6 +17,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
 
+import 'core/app_back.dart';
 import 'core/ad_service.dart';
 import 'core/api_client.dart';
 import 'core/constants.dart';
@@ -235,6 +236,8 @@ class HMLoveApp extends ConsumerStatefulWidget {
 
 class _HMLoveAppState extends ConsumerState<HMLoveApp>
     with WidgetsBindingObserver {
+  KeepAliveBackButtonDispatcher? _backDispatcher;
+
   StreamSubscription<Uri?>? _widgetClickSub;
 
   @override
@@ -372,7 +375,12 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
       child: MaterialApp.router(
         title: AppConstants.appName,
         theme: AppTheme.theme,
-        routerConfig: router,
+        routeInformationProvider: router.routeInformationProvider,
+        routeInformationParser: router.routeInformationParser,
+        routerDelegate: router.routerDelegate,
+        backButtonDispatcher: _backDispatcher ??= KeepAliveBackButtonDispatcher(
+          router,
+        ),
         debugShowCheckedModeBanner: false,
         locale: const Locale('ko', 'KR'),
         supportedLocales: const [Locale('ko', 'KR'), Locale('en', 'US')],

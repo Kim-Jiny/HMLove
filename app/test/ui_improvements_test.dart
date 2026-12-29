@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hive/hive.dart';
 import 'package:hmlove/core/api_client.dart';
 import 'package:hmlove/core/constants.dart';
+import 'package:hmlove/core/app_back.dart';
 import 'package:hmlove/core/theme.dart';
 import 'package:hmlove/widgets/common/skeleton.dart';
 import 'package:hmlove/widgets/cute/motion.dart';
@@ -499,6 +500,48 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox());
     });
+
+    testWidgets(
+      '뒤로 가기: 앱을 끄지 않는다',
+      (tester) async {
+        final calls = <String>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('hmlove/app'),
+          (call) async {
+            calls.add(call.method);
+            return null;
+          },
+        );
+        final router = GoRouter(
+          initialLocation: '/letter', // 알림으로 바로 들어온 상황
+          routes: [
+            GoRoute(path: '/home', builder: (_, _) => const Text('오늘 화면')),
+            GoRoute(path: '/letter', builder: (_, _) => const Text('편지 화면')),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          MaterialApp.router(
+            routeInformationProvider: router.routeInformationProvider,
+            routeInformationParser: router.routeInformationParser,
+            routerDelegate: router.routerDelegate,
+            backButtonDispatcher: KeepAliveBackButtonDispatcher(router),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('오늘 화면'), findsOneWidget);
+        expect(calls, isEmpty);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(calls, ['moveToBack']);
+        expect(find.text('오늘 화면'), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+    );
 
     testWidgets('더하기 시트: 작성 항목이 모여 있다', (tester) async {
       _phone(tester);

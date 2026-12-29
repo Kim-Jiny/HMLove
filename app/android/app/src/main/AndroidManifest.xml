@@ -10,6 +10,7 @@
          머지하지만, 명시적 선언으로 Play Console 데이터 안전 신고와 일관성 확보. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
     <application
+        android:enableOnBackInvokedCallback="false"
         android:label="우리연애"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
