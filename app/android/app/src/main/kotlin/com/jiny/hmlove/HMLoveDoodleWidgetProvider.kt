@@ -116,6 +116,15 @@ class HMLoveDoodleWidgetProvider : AppWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.widget_doodle)
         views.setOnClickPendingIntent(R.id.widget_doodle_root, launchAppIntent(context))
+        runCatching {
+            val style = WidgetStyle(context, HomeWidgetPlugin.getData(context))
+            style.card(views)
+            style.circle(views, R.id.mark_me, style.me, 230)
+            style.circle(views, R.id.mark_you, style.you, 210)
+            style.text(views, R.id.widget_doodle_empty_title, style.textPrimary)
+            style.text(views, R.id.widget_doodle_sender, style.textPrimary)
+            style.text(views, R.id.widget_doodle_date, style.textSecondary)
+        }
 
         val imageUrl = prefs.getString("doodleImageUrl", null)
         if (imageUrl.isNullOrEmpty()) {

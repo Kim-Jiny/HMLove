@@ -636,6 +636,16 @@ class CalendarNotifier extends Notifier<CalendarState> {
   /// [CalendarEvent] 리스트를 위젯이 읽기 편한 JSON-ish 맵 리스트로 변환.
   /// server events / device events 양쪽에서 재사용.
   List<Map<String, dynamic>> _toWidgetEventJson(List<CalendarEvent> events) {
+    final myId = ApiClient.getUserId();
+    // 앱의 일정 점과 같은 규칙. 위젯이 고른 색 조합으로 칠한다.
+    String ownerOf(CalendarEvent e) => switch (e.eventType) {
+      'holiday' => 'holiday',
+      'anniversary' => 'us',
+      'device' => 'me',
+      _ when e.createdBy == null => 'us',
+      _ when e.createdBy == myId => 'me',
+      _ => 'you',
+    };
     return events
         .where((e) => !e.isAuto)
         .map(
@@ -647,6 +657,7 @@ class CalendarNotifier extends Notifier<CalendarState> {
                 _defaultColorForEventType(e.eventType, e.isAnniversary),
             'isAnniversary': e.isAnniversary,
             'eventType': e.eventType,
+            'owner': ownerOf(e),
           },
         )
         .toList();

@@ -41,104 +41,16 @@ struct CalendarWidgetTheme {
         themes.first { $0.id == id } ?? defaultTheme
     }
 
-    // MARK: Cartoon style helpers (기본 "blush" 테마만 파스텔 그라데이션/잉크 윤곽선)
+    // MARK: 색
+    // 기본("blush") 테마는 앱에서 고른 색을, 나머지는 테마 고유 색을 쓴다.
 
     var isDefault: Bool { id == "blush" }
-
-    /// 윤곽선 색: 기본 테마는 잉크, 나머지는 테마 본문색.
-    var outlineColor: Color {
-        isDefault ? WidgetPalette.ink : Color(hex: textPrimaryHex).opacity(id == "charcoal" ? 0.55 : 0.8)
-    }
-
-    /// 하드 오프셋 그림자 색(블러 없음).
-    var hardShadowColor: Color {
-        isDefault ? WidgetPalette.hardShadow : Color(hex: primaryHex).opacity(0.28)
-    }
-
-    /// 카드/필 채움 색.
-    var cardColor: Color {
-        isDefault ? Color.white.opacity(0.78) : Color(hex: textPrimaryHex).opacity(0.07)
-    }
-
-    @ViewBuilder
-    var backgroundView: some View {
-        if isDefault {
-            Rectangle().fill(WidgetPalette.heroGradient)
-        } else {
-            Color(hex: backgroundHex)
-        }
-    }
-}
-
-/// 잉크 윤곽선 + 하드 그림자가 있는 둥근 카드 배경.
-struct CartoonCardBackground: View {
-    let theme: CalendarWidgetTheme
-    var radius: CGFloat = 16
-    var shadowY: CGFloat = 3
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(theme.hardShadowColor)
-                .offset(y: shadowY)
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(theme.cardColor)
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(theme.outlineColor, lineWidth: 1.5)
-        }
-    }
-}
-
-/// 위젯 가장자리를 두르는 잉크 윤곽선 프레임.
-struct CartoonFrame: View {
-    let theme: CalendarWidgetTheme
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .strokeBorder(theme.outlineColor, lineWidth: 1.5)
-            .padding(6)
-            .allowsHitTesting(false)
-    }
-}
-
-/// 굵은 둥근 숫자 + 하드 오프셋 그림자.
-struct CartoonNumber: View {
-    let text: String
-    let size: CGFloat
-    let theme: CalendarWidgetTheme
-
-    var body: some View {
-        ZStack {
-            Text(text)
-                .font(.system(size: size, weight: .heavy, design: .rounded))
-                .foregroundColor(theme.hardShadowColor)
-                .offset(x: 0, y: 3)
-            Text(text)
-                .font(.system(size: size, weight: .heavy, design: .rounded))
-                .foregroundColor(Color(hex: theme.primaryHex))
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-    }
-}
-
-/// 윤곽선이 있는 알약 배경.
-struct CartoonPill: ViewModifier {
-    let theme: CalendarWidgetTheme
-    var filled: Bool = false
-
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(
-                ZStack {
-                    Capsule().fill(theme.hardShadowColor).offset(y: 2)
-                    Capsule().fill(filled ? Color(hex: theme.primaryHex) : (theme.isDefault ? Color.white : Color(hex: theme.backgroundHex)))
-                    Capsule().strokeBorder(theme.outlineColor, lineWidth: 1.2)
-                }
-            )
-    }
+    var primary: Color { isDefault ? WidgetPalette.me : Color(hex: primaryHex) }
+    var textPrimary: Color { isDefault ? WidgetPalette.textPrimary : Color(hex: textPrimaryHex) }
+    var textSecondary: Color { isDefault ? WidgetPalette.textSecondary : Color(hex: textSecondaryHex) }
+    var background: Color { isDefault ? WidgetPalette.background : Color(hex: backgroundHex) }
+    var card: Color { isDefault ? WidgetPalette.card : Color(hex: textPrimaryHex).opacity(0.07) }
+    var onPrimary: Color { isDefault ? WidgetPalette.onPrimary : Color(hex: backgroundHex) }
 }
 
 @available(iOS 17.0, *)
@@ -152,7 +64,7 @@ enum WidgetThemeOption: String, AppEnum {
 
     static var typeDisplayRepresentation = TypeDisplayRepresentation(name: "테마")
     static var caseDisplayRepresentations: [WidgetThemeOption: DisplayRepresentation] = [
-        .blush: DisplayRepresentation(title: "러브"),
+        .blush: DisplayRepresentation(title: "우리 색"),
         .clean: DisplayRepresentation(title: "화이트"),
         .charcoal: DisplayRepresentation(title: "차콜"),
         .mint: DisplayRepresentation(title: "민트"),
@@ -276,6 +188,19 @@ struct CalendarEventData {
     let color: String
     let isAnniversary: Bool
     let eventType: String // "schedule", "anniversary", "feed"
+    /// "me" | "you" | "us" | "holiday". 예전 데이터에는 없다.
+    var owner: String? = nil
+
+    /// 누구 일정인지 알면 고른 색 조합으로, 모르면 일정 색 그대로.
+    var tint: Color {
+        switch owner {
+        case "me": return WidgetPalette.me
+        case "you": return WidgetPalette.you
+        case "us": return WidgetPalette.us
+        case "holiday": return WidgetPalette.holiday
+        default: return Color(hex: color.replacingOccurrences(of: "#", with: ""))
+        }
+    }
 
     var sortPriority: Int {
         if isAnniversary { return 0 }
@@ -295,6 +220,16 @@ struct CalendarEventData {
         default: return "#E91E63"
         }
     }
+}
+
+/// 앱의 일정 점과 같은 규칙.
+func ownerFromServer(_ dict: [String: Any], eventType: String, isAnniversary: Bool) -> String? {
+    if eventType == "holiday" { return "holiday" }
+    if isAnniversary || eventType == "anniversary" { return "us" }
+    if eventType == "device" { return "me" }
+    guard let createdBy = dict["createdBy"] as? String, !createdBy.isEmpty else { return "us" }
+    guard let myId = UserDefaults(suiteName: "group.com.jiny.hmlove")?.string(forKey: "myUserId") else { return nil }
+    return createdBy == myId ? "me" : "you"
 }
 
 struct CoupleData {
@@ -710,7 +645,8 @@ struct CoupleTimelineProvider: AppIntentTimelineProvider {
                 title: title,
                 color: color,
                 isAnniversary: isAnniversary,
-                eventType: eventType
+                eventType: eventType,
+                owner: (dict["owner"] as? String) ?? ownerFromServer(dict, eventType: eventType, isAnniversary: isAnniversary)
             )
         }
     }
@@ -756,104 +692,34 @@ struct CoupleTimelineProvider: AppIntentTimelineProvider {
 
 // MARK: - Small Widget (D-Day)
 
-/// 종이 더미 카드 + 상단 마스킹 테이프로 감싸는 공통 래퍼(small/medium).
-struct PaperCardContainer<Content: View>: View {
-    let theme: CalendarWidgetTheme
-    var radius: CGFloat = 20
-    var tapeWidth: CGFloat = 74
-    var topPadding: CGFloat = 14
-    let content: Content
-
-    init(theme: CalendarWidgetTheme, radius: CGFloat = 20, tapeWidth: CGFloat = 74, topPadding: CGFloat = 14, @ViewBuilder content: () -> Content) {
-        self.theme = theme
-        self.radius = radius
-        self.tapeWidth = tapeWidth
-        self.topPadding = topPadding
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(
-                PaperCardBackground(
-                    fill: theme.paperFill,
-                    ink: theme.paperInk,
-                    radius: radius,
-                    edge: 5,
-                    lineWidth: 2,
-                    backs: theme.paperBacks
-                )
-            )
-            .overlay(alignment: .top) {
-                if theme.isDefault {
-                    WashiTape(width: tapeWidth, height: tapeWidth * 0.27)
-                        .offset(y: -tapeWidth * 0.12)
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.top, topPadding)
-            .padding(.bottom, 15)
-    }
-}
-
 struct SmallWidgetView: View {
     let data: CoupleData
     private var theme: CalendarWidgetTheme { data.calendarTheme }
-    private var primary: Color { Color(hex: theme.primaryHex) }
-    private var inkText: Color { theme.isDefault ? WidgetPalette.ink : Color(hex: theme.textPrimaryHex) }
 
     var body: some View {
-        PaperCardContainer(theme: theme, radius: 18, tapeWidth: 58, topPadding: 13) {
-            VStack(spacing: 3) {
-                HStack(spacing: 4) {
-                    Text(data.displayMyName)
-                        .lineLimit(1)
-                    Text("♥")
-                        .font(.system(size: 10, weight: .heavy, design: .rounded))
-                        .foregroundColor(primary)
-                    Text(data.displayPartnerName)
-                        .lineLimit(1)
-                }
-                .font(.system(size: 11, weight: .bold, design: .rounded))
-                .minimumScaleFactor(0.7)
-                .foregroundColor(inkText)
-
-                HStack(alignment: .firstTextBaseline, spacing: 1) {
-                    Text("\(data.daysTogether)")
-                        .font(.system(size: 36, weight: .heavy, design: .rounded))
-                    Text("일째")
-                        .font(.system(size: 14, weight: .heavy, design: .rounded))
-                }
-                .foregroundColor(primary)
+        VStack(spacing: 2) {
+            PairOrbs(data: data, diameter: 46, showsName: false)
+                .padding(.bottom, 2)
+            Text("\(data.daysTogether)일")
+                .font(.system(size: 34, weight: .bold))
+                .foregroundColor(theme.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-
-                if let progress = data.anniversaryProgress,
-                   let name = data.nextAnniversaryName,
-                   let daysLeft = data.nextAnniversaryDaysLeft {
-                    AnniversaryProgress(
-                        progress: progress,
-                        fill: primary,
-                        ink: theme.paperInk,
-                        trackColor: theme.isDefault ? .white : Color(hex: theme.backgroundHex)
-                    )
-                    .padding(.horizontal, 2)
-                    Text("\(name)까지 D-\(daysLeft)")
-                        .font(.system(size: 10, weight: .heavy, design: .rounded))
-                        .foregroundColor(inkText)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                } else {
-                    Text(data.startDate + " ~")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color(hex: theme.textSecondaryHex))
-                }
+            if let name = data.nextAnniversaryName,
+               let daysLeft = data.nextAnniversaryDaysLeft {
+                Text("\(name)까지 D-\(daysLeft)")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(theme.isDefault ? WidgetPalette.us : theme.primary)
+            } else {
+                Text("\(data.startDate)부터")
+                    .font(.system(size: 11))
+                    .foregroundColor(theme.textSecondary)
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 8)
-            .padding(.bottom, 6)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -862,112 +728,37 @@ struct SmallWidgetView: View {
 struct MediumWidgetView: View {
     let data: CoupleData
     private var theme: CalendarWidgetTheme { data.calendarTheme }
-    private var primary: Color { Color(hex: theme.primaryHex) }
-    private var inkText: Color { theme.isDefault ? WidgetPalette.ink : Color(hex: theme.textPrimaryHex) }
 
     private var scheduleText: String {
         data.todaySchedule.isEmpty ? "오늘 일정 없음" : data.todaySchedule
     }
 
     var body: some View {
-        PaperCardContainer(theme: theme, radius: 22, tapeWidth: 74, topPadding: 13) {
-            HStack(spacing: 6) {
-                // Left: D-Day
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 4) {
-                        Text(data.displayMyName)
-                            .lineLimit(1)
-                        Text("♥")
-                            .font(.system(size: 10, weight: .heavy, design: .rounded))
-                            .foregroundColor(primary)
-                        Text(data.displayPartnerName)
-                            .lineLimit(1)
-                    }
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .minimumScaleFactor(0.7)
-                    .foregroundColor(inkText)
+        HStack(spacing: 12) {
+            PairOrbs(data: data, diameter: 76)
 
-                    HStack(alignment: .firstTextBaseline, spacing: 1) {
-                        Text("\(data.daysTogether)")
-                            .font(.system(size: 38, weight: .heavy, design: .rounded))
-                        Text("일째")
-                            .font(.system(size: 16, weight: .heavy, design: .rounded))
-                    }
-                    .foregroundColor(primary)
-                    .lineLimit(1)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(data.daysTogether)일")
+                    .font(.system(size: 30, weight: .bold))
+                    .foregroundColor(theme.textPrimary)
                     .minimumScaleFactor(0.6)
-
-                    Text(data.startDate + " ~")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color(hex: theme.textSecondaryHex))
-
-                    if let progress = data.anniversaryProgress,
-                       let name = data.nextAnniversaryName,
-                       let daysLeft = data.nextAnniversaryDaysLeft {
-                        HStack(spacing: 5) {
-                            AnniversaryProgress(
-                                progress: progress,
-                                fill: primary,
-                                ink: theme.paperInk,
-                                trackColor: theme.isDefault ? .white : Color(hex: theme.backgroundHex)
-                            )
-                            Text("D-\(daysLeft)")
-                                .font(.system(size: 11, weight: .heavy, design: .rounded))
-                                .foregroundColor(inkText)
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
-                        Text("\(name)까지")
-                            .font(.system(size: 10, weight: .bold, design: .rounded))
-                            .foregroundColor(Color(hex: theme.textSecondaryHex))
-                            .lineLimit(1)
-                    }
+                if let name = data.nextAnniversaryName,
+                   let daysLeft = data.nextAnniversaryDaysLeft {
+                    Text("\(name)까지 D-\(daysLeft)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(theme.isDefault ? WidgetPalette.us : theme.primary)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 6)
-
-                // Right: 폴라로이드 두 장 + 스티커 + 오늘 일정 태그
-                VStack(spacing: 4) {
-                    ZStack {
-                        PolaroidFace(moodKey: data.myMoodKey, name: data.displayMyName, width: 62, angle: -6)
-                            .offset(x: -24, y: -3)
-                        PolaroidFace(moodKey: data.partnerMoodKey, name: data.displayPartnerName, width: 62, angle: 5)
-                            .offset(x: 22, y: 4)
-                        SparkleSticker(size: 17)
-                            .offset(x: 55, y: -30)
-                        SparkleSticker(size: 10)
-                            .offset(x: 66, y: -42)
-                        PokeHeartButton(size: 17)
-                            .offset(x: -2, y: 36)
-                        SparkleSticker(size: 12)
-                            .offset(x: 62, y: 38)
-                    }
-                    .frame(width: 150, height: 80)
-
-                    Text(scheduleText)
-                        .font(.system(size: 9.5, weight: .heavy, design: .rounded))
-                        .foregroundColor(inkText)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.85)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .frame(maxWidth: 138)
-                        .background(
-                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .fill(theme.isDefault ? PaperKit.washiYellow.opacity(0.55) : primary.opacity(0.12))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                        .strokeBorder(theme.paperInk, lineWidth: 1.2)
-                                )
-                        )
-                }
-                .frame(width: 150)
+                Text(scheduleText)
+                    .font(.system(size: 11))
+                    .foregroundColor(theme.textSecondary)
+                PokeButton()
+                    .padding(.top, 4)
             }
-            .padding(.horizontal, 10)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -1083,35 +874,27 @@ struct LargeWidgetView: View {
                 Button(intent: PrevMonthIntent()) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(Color(hex: theme.primaryHex))
+                        .foregroundColor(theme.primary)
                         .frame(width: 26, height: 22)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(Color(hex: theme.primaryHex).opacity(0.12))
-                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(theme.outlineColor, lineWidth: 1.5))
-                        )
+                        .background(Circle().fill(theme.card).frame(width: 24, height: 24))
                 }
                 .buttonStyle(.plain)
 
                 Spacer(minLength: 6)
 
                 Text(yearMonthText)
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundColor(Color(hex: theme.textPrimaryHex))
+                    .font(.system(size: 14, weight: .heavy, design: .default))
+                    .foregroundColor(theme.textPrimary)
 
                 Spacer(minLength: 6)
 
                 Button(intent: TodayMonthIntent()) {
                     Text("오늘")
-                        .font(.system(size: 10, weight: .heavy, design: .rounded))
-                        .foregroundColor(Color(hex: theme.primaryHex))
+                        .font(.system(size: 10, weight: .heavy, design: .default))
+                        .foregroundColor(theme.primary)
                         .padding(.horizontal, 8)
                         .frame(height: 22)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(Color(hex: theme.primaryHex).opacity(0.12))
-                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(theme.outlineColor, lineWidth: 1.5))
-                        )
+                        .background(Circle().fill(theme.card).frame(width: 24, height: 24))
                 }
                 .buttonStyle(.plain)
                 .padding(.trailing, 4)
@@ -1119,65 +902,53 @@ struct LargeWidgetView: View {
                 Button(intent: NextMonthIntent()) {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(Color(hex: theme.primaryHex))
+                        .foregroundColor(theme.primary)
                         .frame(width: 26, height: 22)
-                        .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(Color(hex: theme.primaryHex).opacity(0.12))
-                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(theme.outlineColor, lineWidth: 1.5))
-                        )
+                        .background(Circle().fill(theme.card).frame(width: 24, height: 24))
                 }
                 .buttonStyle(.plain)
             }
         } else {
             Text(yearMonthText)
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                .foregroundColor(Color(hex: theme.textPrimaryHex))
+                .font(.system(size: 14, weight: .heavy, design: .default))
+                .foregroundColor(theme.textPrimary)
         }
     }
 
     var body: some View {
         calendarContent
-            .background(
-                PaperCardBackground(
-                    fill: theme.paperFill,
-                    ink: theme.paperInk,
-                    radius: 22,
-                    edge: 4,
-                    lineWidth: 2,
-                    backs: []
-                )
-            )
-            .overlay(alignment: .top) {
-                if theme.isDefault {
-                    WashiTape(width: 64, height: 17)
-                        .offset(y: -8)
-                }
-            }
             .padding(.horizontal, 6)
-            .padding(.top, 11)
-            .padding(.bottom, 10)
+            .padding(.vertical, 4)
     }
 
     private var calendarContent: some View {
         VStack(spacing: 0) {
             // Top bar: couple name + D-Day
             HStack {
-                Text("\(data.myName) ♥ \(data.partnerName)")
-                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                    .foregroundColor(Color(hex: theme.primaryHex))
+                HStack(spacing: 4) {
+                    Circle().fill(WidgetPalette.me).frame(width: 7, height: 7)
+                    Text(data.displayMyName)
+                    Circle().fill(WidgetPalette.you).frame(width: 7, height: 7)
+                        .padding(.leading, 4)
+                    Text(data.displayPartnerName)
+                }
+                .font(.system(size: 12, weight: .bold))
+                .foregroundColor(theme.textPrimary)
+                .lineLimit(1)
                 Spacer()
                 if let name = data.nextAnniversaryName,
                    let daysLeft = data.nextAnniversaryDaysLeft {
                     Text("\(name) D-\(daysLeft)")
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color(hex: theme.textSecondaryHex))
+                        .font(.system(size: 10, weight: .semibold, design: .default))
+                        .foregroundColor(theme.textSecondary)
                         .padding(.trailing, 4)
                 }
                 Text("\(data.daysTogether)일")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                    .modifier(CartoonPill(theme: theme, filled: true))
+                    .font(.system(size: 12, weight: .heavy, design: .default))
+                    .foregroundColor(theme.textPrimary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(theme.card))
             }
             .padding(.horizontal, 14)
             .padding(.top, 13)
@@ -1192,8 +963,8 @@ struct LargeWidgetView: View {
             HStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { index in
                     Text(weekdaySymbols[index])
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(index == 0 ? Color(hex: theme.primaryHex) : Color(hex: theme.textSecondaryHex))
+                        .font(.system(size: 11, weight: .bold, design: .default))
+                        .foregroundColor(index == 0 ? theme.primary : theme.textSecondary)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -1218,18 +989,17 @@ struct LargeWidgetView: View {
                                     ZStack {
                                         if today {
                                             Circle()
-                                                .fill(Color(hex: theme.primaryHex))
-                                                .overlay(Circle().strokeBorder(theme.outlineColor, lineWidth: 1.5))
+                                                .fill(theme.textPrimary)
                                                 .frame(width: 16, height: 16)
                                         }
                                         Text("\(dayItem.day)")
-                                            .font(.system(size: 10, weight: (today || holiday) ? .heavy : .medium, design: .rounded))
+                                            .font(.system(size: 10, weight: (today || holiday) ? .heavy : .medium, design: .default))
                                             .foregroundColor(
-                                                today ? .white :
-                                                !dayItem.isCurrentMonth ? Color(hex: theme.textSecondaryHex).opacity(0.55) :
-                                                holiday ? Color(hex: "D32F2F") :
-                                                col == 0 ? Color(hex: theme.primaryHex) :
-                                                Color(hex: theme.textPrimaryHex)
+                                                today ? theme.background :
+                                                !dayItem.isCurrentMonth ? theme.textSecondary.opacity(0.55) :
+                                                holiday ? WidgetPalette.holiday :
+                                                col == 0 ? theme.primary :
+                                                theme.textPrimary
                                             )
                                     }
                                     .frame(height: 15)
@@ -1238,7 +1008,7 @@ struct LargeWidgetView: View {
                                     if let name = holidayName {
                                         Text(name)
                                             .font(.system(size: 6, weight: .bold))
-                                            .foregroundColor(Color(hex: "D32F2F"))
+                                            .foregroundColor(WidgetPalette.holiday)
                                             .lineLimit(1)
                                             .truncationMode(.tail)
                                             .padding(.horizontal, 1)
@@ -1248,14 +1018,14 @@ struct LargeWidgetView: View {
                                     ForEach(Array(dayEvents.enumerated()), id: \.offset) { _, event in
                                         Text(event.title)
                                             .font(.system(size: 6, weight: .bold))
-                                            .foregroundColor(Color(hex: theme.textPrimaryHex))
+                                            .foregroundColor(theme.textPrimary)
                                             .lineLimit(1)
                                             .truncationMode(.tail)
                                             .padding(.horizontal, 1)
                                             .frame(maxWidth: .infinity, minHeight: 8, maxHeight: 8)
                                             .background(
                                                 RoundedRectangle(cornerRadius: 2.5, style: .continuous)
-                                                    .fill(Color(hex: event.color.replacingOccurrences(of: "#", with: "")).opacity(0.3))
+                                                    .fill(event.tint.opacity(0.22))
                                             )
                                             .clipped()
                                     }
@@ -1310,11 +1080,11 @@ struct WidgetContentView: View {
             if #available(iOS 17.0, *) {
                 WidgetView(entry: entry)
                     .containerBackground(for: .widget) {
-                        entry.data.calendarTheme.backgroundView
+                        entry.data.calendarTheme.background
                     }
             } else {
                 WidgetView(entry: entry)
-                    .background(entry.data.calendarTheme.backgroundView)
+                    .background(entry.data.calendarTheme.background)
             }
     }
 }
@@ -1325,22 +1095,18 @@ struct NotConnectedView: View {
     var theme: CalendarWidgetTheme = .defaultTheme
 
     var body: some View {
-        PaperCardContainer(theme: theme, radius: 20, tapeWidth: 60, topPadding: 13) {
-            content
-        }
-    }
-
-    private var content: some View {
         VStack(spacing: 6) {
-            MoodFaceView(moodKey: "missing", size: 52)
+            PairMark(size: 34)
             Text("우리연애")
-                .font(.system(size: 16, weight: .heavy, design: .rounded))
-                .foregroundColor(WidgetPalette.rose)
-            Text("앱에서 로그인하고\n커플을 연결해보세요")
-                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                .foregroundColor(WidgetPalette.textSecondary)
+                .font(.system(size: 15, weight: .bold))
+                .foregroundColor(theme.textPrimary)
+            Text("앱에서 로그인하고\n커플을 연결해 주세요")
+                .font(.system(size: 11))
+                .foregroundColor(theme.textSecondary)
                 .multilineTextAlignment(.center)
         }
+        .padding(12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

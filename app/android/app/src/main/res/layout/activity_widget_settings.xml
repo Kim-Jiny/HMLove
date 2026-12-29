@@ -15,7 +15,7 @@
             android:layout_height="wrap_content"
             android:text="위젯 설정"
             android:fontFamily="sans-serif-black"
-            android:textColor="#2E2A33"
+            android:textColor="@color/widget_text"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="12dp"
-            android:background="#F6E7ED" />
+            android:background="@color/widget_card" />
 
         <!-- 테마 -->
         <TextView
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="테마"
-            android:textColor="#4A3B52"
+            android:textColor="@color/widget_text"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -113,7 +113,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="투명도"
-                android:textColor="#4A3B52"
+                android:textColor="@color/widget_text"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -127,7 +127,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="100%"
-                android:textColor="#EC5F8E"
+                android:textColor="@color/widget_me"
                 android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -145,7 +145,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="미리보기"
-            android:textColor="#4A3B52"
+            android:textColor="@color/widget_text"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -210,7 +210,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="기본값"
-                android:textColor="#7A7480"
+                android:textColor="@color/widget_text_sub"
                 android:background="@android:color/transparent" />
 
             <View
@@ -223,7 +223,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="취소"
-                android:textColor="#7A7480"
+                android:textColor="@color/widget_text_sub"
                 android:background="@android:color/transparent" />
 
             <Button
@@ -231,7 +231,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="적용"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/widget_on"
                 android:background="@drawable/widget_settings_apply_btn_bg"
                 android:paddingStart="20dp"
                 android:paddingEnd="20dp" />

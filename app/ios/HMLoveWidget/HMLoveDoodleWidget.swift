@@ -273,9 +273,9 @@ struct DoodleWidgetView: View {
                 VStack(spacing: 6) {
                     Image(systemName: "paintbrush.pointed")
                         .font(.system(size: 28))
-                        .foregroundColor(WidgetPalette.rose)
+                        .foregroundColor(WidgetPalette.me)
                     Text("그림을\n불러오는 중...")
-                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold, design: .default))
                         .foregroundColor(WidgetPalette.textSecondary)
                         .multilineTextAlignment(.center)
                 }
@@ -287,7 +287,7 @@ struct DoodleWidgetView: View {
     }
 }
 
-/// 흰 폴라로이드 카드(잉크 윤곽선 + 하드 아래 모서리) + 분홍 테이프 + 뒤에 깔린 라벤더 종이.
+/// 그림을 담는 틀. 배경은 위젯 배경 그대로 쓴다.
 struct DoodlePolaroidCard<Content: View>: View {
     let content: Content
 
@@ -298,23 +298,7 @@ struct DoodlePolaroidCard<Content: View>: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(
-                PaperCardBackground(
-                    fill: .white,
-                    ink: WidgetPalette.ink,
-                    radius: 14,
-                    edge: 5,
-                    lineWidth: 2,
-                    backs: [PaperBack(color: PaperKit.backLavender, angle: 2.5)]
-                )
-            )
-            .overlay(alignment: .top) {
-                WashiTape(color: PaperKit.washiPink, width: 54, height: 16, angle: -3)
-                    .offset(y: -8)
-            }
-            .padding(.horizontal, 10)
-            .padding(.top, 14)
-            .padding(.bottom, 15)
+            .padding(4)
     }
 }
 
@@ -344,22 +328,22 @@ struct DoodlePhotoView: View {
                         .resizable()
                         .scaledToFill()
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .strokeBorder(WidgetPalette.ink.opacity(0.18), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(WidgetPalette.card, lineWidth: 1)
                 )
 
             HStack(spacing: 4) {
                 Text(caption)
-                    .font(.system(size: 10, weight: .heavy, design: .rounded))
-                    .foregroundColor(WidgetPalette.ink)
+                    .font(.system(size: 10, weight: .heavy, design: .default))
+                    .foregroundColor(WidgetPalette.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 2)
                 if let dateText = dateText {
                     Text(dateText)
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .font(.system(size: 10, weight: .bold, design: .default))
                         .foregroundColor(WidgetPalette.textSecondary)
                         .lineLimit(1)
                         .fixedSize()
@@ -376,14 +360,14 @@ struct DoodlePhotoView: View {
 struct DoodleEmptyView: View {
     var body: some View {
         VStack(spacing: 3) {
-            MoodFaceView(moodKey: "peaceful", size: 40)
+            PairMark(size: 28)
             Text("아직 받은\n그림이 없어요")
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(size: 12, weight: .bold, design: .default))
                 .foregroundColor(WidgetPalette.textPrimary)
                 .multilineTextAlignment(.center)
             Text("앱에서 그림을\n보내달라고 해보세요")
-                .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundColor(WidgetPalette.textHint)
+                .font(.system(size: 10, weight: .medium, design: .default))
+                .foregroundColor(WidgetPalette.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 6)
@@ -393,12 +377,12 @@ struct DoodleEmptyView: View {
 struct DoodleNotConnectedView: View {
     var body: some View {
         VStack(spacing: 4) {
-            MoodFaceView(moodKey: "missing", size: 46)
+            PairMark(size: 30)
             Text("우리연애")
-                .font(.system(size: 14, weight: .heavy, design: .rounded))
-                .foregroundColor(WidgetPalette.rose)
+                .font(.system(size: 14, weight: .heavy, design: .default))
+                .foregroundColor(WidgetPalette.me)
             Text("로그인 후\n사용 가능")
-                .font(.system(size: 11, weight: .semibold, design: .rounded))
+                .font(.system(size: 11, weight: .semibold, design: .default))
                 .foregroundColor(WidgetPalette.textSecondary)
                 .multilineTextAlignment(.center)
         }
@@ -430,11 +414,11 @@ struct DoodleWidgetContainer: View {
         if #available(iOS 17.0, *) {
             DoodleWidgetView(entry: entry)
                 .containerBackground(for: .widget) {
-                    WidgetPalette.heroGradient
+                    WidgetPalette.background
                 }
         } else {
             DoodleWidgetView(entry: entry)
-                .background(WidgetPalette.heroGradient)
+                .background(WidgetPalette.background)
         }
     }
 }

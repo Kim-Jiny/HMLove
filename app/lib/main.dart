@@ -237,6 +237,20 @@ class HMLoveApp extends ConsumerStatefulWidget {
 class _HMLoveAppState extends ConsumerState<HMLoveApp>
     with WidgetsBindingObserver {
   KeepAliveBackButtonDispatcher? _backDispatcher;
+  Appearance? _widgetAppearance;
+
+  /// 색 설정이 바뀌면(처음 실행 포함) 위젯도 따라 바꾼다.
+  void _syncWidgetAppearance(Appearance appearance) {
+    final last = _widgetAppearance;
+    if (last?.palette == appearance.palette && last?.mode == appearance.mode) {
+      return;
+    }
+    _widgetAppearance = appearance;
+    WidgetService.updateAppearance(
+      appearance.palette,
+      appearance.mode,
+    ).catchError((Object e) => debugPrint('[Widget] appearance: $e'));
+  }
 
   StreamSubscription<Uri?>? _widgetClickSub;
 
@@ -366,7 +380,9 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
-    _applyColors(ref.watch(appearanceProvider));
+    final appearance = ref.watch(appearanceProvider);
+    _applyColors(appearance);
+    _syncWidgetAppearance(appearance);
 
     return GestureDetector(
       onTap: () {

@@ -75,7 +75,7 @@ struct LockWidgetView: View {
                 VStack(spacing: 0) {
                     Image(systemName: "heart.fill").font(.system(size: 10))
                     Text(entry.connected ? "\(entry.days)" : "-")
-                        .font(.system(size: entry.days >= 1000 ? 16 : 20, weight: .heavy, design: .rounded))
+                        .font(.system(size: entry.days >= 1000 ? 16 : 20, weight: .heavy, design: .default))
                         .minimumScaleFactor(0.6)
                     Text("일").font(.system(size: 9, weight: .bold))
                 }
@@ -83,10 +83,10 @@ struct LockWidgetView: View {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.connected ? entry.names : "우리연애")
-                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .font(.system(size: 13, weight: .bold, design: .default))
                     .lineLimit(1)
                 Text(entry.connected ? "D+\(entry.days)" : "앱에서 로그인해 주세요")
-                    .font(.system(size: entry.connected ? 24 : 12, weight: .heavy, design: .rounded))
+                    .font(.system(size: entry.connected ? 24 : 12, weight: .heavy, design: .default))
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

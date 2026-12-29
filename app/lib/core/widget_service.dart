@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'app_palette.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -80,6 +82,7 @@ class WidgetService {
   }) async {
     await Future.wait([
       HomeWidget.saveWidgetData('isConnected', true),
+      HomeWidget.saveWidgetData('myUserId', ApiClient.getUserId()),
       HomeWidget.saveWidgetData('myName', myName),
       HomeWidget.saveWidgetData('partnerName', partnerName),
       HomeWidget.saveWidgetData('daysTogether', daysTogether),
@@ -108,6 +111,7 @@ class WidgetService {
       HomeWidget.saveWidgetData<String?>('authToken', null),
       HomeWidget.saveWidgetData<String?>('refreshToken', null),
       HomeWidget.saveWidgetData<String?>('apiBaseUrl', null),
+      HomeWidget.saveWidgetData<String?>('myUserId', null),
       HomeWidget.saveWidgetData<String?>('myName', null),
       HomeWidget.saveWidgetData<String?>('partnerName', null),
       HomeWidget.saveWidgetData<int?>('daysTogether', null),
@@ -156,6 +160,27 @@ class WidgetService {
   }
 
   /// Update mood data
+  /// 앱에서 고른 색 조합과 화면 모드를 위젯에 넘긴다. 로그아웃해도 남는다.
+  static Future<void> updateAppearance(
+    AppPalette palette,
+    ThemeMode mode,
+  ) async {
+    String hex(Color c) => (c.toARGB32() & 0xFFFFFF)
+        .toRadixString(16)
+        .padLeft(6, '0')
+        .toUpperCase();
+    await Future.wait([
+      HomeWidget.saveWidgetData('widgetThemeMode', mode.name),
+      HomeWidget.saveWidgetData('widgetMeLight', hex(palette.light.me)),
+      HomeWidget.saveWidgetData('widgetMeDark', hex(palette.dark.me)),
+      HomeWidget.saveWidgetData('widgetYouLight', hex(palette.light.you)),
+      HomeWidget.saveWidgetData('widgetYouDark', hex(palette.dark.you)),
+      HomeWidget.saveWidgetData('widgetUsLight', hex(palette.light.us)),
+      HomeWidget.saveWidgetData('widgetUsDark', hex(palette.dark.us)),
+    ]);
+    await _refresh();
+  }
+
   static Future<void> updateMoodData({
     String? myMoodKey,
     String? partnerMoodKey,
@@ -322,6 +347,7 @@ class WidgetService {
     final now = DateTime.now();
     final currentYm = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final futures = <Future<void>>[
+      HomeWidget.saveWidgetData('myUserId', ApiClient.getUserId()),
       HomeWidget.saveWidgetData('calendarEvents_$yearMonth', jsonStr),
       _trackMonth(_calendarEventMonthsKey, yearMonth),
     ];

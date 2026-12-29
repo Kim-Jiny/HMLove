@@ -8,14 +8,10 @@
     android:id="@+id/widget_card"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layout_marginStart="6dp"
-    android:layout_marginTop="8dp"
-    android:layout_marginEnd="6dp"
-    android:layout_marginBottom="4dp"
-    android:background="@drawable/widget_paper_front"
+    android:background="@drawable/widget_card_bg"
     android:orientation="vertical"
     android:paddingStart="10dp"
-    android:paddingTop="14dp"
+    android:paddingTop="12dp"
     android:paddingEnd="10dp"
     android:paddingBottom="12dp">
 
@@ -26,21 +22,52 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <ImageView
+            android:id="@+id/cal_dot_me"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginEnd="4dp"
+            
+            android:contentDescription="@null"
+            android:src="@drawable/widget_circle" />
         <TextView
             android:id="@+id/cal_couple_names"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="#EC5F8E"
+            android:maxWidth="72dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/widget_text"
             android:textSize="11sp"
-            android:textStyle="bold"
-            android:singleLine="true" />
+            android:textStyle="bold" />
+        <ImageView
+            android:id="@+id/cal_dot_you"
+            android:layout_width="7dp"
+            android:layout_height="7dp"
+            android:layout_marginEnd="4dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_circle" />
+        <TextView
+            android:id="@+id/cal_partner_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="72dp"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="@color/widget_text"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
         <TextView
             android:id="@+id/cal_dday_info"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#EC5F8E"
+            android:textColor="@color/widget_me"
             android:textSize="11sp"
             android:textStyle="bold"
             android:singleLine="true" />
@@ -52,7 +79,7 @@
             android:layout_marginStart="6dp"
             android:gravity="center"
             android:text="⚙"
-            android:textColor="#7A7480"
+            android:textColor="@color/widget_text_sub"
             android:textSize="14sp"
             android:background="@drawable/widget_calendar_nav_btn_bg" />
     </LinearLayout>
@@ -71,8 +98,8 @@
             android:layout_width="30dp"
             android:layout_height="24dp"
             android:gravity="center"
-            android:text="◀"
-            android:textColor="#EC5F8E"
+            android:text="‹"
+            android:textColor="@color/widget_me"
             android:textSize="12sp"
             android:textStyle="bold"
             android:background="@drawable/widget_calendar_nav_btn_bg" />
@@ -83,8 +110,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:fontFamily="sans-serif-black"
-            android:textColor="#2E2A33"
+                        android:textColor="@color/widget_text"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -94,7 +120,7 @@
             android:layout_height="24dp"
             android:gravity="center"
             android:text="오늘"
-            android:textColor="#EC5F8E"
+            android:textColor="@color/widget_me"
             android:textSize="10sp"
             android:textStyle="bold"
             android:paddingLeft="8dp"
@@ -106,8 +132,8 @@
             android:layout_width="30dp"
             android:layout_height="24dp"
             android:gravity="center"
-            android:text="▶"
-            android:textColor="#EC5F8E"
+            android:text="›"
+            android:textColor="@color/widget_me"
             android:textSize="12sp"
             android:textStyle="bold"
             android:layout_marginStart="4dp"
@@ -128,7 +154,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="일"
-            android:textColor="#EC5F8E"
+            android:textColor="@color/widget_me"
             android:textSize="10sp"
             android:textStyle="bold" />
         <TextView
@@ -138,7 +164,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="월"
-            android:textColor="#7A7480"
+            android:textColor="@color/widget_text_sub"
             android:textSize="10sp"
             android:textStyle="bold" />
         <TextView
@@ -148,7 +174,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="화"
-            android:textColor="#7A7480"
+            android:textColor="@color/widget_text_sub"
             android:textSize="10sp"
             android:textStyle="bold" />
         <TextView
@@ -158,7 +184,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="수"
-            android:textColor="#7A7480"
+            android:textColor="@color/widget_text_sub"
             android:textSize="10sp"
             android:textStyle="bold" />
         <TextView
@@ -168,7 +194,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="목"
-            android:textColor="#7A7480"
+            android:textColor="@color/widget_text_sub"
             android:textSize="10sp"
             android:textStyle="bold" />
         <TextView
@@ -178,7 +204,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="금"
-            android:textColor="#7A7480"
+            android:textColor="@color/widget_text_sub"
             android:textSize="10sp"
             android:textStyle="bold" />
         <TextView
@@ -188,7 +214,7 @@
             android:layout_weight="1"
             android:gravity="center"
             android:text="토"
-            android:textColor="#7A7480"
+            android:textColor="@color/widget_text_sub"
             android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -252,14 +278,5 @@
     </LinearLayout>
 
 </LinearLayout>
-
-<ImageView
-    android:id="@+id/paper_tape"
-    android:layout_width="74dp"
-    android:layout_height="20dp"
-    android:layout_gravity="top|center_horizontal"
-    android:contentDescription="@null"
-    android:rotation="-3"
-    android:src="@drawable/widget_tape" />
 
 </FrameLayout>
