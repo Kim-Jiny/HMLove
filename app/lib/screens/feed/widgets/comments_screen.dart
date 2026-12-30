@@ -7,7 +7,9 @@ import '../../../core/api_client.dart';
 import '../../../core/theme.dart';
 import '../../../core/top_snackbar.dart';
 import '../../../providers/feed_provider.dart';
-import '../../../widgets/cute/loader.dart';
+import '../../../core/design_tokens.dart';
+import '../../../widgets/cute/motion.dart';
+import '../../../widgets/common/skeleton.dart';
 
 // ─── Comments Screen ───
 
@@ -126,9 +128,9 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
         children: [
           Expanded(
             child: _isLoading
-                ? const Center(child: CuteLoader())
+                ? Skeleton.list(count: 4)
                 : _comments.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
                       '아직 댓글이 없어요\n첫 댓글을 남겨보세요!',
                       textAlign: TextAlign.center,
@@ -137,8 +139,8 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                   )
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
+                      horizontal: AppSpace.page,
+                      vertical: AppSpace.sm,
                     ),
                     itemCount: _comments.length,
                     itemBuilder: (context, index) {
@@ -148,7 +150,9 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                       final isMe = c.authorId == currentUserId;
 
                       return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpace.sm,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -163,15 +167,15 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                               child: avatar == null
                                   ? Text(
                                       name.isNotEmpty ? name[0] : '?',
-                                      style: const TextStyle(
-                                        fontSize: 12,
+                                      style: TextStyle(
+                                        fontSize: AppType.caption,
                                         color: AppTheme.primaryColor,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     )
                                   : null,
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: AppSpace.md),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,34 +188,36 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                                           text: '$name ',
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w600,
-                                            fontSize: 13,
+                                            fontSize: AppType.sub,
                                           ),
                                         ),
                                         TextSpan(
                                           text: c.content,
-                                          style: const TextStyle(fontSize: 13),
+                                          style: const TextStyle(
+                                            fontSize: AppType.sub,
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: AppSpace.xs),
                                   Row(
                                     children: [
                                       Text(
                                         _formatTime(c.createdAt),
-                                        style: const TextStyle(
-                                          fontSize: 11,
+                                        style: TextStyle(
+                                          fontSize: AppType.caption,
                                           color: AppTheme.textHint,
                                         ),
                                       ),
                                       if (isMe) ...[
-                                        const SizedBox(width: 12),
+                                        const SizedBox(width: AppSpace.md),
                                         GestureDetector(
                                           onTap: () => _deleteComment(c),
-                                          child: const Text(
+                                          child: Text(
                                             '삭제',
                                             style: TextStyle(
-                                              fontSize: 11,
+                                              fontSize: AppType.caption,
                                               color: AppTheme.textSecondary,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -232,19 +238,14 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
           // Comment input
           Container(
             decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: AppTheme.ink,
-                  width: AppTheme.outlineWidth,
-                ),
-              ),
-              color: Colors.white,
+              border: Border(top: BorderSide.none),
+              color: AppTheme.cardColor,
             ),
             padding: EdgeInsets.fromLTRB(
-              16,
-              8,
-              8,
-              MediaQuery.of(context).padding.bottom + 8,
+              AppSpace.page,
+              AppSpace.sm,
+              AppSpace.sm,
+              MediaQuery.of(context).padding.bottom + AppSpace.sm,
             ),
             child: Row(
               children: [
@@ -254,32 +255,32 @@ class _CommentsScreenState extends ConsumerState<CommentsScreen> {
                     focusNode: _focusNode,
                     decoration: InputDecoration(
                       hintText: '댓글 달기...',
-                      hintStyle: const TextStyle(
+                      hintStyle: TextStyle(
                         color: AppTheme.textHint,
-                        fontSize: 14,
+                        fontSize: AppType.sub,
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
-                        borderSide: const BorderSide(
-                          color: AppTheme.ink,
-                          width: AppTheme.outlineWidth,
-                        ),
+                        borderSide: BorderSide.none,
                       ),
                       contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
+                        horizontal: AppSpace.lg,
+                        vertical: AppSpace.md,
                       ),
                     ),
                     onSubmitted: (_) => _addComment(),
                   ),
                 ),
-                const SizedBox(width: 4),
-                IconButton(
-                  icon: const Icon(
-                    Icons.send_rounded,
-                    color: AppTheme.primaryColor,
+                const SizedBox(width: AppSpace.xs),
+                PressScale(
+                  child: IconButton(
+                    tooltip: '보내기',
+                    icon: Icon(
+                      Icons.send_rounded,
+                      color: AppTheme.primaryColor,
+                    ),
+                    onPressed: _addComment,
                   ),
-                  onPressed: _addComment,
                 ),
               ],
             ),

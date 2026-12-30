@@ -6,6 +6,7 @@ import '../../../providers/chat_provider.dart';
 import '../minigame/game_result_bubble.dart';
 import 'chat_image_grid.dart';
 import 'location_bubble.dart';
+import '../../../core/design_tokens.dart';
 
 // Message Bubble Widget
 class MessageBubble extends StatelessWidget {
@@ -43,7 +44,7 @@ class MessageBubble extends StatelessWidget {
     return Opacity(
       opacity: message.status == MessageStatus.sending ? 0.6 : 1.0,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.only(bottom: AppSpace.sm),
         child: GestureDetector(
           onLongPress: onLongPress,
           behavior: HitTestBehavior.opaque,
@@ -69,18 +70,18 @@ class MessageBubble extends StatelessWidget {
                     else if (message.status == MessageStatus.failed)
                       GestureDetector(
                         onTap: onRetry,
-                        child: const Icon(
+                        child: Icon(
                           Icons.error_outline,
                           size: 16,
-                          color: Colors.red,
+                          color: AppTheme.errorColor,
                         ),
                       )
                     else ...[
                       if (message.isRead)
-                        const Text(
+                        Text(
                           '읽음',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: AppType.caption,
                             color: AppTheme.primaryColor,
                           ),
                         ),
@@ -88,21 +89,21 @@ class MessageBubble extends StatelessWidget {
                         Text(
                           '수정됨',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: AppType.caption,
                             color: AppTheme.textHint,
                           ),
                         ),
                     ],
                     Text(
                       DateFormat('a h:mm', 'ko').format(message.createdAt),
-                      style: const TextStyle(
-                        fontSize: 10,
+                      style: TextStyle(
+                        fontSize: AppType.caption,
                         color: AppTheme.textHint,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpace.sm),
               ],
               // Bubble
               if (locData != null)
@@ -123,18 +124,17 @@ class MessageBubble extends StatelessWidget {
                     maxWidth: MediaQuery.of(context).size.width * 0.65,
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+                    horizontal: AppSpace.lg,
+                    vertical: AppSpace.md,
                   ),
                   decoration: BoxDecoration(
-                    color: isMe ? AppTheme.primarySoft : Colors.white,
+                    color: isMe ? AppTheme.primaryColor : AppTheme.cardColor,
                     borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(16),
-                      topRight: const Radius.circular(16),
-                      bottomLeft: Radius.circular(isMe ? 16 : 4),
-                      bottomRight: Radius.circular(isMe ? 4 : 16),
+                      topLeft: const Radius.circular(19),
+                      topRight: const Radius.circular(19),
+                      bottomLeft: Radius.circular(isMe ? 19 : 6),
+                      bottomRight: Radius.circular(isMe ? 6 : 19),
                     ),
-                    border: Border.all(color: AppTheme.ink, width: 1.3),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,21 +146,23 @@ class MessageBubble extends StatelessWidget {
                           interactive: interactive,
                         ),
                         if (message.content.isNotEmpty)
-                          const SizedBox(height: 6),
+                          const SizedBox(height: AppSpace.sm),
                       ],
                       if (message.content.isNotEmpty)
                         Text(
                           message.content,
                           style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textPrimary,
+                            fontSize: AppType.sub,
+                            color: isMe
+                                ? AppTheme.onPrimary
+                                : AppTheme.textPrimary,
                           ),
                         ),
                     ],
                   ),
                 ),
               if (!isMe) ...[
-                const SizedBox(width: 6),
+                const SizedBox(width: AppSpace.sm),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -168,14 +170,14 @@ class MessageBubble extends StatelessWidget {
                       Text(
                         '수정됨',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: AppType.caption,
                           color: AppTheme.textHint,
                         ),
                       ),
                     Text(
                       DateFormat('a h:mm', 'ko').format(message.createdAt),
-                      style: const TextStyle(
-                        fontSize: 10,
+                      style: TextStyle(
+                        fontSize: AppType.caption,
                         color: AppTheme.textHint,
                       ),
                     ),

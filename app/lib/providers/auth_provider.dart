@@ -8,6 +8,7 @@ import '../core/server_date.dart';
 import '../core/push_notification_service.dart';
 import '../core/social_auth_service.dart';
 import '../core/widget_service.dart';
+import '../core/widget_photo.dart';
 import '../models/user.dart';
 import 'chat_provider.dart';
 import 'couple_provider.dart';
@@ -318,6 +319,13 @@ class AuthNotifier extends Notifier<AuthState> {
     clearPendingWidgetRoute();
     await ApiClient.clearTokens();
     await WidgetService.clearData();
+    // 직접 로그아웃(탈퇴 포함)할 때만 고른 위젯 사진을 지운다.
+    try {
+      await WidgetPhoto.reset();
+      await WidgetService.refresh();
+    } catch (e) {
+      debugPrint('[Widget] photo reset: $e');
+    }
     PushNotificationService.reset();
     state = const AuthState(status: AuthStatus.unauthenticated);
     await _resetAfterRouteLeaves();
@@ -444,10 +452,7 @@ class AuthNotifier extends Notifier<AuthState> {
     try {
       final response = await _dio.post(
         '/auth/social/login',
-        data: {
-          'provider': provider.serverName,
-          ...socialResult.tokenPayload,
-        },
+        data: {'provider': provider.serverName, ...socialResult.tokenPayload},
       );
       final data = response.data as Map<String, dynamic>;
 
@@ -456,15 +461,13 @@ class AuthNotifier extends Notifier<AuthState> {
         final pending = SocialLoginNeedsSignup(
           signupToken: data['signupToken'] as String,
           provider: provider,
-          suggestedName: (profile?['name'] as String?) ?? socialResult.displayName,
+          suggestedName:
+              (profile?['name'] as String?) ?? socialResult.displayName,
           email: (profile?['email'] as String?) ?? socialResult.email,
           picture: profile?['picture'] as String?,
         );
         // /social-signup 라우트에서 읽을 수 있도록 state 에 보관.
-        state = state.copyWith(
-          isLoading: false,
-          pendingSocialSignup: pending,
-        );
+        state = state.copyWith(isLoading: false, pendingSocialSignup: pending);
         return pending;
       }
 
@@ -481,8 +484,8 @@ class AuthNotifier extends Notifier<AuthState> {
           provider: provider,
         );
       }
-      final message = (data is Map ? data['error'] ?? data['message'] : null)
-              as String? ??
+      final message =
+          (data is Map ? data['error'] ?? data['message'] : null) as String? ??
           '소셜 로그인에 실패했습니다.';
       return SocialLoginFailure(message);
     } catch (e) {
@@ -515,7 +518,7 @@ class AuthNotifier extends Notifier<AuthState> {
       final data = e.response?.data;
       final message =
           (data is Map ? data['error'] ?? data['message'] : null) as String? ??
-              '가입에 실패했습니다.';
+          '가입에 실패했습니다.';
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
@@ -539,15 +542,13 @@ class AuthNotifier extends Notifier<AuthState> {
     try {
       await _dio.post(
         '/auth/social/link',
-        data: {
-          'provider': provider.serverName,
-          ...socialResult.tokenPayload,
-        },
+        data: {'provider': provider.serverName, ...socialResult.tokenPayload},
       );
       return null;
     } on DioException catch (e) {
       final data = e.response?.data;
-      return (data is Map ? data['message'] ?? data['error'] : null) as String? ??
+      return (data is Map ? data['message'] ?? data['error'] : null)
+              as String? ??
           '연동에 실패했습니다.';
     } catch (e) {
       return '알 수 없는 오류: $e';
@@ -563,7 +564,8 @@ class AuthNotifier extends Notifier<AuthState> {
       return null;
     } on DioException catch (e) {
       final data = e.response?.data;
-      return (data is Map ? data['message'] ?? data['error'] : null) as String? ??
+      return (data is Map ? data['message'] ?? data['error'] : null)
+              as String? ??
           '연동 해제에 실패했습니다.';
     } catch (e) {
       return '알 수 없는 오류: $e';

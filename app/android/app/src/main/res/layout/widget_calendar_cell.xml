@@ -12,7 +12,7 @@
         android:layout_width="20dp"
         android:layout_height="20dp"
         android:gravity="center"
-        android:textColor="#2E2A33"
+        android:textColor="@color/widget_text"
         android:textSize="12sp"
         android:textStyle="bold" />
 

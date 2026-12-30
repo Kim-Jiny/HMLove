@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme.dart';
+import '../../../core/design_tokens.dart';
 
 enum MiniGameType { roulette, ladder }
 
@@ -22,17 +23,20 @@ class MinigameSelectSheet extends StatelessWidget {
           Container(
             width: 36,
             height: 4,
-            margin: const EdgeInsets.symmetric(vertical: 12),
+            margin: const EdgeInsets.symmetric(vertical: AppSpace.md),
             decoration: BoxDecoration(
               color: AppTheme.ink.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           const Padding(
-            padding: EdgeInsets.only(bottom: 8),
+            padding: EdgeInsets.only(bottom: AppSpace.sm),
             child: Text(
               '미니게임',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                fontSize: AppType.body,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           ListTile(
@@ -42,14 +46,13 @@ class MinigameSelectSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppTheme.lavenderSoft,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.ink, width: 1.3),
               ),
-              child: const Icon(Icons.casino, color: AppTheme.lavender),
+              child: Icon(Icons.casino, color: AppTheme.lavender),
             ),
             title: const Text('룰렛돌리기'),
             subtitle: const Text(
               '옵션을 넣고 랜덤으로 결정!',
-              style: TextStyle(fontSize: 12),
+              style: TextStyle(fontSize: AppType.caption),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pop(context, MiniGameType.roulette),
@@ -61,19 +64,18 @@ class MinigameSelectSheet extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppTheme.skySoft,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.ink, width: 1.3),
               ),
-              child: const Icon(Icons.shuffle, color: AppTheme.sky),
+              child: Icon(Icons.shuffle, color: AppTheme.sky),
             ),
             title: const Text('사다리타기'),
             subtitle: const Text(
               '참가자와 목표를 매칭!',
-              style: TextStyle(fontSize: 12),
+              style: TextStyle(fontSize: AppType.caption),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pop(context, MiniGameType.ladder),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
         ],
       ),
     );

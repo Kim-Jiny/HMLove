@@ -47,7 +47,9 @@ class Fortune {
       user2Id: json['user2Id'] as String?,
       user2Luck: json['user2Luck'] as String?,
       date: DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now(),
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 
@@ -145,8 +147,7 @@ class FortuneNotifier extends Notifier<FortuneState> {
         );
       }
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '오늘의 운세를 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '오늘의 운세를 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
@@ -163,8 +164,7 @@ class FortuneNotifier extends Notifier<FortuneState> {
       final fortune = Fortune.fromJson(data['fortune'] as Map<String, dynamic>);
       state = FortuneState(fortune: fortune, isLoading: false, exists: true);
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '운세 생성에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '운세 생성에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');

@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/theme.dart';
+import '../../../core/design_tokens.dart';
+import '../../../widgets/common/skeleton.dart';
 
 class LocationData {
   final double lat;
@@ -41,14 +43,13 @@ class LocationBubble extends StatelessWidget {
           maxWidth: MediaQuery.of(context).size.width * 0.65,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardColor,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
             bottomLeft: Radius.circular(isMe ? 16 : 4),
             bottomRight: Radius.circular(isMe ? 4 : 16),
           ),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -68,16 +69,16 @@ class LocationBubble extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on,
-                            color: Colors.red,
+                            color: AppTheme.errorColor,
                             size: 36,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpace.xs),
                           Text(
                             '${data.lat.toStringAsFixed(4)}, ${data.lng.toStringAsFixed(4)}',
-                            style: const TextStyle(
-                              fontSize: 10,
+                            style: TextStyle(
+                              fontSize: AppType.caption,
                               color: AppTheme.textHint,
                             ),
                           ),
@@ -86,16 +87,7 @@ class LocationBubble extends StatelessWidget {
                     ),
                     loadingBuilder: (_, child, progress) {
                       if (progress == null) return child;
-                      return Container(
-                        color: const Color(0xFFF0F4F8),
-                        child: const Center(
-                          child: SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        ),
-                      );
+                      return const SkeletonImage();
                     },
                   ),
                   // 네이버 지도로 보기 뱃지
@@ -104,28 +96,31 @@ class LocationBubble extends StatelessWidget {
                     left: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 3,
+                        horizontal: AppSpace.sm,
+                        vertical: AppSpace.xs,
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xFF1EC800),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             'N',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: AppType.caption,
                               fontWeight: FontWeight.w900,
-                              color: Colors.white,
+                              color: AppTheme.onPrimary,
                             ),
                           ),
-                          SizedBox(width: 3),
+                          SizedBox(width: AppSpace.xs),
                           Text(
                             '지도 보기',
-                            style: TextStyle(fontSize: 10, color: Colors.white),
+                            style: TextStyle(
+                              fontSize: AppType.caption,
+                              color: AppTheme.onPrimary,
+                            ),
                           ),
                         ],
                       ),
@@ -135,16 +130,19 @@ class LocationBubble extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.md,
+                vertical: AppSpace.md,
+              ),
               child: Row(
                 children: [
-                  const Icon(Icons.location_on, size: 18, color: Colors.red),
-                  const SizedBox(width: 6),
+                  Icon(Icons.location_on, size: 18, color: AppTheme.errorColor),
+                  const SizedBox(width: AppSpace.sm),
                   Expanded(
                     child: Text(
                       data.label,
-                      style: const TextStyle(
-                        fontSize: 13,
+                      style: TextStyle(
+                        fontSize: AppType.sub,
                         fontWeight: FontWeight.w500,
                         color: AppTheme.textPrimary,
                       ),
@@ -152,11 +150,7 @@ class LocationBubble extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right,
-                    size: 18,
-                    color: AppTheme.textHint,
-                  ),
+                  Icon(Icons.chevron_right, size: 18, color: AppTheme.textHint),
                 ],
               ),
             ),

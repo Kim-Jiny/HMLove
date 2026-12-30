@@ -315,8 +315,9 @@ class ChatNotifier extends Notifier<ChatState> {
       // isRead 로 뒤집으면 안읽음 상태가 깨진다.
       final myId = ApiClient.getUserId();
       // 바꿀 게 없으면 불필요한 리빌드 생략.
-      final hasUnreadMine =
-          state.messages.any((m) => m.senderId == myId && !m.isRead);
+      final hasUnreadMine = state.messages.any(
+        (m) => m.senderId == myId && !m.isRead,
+      );
       if (!hasUnreadMine) return;
       final updatedMessages = state.messages.map((msg) {
         return msg.senderId == myId ? msg.copyWith(isRead: true) : msg;
@@ -508,7 +509,8 @@ class ChatNotifier extends Notifier<ChatState> {
     List<String> imageUrls = const [],
   }) {
     final myId = ApiClient.getUserId() ?? '';
-    final tempId = 'temp-${DateTime.now().millisecondsSinceEpoch}-${_tempSeq++}';
+    final tempId =
+        'temp-${DateTime.now().millisecondsSinceEpoch}-${_tempSeq++}';
 
     // 즉시 UI에 표시 (sending 상태)
     final optimistic = ChatMessage(
@@ -565,8 +567,9 @@ class ChatNotifier extends Notifier<ChatState> {
           // ack 성공: 서버가 돌려준 실제 messageId 로 즉시 reconcile 한다.
           // broadcast(message:new) 누락에 의존하지 않으므로, 브로드캐스트가
           // 유실돼도 메시지가 sending 에 묶여 실패 처리/중복 재전송되지 않는다.
-          final messageId =
-              ackData is Map ? ackData['messageId'] as String? : null;
+          final messageId = ackData is Map
+              ? ackData['messageId'] as String?
+              : null;
           if (messageId != null) {
             _reconcileTempMessage(tempId: tempId, messageId: messageId);
             return;
@@ -630,8 +633,10 @@ class ChatNotifier extends Notifier<ChatState> {
     if (alreadyHasReal) {
       updated.removeAt(idx);
     } else {
-      updated[idx] =
-          updated[idx].copyWith(id: messageId, status: MessageStatus.sent);
+      updated[idx] = updated[idx].copyWith(
+        id: messageId,
+        status: MessageStatus.sent,
+      );
     }
     state = state.copyWith(messages: updated);
   }
@@ -836,10 +841,7 @@ class ChatNotifier extends Notifier<ChatState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final queryParams = <String, dynamic>{
-        'limit': 30,
-        'cursor': ?cursor,
-      };
+      final queryParams = <String, dynamic>{'limit': 30, 'cursor': ?cursor};
 
       final response = await _dio.get(
         '/chat/messages',

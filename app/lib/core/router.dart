@@ -1,3 +1,6 @@
+import '../screens/more/appearance_screen.dart';
+import '../widgets/common/content_frame.dart';
+import '../screens/more/widget_decor_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,7 +16,7 @@ import '../screens/main_shell.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/chat/chat_screen.dart';
 import '../screens/calendar/calendar_screen.dart';
-import '../screens/feed/feed_screen.dart';
+import '../screens/memories/memories_screen.dart';
 import '../screens/more/more_screen.dart';
 import '../screens/photo/photo_map_screen.dart';
 import '../providers/fight_provider.dart';
@@ -43,7 +46,6 @@ final shellBranchKeys = <int, GlobalKey<NavigatorState>>{
   1: GlobalKey<NavigatorState>(debugLabel: 'chat'),
   2: GlobalKey<NavigatorState>(debugLabel: 'calendar'),
   3: GlobalKey<NavigatorState>(debugLabel: 'feed'),
-  4: GlobalKey<NavigatorState>(debugLabel: 'more'),
 };
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -92,7 +94,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           'doodle' => '/doodle',
           'home' => '/home',
           'feed' => '/feed',
-          'more' => '/more',
+          'more' => '/home',
           'chat' => '/chat',
           'letter' => '/letter',
           'question' => '/question',
@@ -180,20 +182,26 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Auth routes
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(
+        path: '/login',
+        builder: (context, state) => const ContentFrame(child: LoginScreen()),
+      ),
       GoRoute(
         path: '/register',
-        builder: (context, state) => const RegisterScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: RegisterScreen()),
       ),
       GoRoute(
         path: '/social-signup',
-        builder: (context, state) => const SocialSignupScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: SocialSignupScreen()),
       ),
 
       // Couple connect
       GoRoute(
         path: '/couple-connect',
-        builder: (context, state) => const CoupleConnectScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: CoupleConnectScreen()),
       ),
 
       // Photo Map
@@ -205,66 +213,93 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Fight routes
       GoRoute(
         path: '/fight',
-        builder: (context, state) => const FightListScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: FightListScreen()),
       ),
       GoRoute(
         path: '/fight/write',
-        builder: (context, state) => FightWriteScreen(
-          fight: state.extra is Fight ? state.extra as Fight : null,
+        builder: (context, state) => ContentFrame(
+          child: FightWriteScreen(
+            fight: state.extra is Fight ? state.extra as Fight : null,
+          ),
         ),
       ),
 
       // Letter routes
       GoRoute(
         path: '/letter',
-        builder: (context, state) => const LetterListScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: LetterListScreen()),
       ),
       GoRoute(
         path: '/letter/write',
-        builder: (context, state) => LetterWriteScreen(
-          letter: state.extra is Letter ? state.extra as Letter : null,
+        builder: (context, state) => ContentFrame(
+          child: LetterWriteScreen(
+            letter: state.extra is Letter ? state.extra as Letter : null,
+          ),
         ),
       ),
       GoRoute(
         path: '/letter/:id',
-        builder: (context, state) =>
-            LetterReadScreen(letterId: state.pathParameters['id']!),
+        builder: (context, state) => ContentFrame(
+          child: LetterReadScreen(letterId: state.pathParameters['id']!),
+        ),
       ),
 
       // Fortune
       GoRoute(
         path: '/fortune',
-        builder: (context, state) => const FortuneScreen(),
+        builder: (context, state) => const ContentFrame(child: FortuneScreen()),
       ),
 
       // Anniversary
       GoRoute(
         path: '/anniversary',
-        builder: (context, state) => const AnniversaryScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: AnniversaryScreen()),
       ),
 
       // Notifications
       GoRoute(
+        path: '/widget-decor',
+        builder: (context, state) =>
+            const ContentFrame(child: WidgetDecorScreen()),
+      ),
+      GoRoute(
+        path: '/appearance',
+        builder: (context, state) =>
+            const ContentFrame(child: AppearanceScreen()),
+      ),
+      GoRoute(
         path: '/notifications',
-        builder: (context, state) => const NotificationScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: NotificationScreen()),
       ),
 
       // Wishlist
       GoRoute(
         path: '/wishlist',
-        builder: (context, state) => const WishlistScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: WishlistScreen()),
       ),
 
       // Diary
       GoRoute(
         path: '/diary',
-        builder: (context, state) => const DiaryScreen(),
+        builder: (context, state) => const ContentFrame(child: DiaryScreen()),
       ),
 
       // Question
       GoRoute(
         path: '/question',
-        builder: (context, state) => const QuestionScreen(),
+        builder: (context, state) =>
+            const ContentFrame(child: QuestionScreen()),
+      ),
+
+      // 우리 (설정). 탭이 아니라 오늘 화면의 내 얼굴에서 연다.
+      GoRoute(
+        path: '/more',
+        builder: (context, state) => const ContentFrame(child: MoreScreen()),
       ),
 
       // Main Shell with bottom navigation
@@ -281,15 +316,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/home',
-                builder: (context, state) => const HomeScreen(),
+                builder: (context, state) => const ContentFrame(
+                  maxWidth: WideLayout.twoPaneContent,
+                  child: HomeScreen(),
+                ),
               ),
               GoRoute(
                 path: '/doodle',
-                builder: (context, state) => const DoodleHistoryScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: DoodleHistoryScreen()),
               ),
               GoRoute(
                 path: '/doodle/canvas',
-                builder: (context, state) => const DoodleCanvasScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: DoodleCanvasScreen()),
               ),
             ],
           ),
@@ -298,7 +338,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/chat',
-                builder: (context, state) => const ChatScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: ChatScreen()),
               ),
             ],
           ),
@@ -307,7 +348,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/calendar',
-                builder: (context, state) => const CalendarScreen(),
+                builder: (context, state) => const ContentFrame(
+                  maxWidth: WideLayout.twoPaneContent,
+                  child: CalendarScreen(),
+                ),
               ),
             ],
           ),
@@ -316,16 +360,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/feed',
-                builder: (context, state) => const FeedScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            navigatorKey: shellBranchKeys[4]!,
-            routes: [
-              GoRoute(
-                path: '/more',
-                builder: (context, state) => const MoreScreen(),
+                builder: (context, state) =>
+                    const ContentFrame(child: MemoriesScreen()),
               ),
             ],
           ),

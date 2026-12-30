@@ -79,6 +79,15 @@ class HMLoveDoodleWidgetProvider : AppWidgetProvider() {
         )
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle,
+    ) {
+        onUpdate(context, appWidgetManager, intArrayOf(appWidgetId))
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -116,6 +125,14 @@ class HMLoveDoodleWidgetProvider : AppWidgetProvider() {
     ) {
         val views = RemoteViews(context.packageName, R.layout.widget_doodle)
         views.setOnClickPendingIntent(R.id.widget_doodle_root, launchAppIntent(context))
+        runCatching {
+            applyWidgetPhoto(context, views, prefs, appWidgetManager.getAppWidgetOptions(appWidgetId), small = true)
+            WidgetStyle(context, prefs).circle(views, R.id.orb_partner, WidgetStyle(context, prefs).you)
+            views.setImageViewResource(
+                R.id.mood_partner_face,
+                moodFaceResFor(prefs.getString("partnerMoodKey", null), prefs.getString("partnerMoodEmoji", null))
+            )
+        }
 
         val imageUrl = prefs.getString("doodleImageUrl", null)
         if (imageUrl.isNullOrEmpty()) {
@@ -257,7 +274,7 @@ class HMLoveDoodleWidgetProvider : AppWidgetProvider() {
         if (sender.isNullOrEmpty() && dateText.isEmpty()) return
         views.setTextViewText(
             R.id.widget_doodle_sender,
-            if (sender.isNullOrEmpty()) "그림" else "${sender}의 그림"
+            if (sender.isNullOrEmpty()) "받은 그림" else "${sender}의 그림"
         )
         views.setTextViewText(R.id.widget_doodle_date, dateText)
         views.setViewVisibility(R.id.widget_doodle_caption, View.VISIBLE)

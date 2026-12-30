@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 상태바 알림 아이콘. 앱 아이콘의 '우'를 흰색 한 가지로 그렸다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="830"
+    android:viewportHeight="830">
+    <group android:translateX="-97" android:translateY="-115">
+        <!-- 동그라미와 그 안의 하트 구멍 -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M244,372 a262,222 0 1,0 524,0 a262,222 0 1,0 -524,0 Z M511,316 C535,292 555,283 578,283 C617,283 646,313 646,352 C646,410 551,481 510,494 C469,481 372,411 372,352 C372,313 401,283 440,283 C469,283 491,297 511,316 Z" />
+        <!-- 가로 막대와 기둥 -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M256,598 H768 a72,72 0 0,1 0,144 H592 V830 a80,80 0 0,1 -160,0 V742 H256 a72,72 0 0,1 0,-144 Z" />
+    </group>
+</vector>

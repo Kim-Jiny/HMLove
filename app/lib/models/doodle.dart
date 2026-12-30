@@ -31,7 +31,9 @@ class Doodle {
           json['receiverId'] as String? ?? receiver?['id'] as String? ?? '',
       receiverNickname: receiver?['nickname'] as String? ?? '',
       imageUrl: json['imageUrl'] as String? ?? '',
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

@@ -3,20 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../core/design_tokens.dart';
 
-/// 하트 세 개가 차례로 통통 튀는 귀여운 로딩 표시.
+/// 점 세 개가 차례로 진해지는 로딩 표시.
 /// 화면 전체 로딩에는 [message] 와 함께, 버튼 안 등 작은 곳엔 [size] 만 줄여 쓴다.
 class CuteLoader extends StatefulWidget {
   final String? message;
   final double size;
-  final Color color;
+  final Color? color;
 
-  const CuteLoader({
-    super.key,
-    this.message,
-    this.size = 20,
-    this.color = AppTheme.primaryColor,
-  });
+  const CuteLoader({super.key, this.message, this.size = 20, this.color});
 
   @override
   State<CuteLoader> createState() => _CuteLoaderState();
@@ -44,19 +40,14 @@ class _CuteLoaderState extends State<CuteLoader>
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var i = 0; i < 3; i++)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: s * 0.12),
-              child: Transform.translate(
-                offset: Offset(0, -_hop(i) * s * 0.7),
-                child: Transform.scale(
-                  scale: 0.85 + _hop(i) * 0.3,
-                  child: Icon(
-                    Icons.favorite_rounded,
-                    size: s,
-                    color: widget.color.withValues(
-                      alpha: 0.55 + _hop(i) * 0.45,
-                    ),
-                  ),
+            Container(
+              width: s * 0.45,
+              height: s * 0.45,
+              margin: EdgeInsets.symmetric(horizontal: s * 0.14),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: (widget.color ?? AppTheme.primaryColor).withValues(
+                  alpha: 0.25 + _hop(i) * 0.75,
                 ),
               ),
             ),
@@ -71,8 +62,8 @@ class _CuteLoaderState extends State<CuteLoader>
         SizedBox(height: s * 0.9),
         Text(
           widget.message!,
-          style: const TextStyle(
-            fontSize: 13,
+          style: TextStyle(
+            fontSize: AppType.sub,
             fontWeight: FontWeight.w500,
             color: AppTheme.textSecondary,
           ),

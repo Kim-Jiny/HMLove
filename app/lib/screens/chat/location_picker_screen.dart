@@ -6,7 +6,10 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/theme.dart';
-import '../../widgets/cute/loader.dart';
+import '../../widgets/common/confirm_dialog.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class LocationPickerResult {
   final double latitude;
@@ -61,22 +64,11 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           permission == LocationPermission.deniedForever) {
         setState(() => _isLoading = false);
         if (!mounted) return;
-        final goSettings = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('위치 권한 필요'),
-            content: const Text('위치 선택을 위해 설정에서 위치 권한을 허용해주세요.'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                child: const Text('취소'),
-              ),
-              TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: const Text('설정으로 이동'),
-              ),
-            ],
-          ),
+        final goSettings = await showConfirmDialog(
+          context,
+          title: '위치 권한 필요',
+          message: '위치 선택을 위해 설정에서 위치 권한을 허용해 주세요.',
+          confirmLabel: '설정으로 이동',
         );
         if (goSettings == true) {
           await Geolocator.openAppSettings();
@@ -231,10 +223,14 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           ),
           // Center pin (tip aligned exactly to map center)
           if (_ready)
-            const Center(
+            Center(
               child: Padding(
                 padding: EdgeInsets.only(bottom: 48),
-                child: Icon(Icons.location_on, color: Colors.red, size: 48),
+                child: Icon(
+                  Icons.location_on,
+                  color: AppTheme.errorColor,
+                  size: 48,
+                ),
               ),
             ),
           // Pin shadow (at map center point)
@@ -253,14 +249,16 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           Positioned(
             right: 16,
             bottom: 116,
-            child: FloatingActionButton.small(
-              heroTag: 'myLoc',
-              backgroundColor: Colors.white,
-              onPressed: _goToMyLocation,
-              child: const Icon(Icons.my_location, color: AppTheme.textPrimary),
+            child: PressScale(
+              child: FloatingActionButton.small(
+                heroTag: 'myLoc',
+                backgroundColor: AppTheme.cardColor,
+                onPressed: _goToMyLocation,
+                child: Icon(Icons.my_location, color: AppTheme.textPrimary),
+              ),
             ),
           ),
-          if (_isLoading) const Center(child: CuteLoader()),
+          if (_isLoading) const Positioned.fill(child: SkeletonImage()),
           // Bottom info bar
           Positioned(
             left: 0,
@@ -268,40 +266,35 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             bottom: 0,
             child: Container(
               padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: 16,
-                bottom: MediaQuery.of(context).padding.bottom + 16,
+                left: AppSpace.lg,
+                right: AppSpace.lg,
+                top: AppSpace.lg,
+                bottom: MediaQuery.of(context).padding.bottom + AppSpace.lg,
               ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  top: BorderSide(
-                    color: AppTheme.ink,
-                    width: AppTheme.outlineWidth,
-                  ),
-                ),
+              decoration: BoxDecoration(
+                color: AppTheme.cardColor,
+                border: Border(top: BorderSide.none),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.location_on,
-                        color: Colors.red,
+                        color: AppTheme.errorColor,
                         size: 24,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (_isGeocoding)
-                              const Text(
+                              Text(
                                 '주소를 찾는 중...',
                                 style: TextStyle(
-                                  fontSize: 14,
+                                  fontSize: AppType.sub,
                                   color: AppTheme.textHint,
                                 ),
                               )
@@ -309,17 +302,17 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                               Text(
                                 _addressLabel,
                                 style: const TextStyle(
-                                  fontSize: 15,
+                                  fontSize: AppType.body,
                                   fontWeight: FontWeight.w600,
                                 ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpace.xxs),
                             Text(
                               '${_currentCenter.latitude.toStringAsFixed(5)}, ${_currentCenter.longitude.toStringAsFixed(5)}',
-                              style: const TextStyle(
-                                fontSize: 12,
+                              style: TextStyle(
+                                fontSize: AppType.caption,
                                 color: AppTheme.textHint,
                               ),
                             ),
@@ -328,24 +321,28 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _confirmLocation,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.primaryColor,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    child: PressScale(
+                      child: ElevatedButton(
+                        onPressed: _confirmLocation,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.primaryColor,
+                          foregroundColor: AppTheme.onPrimary,
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpace.lg,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        '이 위치 전송',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                        child: const Text(
+                          '이 위치 전송',
+                          style: TextStyle(
+                            fontSize: AppType.body,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),

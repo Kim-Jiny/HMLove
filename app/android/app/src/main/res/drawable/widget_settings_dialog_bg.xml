@@ -4,7 +4,7 @@
         android:left="2dp"
         android:top="4dp">
         <shape android:shape="rectangle">
-            <solid android:color="#F3CCD9" />
+            <solid android:color="@color/widget_card" />
             <corners android:radius="28dp" />
         </shape>
     </item>
@@ -12,10 +12,10 @@
         android:right="2dp"
         android:bottom="4dp">
         <shape android:shape="rectangle">
-            <solid android:color="#FFF8FA" />
+            <solid android:color="@color/widget_bg" />
             <stroke
                 android:width="1.5dp"
-                android:color="#4A3B52" />
+                android:color="@color/widget_text" />
             <corners android:radius="28dp" />
         </shape>
     </item>

@@ -7,9 +7,10 @@ import '../../widgets/cute/sticker.dart';
 import '../../core/top_snackbar.dart';
 import '../../models/wish_item.dart';
 import '../../providers/wishlist_provider.dart';
-import '../../widgets/cute/loader.dart';
-import '../../widgets/cute/mood_face.dart';
-import '../../widgets/soft_ui.dart';
+import '../../widgets/common/confirm_dialog.dart';
+import '../../widgets/common/state_views.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
   const WishlistScreen({super.key});
@@ -60,17 +61,22 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('위시리스트')),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddSheet,
-        backgroundColor: AppTheme.primaryColor,
-        child: const Icon(Icons.add, color: Colors.white),
+      floatingActionButton: PressScale(
+        child: FloatingActionButton(
+          onPressed: _showAddSheet,
+          backgroundColor: AppTheme.primaryColor,
+          child: Icon(Icons.add, color: AppTheme.onPrimary),
+        ),
       ),
       body: Column(
         children: [
           // 카테고리 필터 칩
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.page,
+              vertical: AppSpace.sm,
+            ),
             child: Row(
               children: [
                 _FilterChip(
@@ -79,10 +85,10 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                   onTap: () =>
                       ref.read(wishlistProvider.notifier).setFilter(null),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 ...WishCategory.values.map(
                   (cat) => Padding(
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(right: AppSpace.sm),
                     child: _FilterChip(
                       label: cat.label,
                       leading: Sticker(stickerFor(cat), size: 18),
@@ -98,58 +104,32 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
           // 리스트
           Expanded(
             child: state.error != null && items.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const MoodFace(moodKey: 'sad', size: 72, pop: true),
-                        const SizedBox(height: 12),
-                        Text(
-                          state.error!,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: () =>
-                              ref.read(wishlistProvider.notifier).fetchItems(),
-                          child: const Text('다시 시도'),
-                        ),
-                      ],
-                    ),
+                ? ErrorState(
+                    message: state.error!,
+                    onRetry: () =>
+                        ref.read(wishlistProvider.notifier).fetchItems(),
                   )
                 : state.isLoading && items.isEmpty
-                ? const Center(child: CuteLoader())
+                ? Skeleton.cards(height: 72)
                 : items.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Sticker(StickerKind.heart, size: 72),
-                        const SizedBox(height: 12),
-                        Text(
-                          '아직 위시가 없어요\n함께 하고 싶은 것들을 추가해보세요!',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                ? const EmptyState(
+                    title: '아직 위시가 없어요',
+                    message: '함께 하고 싶은 것들을 추가해 보세요!',
                   )
                 : RefreshIndicator(
                     color: AppTheme.primaryColor,
                     onRefresh: () =>
                         ref.read(wishlistProvider.notifier).fetchItems(),
                     child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpace.page,
+                        AppSpace.xs,
+                        AppSpace.page,
+                        80,
+                      ),
                       itemCount: items.length,
                       separatorBuilder: (context, index) =>
-                          const SizedBox(height: 8),
+                          const Divider(height: 1),
                       itemBuilder: (context, index) {
                         final item = items[index];
                         return _WishCard(
@@ -181,25 +161,12 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                             }
                           },
                           onDelete: () async {
-                            final confirm = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('위시 삭제'),
-                                content: const Text('이 위시를 삭제하시겠어요?'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text('취소'),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(ctx, true),
-                                    child: const Text(
-                                      '삭제',
-                                      style: TextStyle(color: Colors.red),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            final confirm = await showConfirmDialog(
+                              context,
+                              title: '위시 삭제',
+                              message: '이 위시를 삭제할까요?',
+                              confirmLabel: '삭제',
+                              destructive: true,
                             );
                             if (confirm == true) {
                               final success = await ref
@@ -244,23 +211,27 @@ class _FilterChip extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.page,
+          vertical: AppSpace.sm,
+        ),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.primaryColor : Colors.white,
+          color: isSelected ? AppTheme.primaryColor : AppTheme.cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
-          boxShadow: isSelected ? AppTheme.cartoonShadow : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 6)],
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: AppSpace.sm),
+            ],
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppType.sub,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.white : AppTheme.textSecondary,
+                color: isSelected ? AppTheme.onPrimary : AppTheme.textSecondary,
               ),
             ),
           ],
@@ -285,35 +256,34 @@ class _WishCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CartoonCard(
+    return Material(
+      type: MaterialType.transparency,
       child: InkWell(
         onTap: onToggle,
         borderRadius: BorderRadius.circular(16),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
           child: Row(
             children: [
               // 완료 체크박스
               Container(
-                width: 28,
-                height: 28,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
                   color: item.isCompleted
-                      ? AppTheme.primaryColor
-                      : Colors.transparent,
-                  border: Border.all(
-                    color: item.isCompleted
-                        ? AppTheme.primaryColor
-                        : AppTheme.ink,
-                    width: 1.5,
-                  ),
+                      ? AppTheme.usSoft
+                      : AppTheme.softOutline,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 ),
-                child: item.isCompleted
-                    ? const Icon(Icons.check, color: Colors.white, size: 16)
-                    : null,
+                child: Icon(
+                  item.isCompleted ? Icons.favorite_rounded : Icons.check,
+                  color: item.isCompleted
+                      ? AppTheme.usColor
+                      : AppTheme.textHint,
+                  size: 20,
+                ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpace.lg),
               // 카테고리 아이콘 + 제목
               Expanded(
                 child: Column(
@@ -322,11 +292,11 @@ class _WishCard extends StatelessWidget {
                     Row(
                       children: [
                         Sticker(stickerFor(item.category), size: 18),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpace.sm),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
+                            horizontal: AppSpace.sm,
+                            vertical: AppSpace.xxs,
                           ),
                           decoration: BoxDecoration(
                             color: AppTheme.primaryColor.withValues(alpha: 0.1),
@@ -334,8 +304,8 @@ class _WishCard extends StatelessWidget {
                           ),
                           child: Text(
                             item.category.label,
-                            style: const TextStyle(
-                              fontSize: 10,
+                            style: TextStyle(
+                              fontSize: AppType.caption,
                               fontWeight: FontWeight.w500,
                               color: AppTheme.primaryColor,
                             ),
@@ -343,11 +313,11 @@ class _WishCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpace.xs),
                     Text(
                       item.title,
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppType.body,
                         fontWeight: FontWeight.w500,
                         decoration: item.isCompleted
                             ? TextDecoration.lineThrough
@@ -358,11 +328,11 @@ class _WishCard extends StatelessWidget {
                       ),
                     ),
                     if (item.memo != null && item.memo!.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpace.xxs),
                       Text(
                         item.memo!,
-                        style: const TextStyle(
-                          fontSize: 12,
+                        style: TextStyle(
+                          fontSize: AppType.caption,
                           color: AppTheme.textSecondary,
                         ),
                         maxLines: 2,
@@ -372,28 +342,34 @@ class _WishCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Column(
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  IconButton(
-                    icon: Icon(
-                      item.isFavorite
-                          ? Icons.favorite_rounded
-                          : Icons.favorite_border_rounded,
-                      size: 22,
-                      color: item.isFavorite
-                          ? AppTheme.peach
-                          : AppTheme.textHint,
+                  PressScale(
+                    child: IconButton(
+                      icon: Icon(
+                        item.isFavorite
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 22,
+                        color: item.isFavorite
+                            ? AppTheme.peach
+                            : AppTheme.textHint,
+                      ),
+                      tooltip: item.isFavorite ? '즐겨찾기 해제' : '즐겨찾기',
+                      onPressed: onFavoriteToggle,
                     ),
-                    tooltip: item.isFavorite ? '즐겨찾기 해제' : '즐겨찾기',
-                    onPressed: onFavoriteToggle,
                   ),
-                  IconButton(
-                    icon: Icon(
-                      Icons.delete_outline,
-                      size: 20,
-                      color: AppTheme.textHint,
+                  PressScale(
+                    child: IconButton(
+                      tooltip: '삭제',
+                      icon: Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: AppTheme.textHint,
+                      ),
+                      onPressed: onDelete,
                     ),
-                    onPressed: onDelete,
                   ),
                 ],
               ),
@@ -433,10 +409,10 @@ class _AddWishSheetState extends State<_AddWishSheet> {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+        left: AppSpace.xl,
+        right: AppSpace.xl,
+        top: AppSpace.xl,
+        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -453,12 +429,15 @@ class _AddWishSheetState extends State<_AddWishSheet> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           const Text(
             '위시 추가',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: AppType.title,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           // 카테고리 선택
           Wrap(
             spacing: 8,
@@ -469,21 +448,21 @@ class _AddWishSheetState extends State<_AddWishSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Sticker(stickerFor(cat), size: 16),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpace.xs),
                     Text(cat.label),
                   ],
                 ),
                 selected: selected,
                 selectedColor: AppTheme.primaryColor,
                 labelStyle: TextStyle(
-                  color: selected ? Colors.white : AppTheme.textSecondary,
-                  fontSize: 13,
+                  color: selected ? AppTheme.onPrimary : AppTheme.textSecondary,
+                  fontSize: AppType.sub,
                 ),
                 onSelected: (v) => setState(() => _category = cat),
               );
             }).toList(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           // 제목
           TextField(
             controller: _titleController,
@@ -497,7 +476,7 @@ class _AddWishSheetState extends State<_AddWishSheet> {
               counterText: '',
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           // 메모
           TextField(
             controller: _memoController,
@@ -511,34 +490,36 @@ class _AddWishSheetState extends State<_AddWishSheet> {
               counterText: '',
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           SizedBox(
             width: double.infinity,
-            child: FilledButton(
-              onPressed: _isSubmitting
-                  ? null
-                  : () async {
-                      final title = _titleController.text.trim();
-                      if (title.isEmpty) return;
-                      setState(() => _isSubmitting = true);
-                      await widget.onAdd(
-                        title,
-                        _memoController.text.trim().isEmpty
-                            ? null
-                            : _memoController.text.trim(),
-                        _category,
-                      );
-                      if (!context.mounted) return;
-                      Navigator.pop(context);
-                    },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppTheme.primaryColor,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+            child: PressScale(
+              child: FilledButton(
+                onPressed: _isSubmitting
+                    ? null
+                    : () async {
+                        final title = _titleController.text.trim();
+                        if (title.isEmpty) return;
+                        setState(() => _isSubmitting = true);
+                        await widget.onAdd(
+                          title,
+                          _memoController.text.trim().isEmpty
+                              ? null
+                              : _memoController.text.trim(),
+                          _category,
+                        );
+                        if (!context.mounted) return;
+                        Navigator.pop(context);
+                      },
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.primaryColor,
+                  padding: const EdgeInsets.symmetric(vertical: AppSpace.lg),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
+                child: const Text('추가하기'),
               ),
-              child: const Text('추가하기'),
             ),
           ),
         ],

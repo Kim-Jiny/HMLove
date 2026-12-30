@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 
 import 'router.dart';
 import 'theme.dart';
+import 'design_tokens.dart';
 
 /// 알림 타입별 아이콘/색상 매핑
-const _typeConfig = <String, ({IconData icon, Color color})>{
+Map<String, ({IconData icon, Color color})> get _typeConfig => {
   'chat': (icon: Icons.chat_bubble, color: AppTheme.sky),
   'feed': (icon: Icons.photo, color: AppTheme.mint),
   'feed_like': (icon: Icons.favorite, color: AppTheme.primaryColor),
@@ -98,22 +99,17 @@ void showInAppNotification({
                 color: Colors.transparent,
                 child: Container(
                   margin: EdgeInsets.only(
-                    top: topPadding + 8,
-                    left: 12,
-                    right: 12,
+                    top: topPadding + AppSpace.sm,
+                    left: AppSpace.md,
+                    right: AppSpace.md,
                   ),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
+                    horizontal: AppSpace.lg,
+                    vertical: AppSpace.md,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppTheme.cardColor,
                     borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                    border: Border.all(
-                      color: AppTheme.ink,
-                      width: AppTheme.outlineWidth,
-                    ),
-                    boxShadow: AppTheme.cartoonShadow,
                   ),
                   child: Row(
                     children: [
@@ -123,11 +119,10 @@ void showInAppNotification({
                         decoration: BoxDecoration(
                           color: config.color.withValues(alpha: 0.18),
                           shape: BoxShape.circle,
-                          border: Border.all(color: AppTheme.ink, width: 1.2),
                         ),
                         child: Icon(config.icon, color: config.color, size: 20),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpace.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,19 +130,19 @@ void showInAppNotification({
                           children: [
                             Text(
                               title,
-                              style: const TextStyle(
-                                fontSize: 13,
+                              style: TextStyle(
+                                fontSize: AppType.sub,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.textPrimary,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpace.xxs),
                             Text(
                               body,
-                              style: const TextStyle(
-                                fontSize: 13,
+                              style: TextStyle(
+                                fontSize: AppType.sub,
                                 color: AppTheme.textSecondary,
                               ),
                               maxLines: 2,
@@ -156,11 +151,11 @@ void showInAppNotification({
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpace.sm),
                       Text(
                         '지금',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppType.caption,
                           color: AppTheme.textHint,
                         ),
                       ),

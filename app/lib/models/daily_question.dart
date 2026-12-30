@@ -16,7 +16,9 @@ class QuestionAnswer {
       id: json['id'] as String? ?? '',
       userId: json['userId'] as String? ?? '',
       answer: json['answer'] as String? ?? '',
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 }

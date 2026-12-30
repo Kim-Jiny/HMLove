@@ -9,6 +9,9 @@ import '../../models/diary_entry.dart';
 import '../../providers/diary_provider.dart';
 import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
+import '../../widgets/common/unsaved_guard.dart';
+import '../../widgets/common/confirm_dialog.dart';
+import '../../core/design_tokens.dart';
 
 /// 일기 쓰기/고치기. 교환일기는 바로 함께 보이고, 개인일기는 공개 시점을 고를 수 있다.
 class DiaryWriteScreen extends ConsumerStatefulWidget {
@@ -72,24 +75,14 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('일기 삭제'),
-        content: const Text('이 일기를 삭제할까요?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('삭제', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
+    final ok = await showConfirmDialog(
+      context,
+      title: '일기 삭제',
+      message: '이 일기를 삭제할까요?',
+      confirmLabel: '삭제',
+      destructive: true,
     );
-    if (ok != true) return;
+    if (!ok) return;
     final error = await ref
         .read(diaryProvider.notifier)
         .delete(widget.existing!);
@@ -101,56 +94,84 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
     Navigator.pop(context);
   }
 
+  bool get _isDirty {
+    final original = widget.existing;
+    return _text.text != (original?.content ?? '') ||
+        _mood != original?.mood ||
+        (original != null && _date != original.entryDate);
+  }
+
   @override
   Widget build(BuildContext context) {
+    return UnsavedGuard(
+      isDirty: () => _isDirty,
+      watch: [_text],
+      child: _buildForm(context),
+    );
+  }
+
+  Widget _buildForm(BuildContext context) {
     final fmt = DateFormat('yyyy.MM.dd (E)', 'ko');
     return Scaffold(
       appBar: AppBar(
         title: Text(_isPrivate ? '내 일기' : '교환일기'),
         actions: [
           if (widget.existing != null)
-            IconButton(
-              onPressed: _delete,
-              icon: const Icon(Icons.delete_outline_rounded),
+            PressScale(
+              child: IconButton(
+                tooltip: '삭제',
+                onPressed: _delete,
+                icon: const Icon(Icons.delete_outline_rounded),
+              ),
             ),
-          TextButton(
-            onPressed: _saving ? null : _save,
-            child: Text(
-              _saving ? '저장 중' : '저장',
-              style: const TextStyle(fontWeight: FontWeight.w800),
+          PressScale(
+            child: TextButton(
+              onPressed: _saving ? null : _save,
+              child: Text(
+                _saving ? '저장 중' : '저장',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
             ),
           ),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.page,
+          AppSpace.sm,
+          AppSpace.page,
+          AppSpace.xxxl,
+        ),
         children: [
           Bouncy(
             onTap: _pickDate,
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.calendar_today_rounded,
                   size: 18,
                   color: AppTheme.primaryColor,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 Text(
                   fmt.format(_date),
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: AppType.body,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          const Text(
+          const SizedBox(height: AppSpace.lg),
+          Text(
             '오늘 기분은?',
-            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            style: TextStyle(
+              fontSize: AppType.sub,
+              color: AppTheme.textSecondary,
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpace.sm),
           SizedBox(
             height: 64,
             child: ListView(
@@ -158,13 +179,13 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
               children: [
                 for (final key in moodLabels.keys)
                   Padding(
-                    padding: const EdgeInsets.only(right: 10),
+                    padding: const EdgeInsets.only(right: AppSpace.md),
                     child: Bouncy(
                       onTap: () =>
                           setState(() => _mood = _mood == key ? null : key),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 150),
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(AppSpace.xs),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: _mood == key
@@ -177,32 +198,36 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
                             width: AppTheme.outlineWidth,
                           ),
                         ),
-                        child: MoodFace(moodKey: key, size: 48),
+                        child: Semantics(
+                          label: moodLabels[key],
+                          selected: _mood == key,
+                          child: MoodFace(moodKey: key, size: 48),
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           // 줄 공책 느낌의 종이
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFBEF),
+              color: AppTheme.paperColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              border: Border.all(
-                color: AppTheme.ink,
-                width: AppTheme.outlineWidth,
-              ),
-              boxShadow: AppTheme.cartoonShadow,
             ),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.page,
+              AppSpace.md,
+              AppSpace.page,
+              AppSpace.md,
+            ),
             child: TextField(
               controller: _text,
               maxLength: 5000,
               minLines: 10,
               maxLines: null,
-              style: const TextStyle(fontSize: 16, height: 1.9),
+              style: const TextStyle(fontSize: AppType.body, height: 1.9),
               decoration: InputDecoration(
                 hintText: _isPrivate
                     ? '오늘 하루, 마음속 이야기를 적어 보세요'
@@ -215,18 +240,21 @@ class _DiaryWriteScreenState extends ConsumerState<DiaryWriteScreen> {
             ),
           ),
           if (_isPrivate) ...[
-            const SizedBox(height: 12),
-            const Row(
+            const SizedBox(height: AppSpace.md),
+            Row(
               children: [
                 Icon(
                   Icons.lock_rounded,
                   size: 14,
                   color: AppTheme.textSecondary,
                 ),
-                SizedBox(width: 6),
+                SizedBox(width: AppSpace.sm),
                 Text(
                   '나만 볼 수 있어요',
-                  style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  style: TextStyle(
+                    fontSize: AppType.caption,
+                    color: AppTheme.textSecondary,
+                  ),
                 ),
               ],
             ),

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show HttpClient, Platform;
+import 'dart:io' show HttpClient;
 import 'dart:ui' show DartPluginRegistrant;
 
 import 'package:firebase_core/firebase_core.dart';
@@ -17,6 +17,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:timeago/timeago.dart' as timeago;
 
+import 'core/app_back.dart';
 import 'core/ad_service.dart';
 import 'core/api_client.dart';
 import 'core/constants.dart';
@@ -27,8 +28,10 @@ import 'core/router.dart';
 import 'core/social_auth_service.dart';
 import 'core/store_mode.dart';
 import 'core/theme.dart';
+import 'core/widget_photo.dart';
 import 'core/widget_service.dart';
 import 'firebase_options.dart';
+import 'providers/appearance_provider.dart';
 import 'providers/auth_provider.dart';
 
 String _defaultWidgetEventColor(String eventType, bool isAnniversary) {
@@ -107,6 +110,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
                             _defaultWidgetEventColor(eventType, isAnniversary),
                         'isAnniversary': isAnniversary,
                         'eventType': eventType,
+                        // 위젯이 나/상대 색을 고르는 데 쓴다.
+                        'createdBy': event['createdBy'] ?? event['authorId'],
                       };
                     })
                     .toList();
@@ -156,16 +161,6 @@ Future<void> _guardedInit(
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 홈 히어로·스플래시처럼 AppBar 없이 연한 배경이 상태바까지 올라오는 화면에서도
-  // 상태바 아이콘이 보이도록 어두운 아이콘으로 고정한다. (Android: Icon, iOS: Status)
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ),
-  );
-
   // 필수: Hive + 로케일은 스플래시/라우터가 바로 의존하므로 runApp 이전에 완료.
   // Hive는 타임아웃 없이 반드시 완료해야 함 (auth 체크에 필수).
   try {
@@ -244,6 +239,30 @@ class HMLoveApp extends ConsumerStatefulWidget {
 
 class _HMLoveAppState extends ConsumerState<HMLoveApp>
     with WidgetsBindingObserver {
+  KeepAliveBackButtonDispatcher? _backDispatcher;
+  Appearance? _widgetAppearance;
+
+  /// 색 설정이 바뀌면(처음 실행 포함) 위젯도 따라 바꾼다.
+  void _syncWidgetAppearance(Appearance appearance) {
+    final last = _widgetAppearance;
+    if (last?.palette == appearance.palette && last?.mode == appearance.mode) {
+      return;
+    }
+    // 첫 실행: 위젯 배경 사진(기본 이미지 포함)을 한 번 넣어 둔다.
+    if (last == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        WidgetPhoto.push().catchError(
+          (Object e) => debugPrint('[Widget] photo: $e'),
+        );
+      });
+    }
+    _widgetAppearance = appearance;
+    WidgetService.updateAppearance(
+      appearance.palette,
+      appearance.mode,
+    ).catchError((Object e) => debugPrint('[Widget] appearance: $e'));
+  }
+
   StreamSubscription<Uri?>? _widgetClickSub;
 
   @override
@@ -307,7 +326,7 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
       case 'feed':
         return '/feed';
       case 'more':
-        return '/more';
+        return '/home';
       case 'chat':
         return '/chat';
       case 'letter':
@@ -330,6 +349,31 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
   }
 
   @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  /// 색 토큰은 getter 라 위젯이 구독하지 못한다. 색이 바뀌면 화면 상태는 둔 채
+  /// 전체를 한 번 다시 그린다.
+  void _applyColors(Appearance appearance) {
+    final dark = appearance.isDark(
+      WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    );
+    if (AppTheme.isDark == dark && AppTheme.palette == appearance.palette) {
+      return;
+    }
+    AppTheme.isDark = dark;
+    AppTheme.palette = appearance.palette;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      void rebuild(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(rebuild);
+      }
+
+      (context as Element).visitChildren(rebuild);
+    });
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
@@ -347,6 +391,9 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    final appearance = ref.watch(appearanceProvider);
+    _applyColors(appearance);
+    _syncWidgetAppearance(appearance);
 
     return GestureDetector(
       onTap: () {
@@ -354,8 +401,13 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
       },
       child: MaterialApp.router(
         title: AppConstants.appName,
-        theme: AppTheme.lightTheme,
-        routerConfig: router,
+        theme: AppTheme.theme,
+        routeInformationProvider: router.routeInformationProvider,
+        routeInformationParser: router.routeInformationParser,
+        routerDelegate: router.routerDelegate,
+        backButtonDispatcher: _backDispatcher ??= KeepAliveBackButtonDispatcher(
+          router,
+        ),
         debugShowCheckedModeBanner: false,
         locale: const Locale('ko', 'KR'),
         supportedLocales: const [Locale('ko', 'KR'), Locale('en', 'US')],
@@ -364,20 +416,21 @@ class _HMLoveAppState extends ConsumerState<HMLoveApp>
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        // 큰 글씨 설정은 따르되, 레이아웃이 깨지지 않는 범위로 제한한다.
         builder: (context, child) {
-          if (Platform.isAndroid) {
-            final mediaQuery = MediaQuery.of(context);
-            return MediaQuery(
+          final mediaQuery = MediaQuery.of(context);
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppTheme.overlayStyle,
+            child: MediaQuery(
               data: mediaQuery.copyWith(
                 textScaler: mediaQuery.textScaler.clamp(
                   minScaleFactor: 0.8,
-                  maxScaleFactor: 1.2,
+                  maxScaleFactor: 1.3,
                 ),
               ),
               child: child!,
-            );
-          }
-          return child!;
+            ),
+          );
         },
       ),
     );

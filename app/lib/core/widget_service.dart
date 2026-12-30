@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+import 'app_palette.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,6 +9,7 @@ import 'package:home_widget/home_widget.dart';
 import 'api_client.dart';
 import 'constants.dart';
 import 'mood_emojis.dart';
+import 'widget_photo.dart';
 
 /// debugPrint 는 release 에서도 실행돼 콘솔 노이즈가 남으므로 dev-only 헬퍼로 감쌈.
 void _devLog(String msg) {
@@ -80,6 +83,7 @@ class WidgetService {
   }) async {
     await Future.wait([
       HomeWidget.saveWidgetData('isConnected', true),
+      HomeWidget.saveWidgetData('myUserId', ApiClient.getUserId()),
       HomeWidget.saveWidgetData('myName', myName),
       HomeWidget.saveWidgetData('partnerName', partnerName),
       HomeWidget.saveWidgetData('daysTogether', daysTogether),
@@ -92,11 +96,30 @@ class WidgetService {
           nextAnniversaryDaysLeft,
         ),
     ]);
-    await _refresh();
+    // 로그아웃·재연결 뒤에는 배경 사진이 비어 있으므로 다시 넣는다.
+    try {
+      if (await HomeWidget.getWidgetData<String>('widgetPhoto') == null) {
+        await WidgetPhoto.push();
+      }
+    } catch (e) {
+      _devLog('[WidgetService] photo restore failed: $e');
+    }
+    await refresh();
   }
 
-  /// Clear widget data on logout
+  /// 로그아웃·세션 만료: 로그인 정보와 커플 데이터를 지운다. 고른 배경 사진은
+  /// 오프라인 실행만으로도 여기에 오므로, 직접 로그아웃할 때만 따로 지운다.
   static Future<void> clearData() async {
+    await Future.wait([
+      HomeWidget.saveWidgetData<String?>('authToken', null),
+      HomeWidget.saveWidgetData<String?>('refreshToken', null),
+      HomeWidget.saveWidgetData<String?>('apiBaseUrl', null),
+    ]);
+    await clearCoupleData();
+  }
+
+  /// 커플 해제: 커플 데이터만 지운다. 로그인 정보와 배경 사진은 남는다.
+  static Future<void> clearCoupleData() async {
     final calendarMonths = await _loadTrackedMonths(_calendarEventMonthsKey);
     final deviceMonths = await _loadTrackedMonths(
       _deviceCalendarEventMonthsKey,
@@ -105,9 +128,7 @@ class WidgetService {
 
     final clears = <Future<bool?>>[
       HomeWidget.saveWidgetData('isConnected', false),
-      HomeWidget.saveWidgetData<String?>('authToken', null),
-      HomeWidget.saveWidgetData<String?>('refreshToken', null),
-      HomeWidget.saveWidgetData<String?>('apiBaseUrl', null),
+      HomeWidget.saveWidgetData<String?>('myUserId', null),
       HomeWidget.saveWidgetData<String?>('myName', null),
       HomeWidget.saveWidgetData<String?>('partnerName', null),
       HomeWidget.saveWidgetData<int?>('daysTogether', null),
@@ -152,10 +173,31 @@ class WidgetService {
     }
 
     await Future.wait(clears);
-    await _refresh();
+    await refresh();
   }
 
   /// Update mood data
+  /// 앱에서 고른 색 조합과 화면 모드를 위젯에 넘긴다. 로그아웃해도 남는다.
+  static Future<void> updateAppearance(
+    AppPalette palette,
+    ThemeMode mode,
+  ) async {
+    String hex(Color c) => (c.toARGB32() & 0xFFFFFF)
+        .toRadixString(16)
+        .padLeft(6, '0')
+        .toUpperCase();
+    await Future.wait([
+      HomeWidget.saveWidgetData('widgetThemeMode', mode.name),
+      HomeWidget.saveWidgetData('widgetMeLight', hex(palette.light.me)),
+      HomeWidget.saveWidgetData('widgetMeDark', hex(palette.dark.me)),
+      HomeWidget.saveWidgetData('widgetYouLight', hex(palette.light.you)),
+      HomeWidget.saveWidgetData('widgetYouDark', hex(palette.dark.you)),
+      HomeWidget.saveWidgetData('widgetUsLight', hex(palette.light.us)),
+      HomeWidget.saveWidgetData('widgetUsDark', hex(palette.dark.us)),
+    ]);
+    await refresh();
+  }
+
   static Future<void> updateMoodData({
     String? myMoodKey,
     String? partnerMoodKey,
@@ -171,13 +213,13 @@ class WidgetService {
       HomeWidget.saveWidgetData<String?>('myMoodKey', myMoodKey),
       HomeWidget.saveWidgetData<String?>('partnerMoodKey', partnerMoodKey),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   /// Update today's schedule text for medium widget
   static Future<void> updateTodaySchedule(String? schedule) async {
     await HomeWidget.saveWidgetData('todaySchedule', schedule ?? '');
-    await _refresh();
+    await refresh();
   }
 
   /// 서버에서 /doodle/latest 를 직접 받아 위젯용 prefs 를 갱신하고 위젯 update broadcast.
@@ -286,7 +328,7 @@ class WidgetService {
       ),
       HomeWidget.saveWidgetData<String?>('doodleSenderName', senderName),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   /// 위젯이 현재 표시 중인 월(prev/next 네비게이션 반영). null/빈문자면 미설정 상태.
@@ -322,6 +364,7 @@ class WidgetService {
     final now = DateTime.now();
     final currentYm = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final futures = <Future<void>>[
+      HomeWidget.saveWidgetData('myUserId', ApiClient.getUserId()),
       HomeWidget.saveWidgetData('calendarEvents_$yearMonth', jsonStr),
       _trackMonth(_calendarEventMonthsKey, yearMonth),
     ];
@@ -329,14 +372,14 @@ class WidgetService {
       futures.add(HomeWidget.saveWidgetData('calendarEvents', jsonStr));
     }
     await Future.wait(futures);
-    await _refresh();
+    await refresh();
   }
 
   /// Enable or disable the device-calendar overlay for the widget.
   /// Widgets gate their read of `deviceCalendarEvents_{ym}` keys on this flag.
   static Future<void> setDeviceCalendarEnabled(bool enabled) async {
     await HomeWidget.saveWidgetData('deviceCalendarEnabled', enabled);
-    await _refresh();
+    await refresh();
   }
 
   /// Push the user's device-calendar events for [yearMonth] to the widget.
@@ -353,14 +396,14 @@ class WidgetService {
       ),
       _trackMonth(_deviceCalendarEventMonthsKey, yearMonth),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   /// Enable or disable holiday display in widgets.
   /// Widgets gate their read of `holidayEvents_{ym}` on this flag.
   static Future<void> setHolidayOverlayEnabled(bool enabled) async {
     await HomeWidget.saveWidgetData('holidayOverlayEnabled', enabled);
-    await _refresh();
+    await refresh();
   }
 
   /// Push auto-detected OS holiday events for [yearMonth] to the widget.
@@ -374,7 +417,7 @@ class WidgetService {
       HomeWidget.saveWidgetData('holidayEvents_$yearMonth', jsonEncode(events)),
       _trackMonth(_holidayEventMonthsKey, yearMonth),
     ]);
-    await _refresh();
+    await refresh();
   }
 
   static Future<void> _trackMonth(String storageKey, String yearMonth) async {
@@ -400,7 +443,7 @@ class WidgetService {
     return <String>[];
   }
 
-  static Future<void> _refresh() async {
+  static Future<void> refresh() async {
     // iOS는 동일 위젯 이름이므로 1회만 리로드, Android는 각 provider별 호출
     await HomeWidget.updateWidget(
       iOSName: _iosWidgetName,

@@ -111,8 +111,9 @@ class PushNotificationService {
     });
 
     // 포그라운드 메시지 처리 → 인앱 배너
-    _onMessageSub =
-        FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
+    _onMessageSub = FirebaseMessaging.onMessage.listen((
+      RemoteMessage message,
+    ) async {
       debugPrint('[Push] Foreground message received');
       debugPrint(
         '[Push]   notification: ${message.notification?.title} / ${message.notification?.body}',
@@ -148,8 +149,9 @@ class PushNotificationService {
     });
 
     // 백그라운드에서 알림 탭하여 앱 열었을 때
-    _onMessageOpenedSub =
-        FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+    _onMessageOpenedSub = FirebaseMessaging.onMessageOpenedApp.listen((
+      RemoteMessage message,
+    ) {
       debugPrint('[Push] Opened from background: ${message.data}');
       _handleNotificationTap(message.data);
     });
@@ -212,14 +214,15 @@ class PushNotificationService {
         GoRouter.of(context).go('/calendar');
         break;
       case 'notice':
-        GoRouter.of(context).go('/more');
+        GoRouter.of(context).push('/more');
         break;
       case 'inquiry':
-        GoRouter.of(context).go('/more');
+        GoRouter.of(context).push('/more');
         break;
       case 'couple_left':
         onCoupleLeft?.call();
-        GoRouter.of(context).go('/more');
+        GoRouter.of(context).go('/home');
+        GoRouter.of(context).push('/more');
         return;
       default:
         GoRouter.of(context).go('/home');

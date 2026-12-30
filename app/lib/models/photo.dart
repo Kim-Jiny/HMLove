@@ -11,16 +11,34 @@ class Photo {
   final DateTime? takenAt;
   final DateTime createdAt;
 
-  const Photo({required this.id, required this.coupleId, required this.authorId, required this.imageUrl, this.thumbnailUrl, this.caption, this.latitude, this.longitude, this.address, this.takenAt, required this.createdAt});
+  const Photo({
+    required this.id,
+    required this.coupleId,
+    required this.authorId,
+    required this.imageUrl,
+    this.thumbnailUrl,
+    this.caption,
+    this.latitude,
+    this.longitude,
+    this.address,
+    this.takenAt,
+    required this.createdAt,
+  });
 
   factory Photo.fromJson(Map<String, dynamic> json) => Photo(
-    id: json['id'], coupleId: json['coupleId'] ?? '', authorId: json['authorId'] ?? '',
-    imageUrl: json['imageUrl'], thumbnailUrl: json['thumbnailUrl'],
+    id: json['id'],
+    coupleId: json['coupleId'] ?? '',
+    authorId: json['authorId'] ?? '',
+    imageUrl: json['imageUrl'],
+    thumbnailUrl: json['thumbnailUrl'],
     caption: json['caption'],
-    latitude: json['latitude']?.toDouble(), longitude: json['longitude']?.toDouble(),
+    latitude: json['latitude']?.toDouble(),
+    longitude: json['longitude']?.toDouble(),
     address: json['address'],
     takenAt: json['takenAt'] != null ? DateTime.parse(json['takenAt']) : null,
-    createdAt: json['createdAt'] != null ? DateTime.parse(json['createdAt']) : DateTime.now(),
+    createdAt: json['createdAt'] != null
+        ? DateTime.parse(json['createdAt'])
+        : DateTime.now(),
   );
 
   bool get hasLocation => latitude != null && longitude != null;

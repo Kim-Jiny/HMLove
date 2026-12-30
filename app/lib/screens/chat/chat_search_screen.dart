@@ -5,6 +5,9 @@ import 'package:intl/intl.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../providers/chat_provider.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class ChatSearchScreen extends StatefulWidget {
   const ChatSearchScreen({super.key});
@@ -101,12 +104,17 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
           decoration: const InputDecoration(
             hintText: '메시지 검색...',
             border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
           ),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () => _search(),
+          PressScale(
+            child: IconButton(
+              tooltip: '검색',
+              icon: const Icon(Icons.search),
+              onPressed: () => _search(),
+            ),
           ),
         ],
       ),
@@ -114,9 +122,9 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
           ? Center(
               child: Text(
                 _lastQuery.isEmpty ? '검색어를 입력하세요' : '검색 결과가 없습니다',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppTheme.textSecondary,
-                  fontSize: 15,
+                  fontSize: AppType.body,
                 ),
               ),
             )
@@ -125,12 +133,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
               itemCount: _results.length + (_isLoading ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == _results.length) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  );
+                  return Skeleton.list(count: 1, scroll: false);
                 }
 
                 final msg = _results[index];
@@ -147,7 +150,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                       name.isNotEmpty ? name.characters.first : '?',
                       style: TextStyle(
                         color: AppTheme.textPrimary,
-                        fontSize: 14,
+                        fontSize: AppType.sub,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -156,12 +159,12 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                     msg.content,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14),
+                    style: const TextStyle(fontSize: AppType.sub),
                   ),
                   subtitle: Text(
                     '$name · ${DateFormat('M/d a h:mm', 'ko').format(msg.createdAt)}',
-                    style: const TextStyle(
-                      fontSize: 12,
+                    style: TextStyle(
+                      fontSize: AppType.caption,
                       color: AppTheme.textHint,
                     ),
                   ),

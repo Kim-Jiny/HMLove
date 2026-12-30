@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/design_tokens.dart';
 
 class GameResultBubble extends StatelessWidget {
   final String content;
@@ -91,14 +92,13 @@ class _RouletteBubble extends StatelessWidget {
         maxWidth: MediaQuery.of(context).size.width * 0.65,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(16),
           topRight: const Radius.circular(16),
           bottomLeft: Radius.circular(isMe ? 16 : 4),
           bottomRight: Radius.circular(isMe ? 4 : 16),
         ),
-        border: Border.all(color: AppTheme.ink, width: 1.3),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -106,21 +106,24 @@ class _RouletteBubble extends StatelessWidget {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: const BoxDecoration(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.lg,
+              vertical: AppSpace.md,
+            ),
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [AppTheme.lavender, AppTheme.lavender],
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.casino, color: Colors.white, size: 18),
-                SizedBox(width: 6),
+                Icon(Icons.casino, color: AppTheme.onPrimary, size: 18),
+                SizedBox(width: AppSpace.sm),
                 Text(
                   '룰렛 결과',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
+                    color: AppTheme.onPrimary,
+                    fontSize: AppType.sub,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -129,7 +132,12 @@ class _RouletteBubble extends StatelessWidget {
           ),
           // Options
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.md,
+              AppSpace.lg,
+              AppSpace.sm,
+            ),
             child: Wrap(
               spacing: 6,
               runSpacing: 4,
@@ -137,13 +145,13 @@ class _RouletteBubble extends StatelessWidget {
                 final isWinner = opt == result;
                 return Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                    horizontal: AppSpace.sm,
+                    vertical: AppSpace.xs,
                   ),
                   decoration: BoxDecoration(
                     color: isWinner
                         ? AppTheme.primaryColor.withValues(alpha: 0.1)
-                        : Colors.grey.shade100,
+                        : AppTheme.softOutline,
                     borderRadius: BorderRadius.circular(12),
                     border: isWinner
                         ? Border.all(color: AppTheme.primaryColor, width: 1)
@@ -152,7 +160,7 @@ class _RouletteBubble extends StatelessWidget {
                   child: Text(
                     opt,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppType.caption,
                       color: isWinner
                           ? AppTheme.primaryColor
                           : AppTheme.textSecondary,
@@ -167,16 +175,21 @@ class _RouletteBubble extends StatelessWidget {
           ),
           // Result
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.xs,
+              AppSpace.lg,
+              AppSpace.sm,
+            ),
             child: Row(
               children: [
-                const Text('🎯', style: TextStyle(fontSize: 16)),
-                const SizedBox(width: 6),
+                const Text('🎯', style: TextStyle(fontSize: AppType.body)),
+                const SizedBox(width: AppSpace.sm),
                 Flexible(
                   child: Text(
                     result,
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: AppType.body,
                       fontWeight: FontWeight.bold,
                       color: AppTheme.primaryColor,
                     ),
@@ -187,10 +200,18 @@ class _RouletteBubble extends StatelessWidget {
           ),
           // Sender
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              0,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
             child: Text(
               '$senderName님이 돌린 룰렛',
-              style: const TextStyle(fontSize: 11, color: AppTheme.textHint),
+              style: TextStyle(
+                fontSize: AppType.caption,
+                color: AppTheme.textHint,
+              ),
             ),
           ),
         ],
@@ -231,14 +252,13 @@ class _LadderBubble extends StatelessWidget {
         maxWidth: MediaQuery.of(context).size.width * 0.65,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardColor,
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(16),
           topRight: const Radius.circular(16),
           bottomLeft: Radius.circular(isMe ? 16 : 4),
           bottomRight: Radius.circular(isMe ? 4 : 16),
         ),
-        border: Border.all(color: AppTheme.ink, width: 1.3),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -246,19 +266,22 @@ class _LadderBubble extends StatelessWidget {
         children: [
           // Header
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: const BoxDecoration(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.lg,
+              vertical: AppSpace.md,
+            ),
+            decoration: BoxDecoration(
               gradient: LinearGradient(colors: [AppTheme.sky, AppTheme.sky]),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.shuffle, color: Colors.white, size: 18),
-                SizedBox(width: 6),
+                Icon(Icons.shuffle, color: AppTheme.onPrimary, size: 18),
+                SizedBox(width: AppSpace.sm),
                 Text(
                   '사다리타기 결과',
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
+                    color: AppTheme.onPrimary,
+                    fontSize: AppType.sub,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -267,18 +290,23 @@ class _LadderBubble extends StatelessWidget {
           ),
           // Result mapping
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.md,
+              AppSpace.lg,
+              AppSpace.sm,
+            ),
             child: Column(
               children: players.map((player) {
                 final goal = resultMap[player] ?? '';
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: AppSpace.sm),
                   child: Row(
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                          horizontal: AppSpace.sm,
+                          vertical: AppSpace.xs,
                         ),
                         decoration: BoxDecoration(
                           color: AppTheme.primaryColor.withValues(alpha: 0.1),
@@ -286,15 +314,15 @@ class _LadderBubble extends StatelessWidget {
                         ),
                         child: Text(
                           player,
-                          style: const TextStyle(
-                            fontSize: 13,
+                          style: TextStyle(
+                            fontSize: AppType.sub,
                             fontWeight: FontWeight.w600,
                             color: AppTheme.primaryColor,
                           ),
                         ),
                       ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: AppSpace.sm),
                         child: Icon(
                           Icons.arrow_forward,
                           size: 14,
@@ -304,8 +332,8 @@ class _LadderBubble extends StatelessWidget {
                       Flexible(
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
+                            horizontal: AppSpace.sm,
+                            vertical: AppSpace.xs,
                           ),
                           decoration: BoxDecoration(
                             color: AppTheme.sky.withValues(alpha: 0.1),
@@ -313,8 +341,8 @@ class _LadderBubble extends StatelessWidget {
                           ),
                           child: Text(
                             goal,
-                            style: const TextStyle(
-                              fontSize: 13,
+                            style: TextStyle(
+                              fontSize: AppType.sub,
                               fontWeight: FontWeight.w600,
                               color: AppTheme.sky,
                             ),
@@ -329,10 +357,18 @@ class _LadderBubble extends StatelessWidget {
           ),
           // Sender
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              0,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
             child: Text(
               '$senderName님이 만든 사다리',
-              style: const TextStyle(fontSize: 11, color: AppTheme.textHint),
+              style: TextStyle(
+                fontSize: AppType.caption,
+                color: AppTheme.textHint,
+              ),
             ),
           ),
         ],

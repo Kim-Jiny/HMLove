@@ -6,7 +6,9 @@ import 'package:intl/intl.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../providers/letter_provider.dart';
-import '../../widgets/cute/loader.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/cute/motion.dart';
+import '../../widgets/common/skeleton.dart';
 
 class LetterReadScreen extends ConsumerStatefulWidget {
   final String letterId;
@@ -57,7 +59,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
         letter.id != widget.letterId) {
       return Scaffold(
         appBar: AppBar(title: const Text('편지')),
-        body: const Center(child: CuteLoader()),
+        body: Skeleton.article(),
       );
     }
 
@@ -100,7 +102,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
       appBar: AppBar(title: const Text('편지')),
       body: Container(
         width: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -118,43 +120,41 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                 color: AppTheme.primaryLight.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.mail_outlined,
                 size: 50,
                 color: AppTheme.primaryColor,
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
+            const SizedBox(height: AppSpace.xxl),
+            Text(
               '아직 열어볼 수 없어요',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: AppType.heading,
                 fontWeight: FontWeight.w700,
                 color: AppTheme.textPrimary,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             Text(
               '${DateFormat('yyyy년 M월 d일 HH:mm').format(deliveryDate.toLocal())}에 전달 예정',
-              style: const TextStyle(
-                fontSize: 14,
+              style: TextStyle(
+                fontSize: AppType.sub,
                 color: AppTheme.textSecondary,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xxl),
 
             // Countdown
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 40),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.xxl,
+                vertical: AppSpace.xl,
+              ),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardColor,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppTheme.ink,
-                  width: AppTheme.outlineWidth,
-                ),
-                boxShadow: AppTheme.cartoonShadow,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -173,11 +173,11 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
+            const SizedBox(height: AppSpace.xxl),
+            Text(
               '조금만 더 기다려주세요',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppType.sub,
                 color: AppTheme.primaryColor,
                 fontWeight: FontWeight.w500,
               ),
@@ -195,11 +195,11 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
         actions: [
           if (isWriter && !letter.isDelivered) ...[
             Padding(
-              padding: const EdgeInsets.only(right: 4),
+              padding: const EdgeInsets.only(right: AppSpace.xs),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: AppSpace.md,
+                  vertical: AppSpace.xs,
                 ),
                 decoration: BoxDecoration(
                   color: AppTheme.warningColor.withValues(alpha: 0.1),
@@ -208,16 +208,16 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.schedule_send_outlined,
                       size: 14,
                       color: AppTheme.warningColor,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppSpace.xs),
                     Text(
                       '${DateFormat('M/d HH:mm').format(letter.deliveryDate.toLocal())} 발송 예정',
-                      style: const TextStyle(
-                        fontSize: 12,
+                      style: TextStyle(
+                        fontSize: AppType.caption,
                         fontWeight: FontWeight.w600,
                         color: AppTheme.warningColor,
                       ),
@@ -226,12 +226,14 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                 ),
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              tooltip: '수정',
-              onPressed: () {
-                context.push('/letter/write', extra: letter);
-              },
+            PressScale(
+              child: IconButton(
+                icon: const Icon(Icons.edit_outlined),
+                tooltip: '수정',
+                onPressed: () {
+                  context.push('/letter/write', extra: letter);
+                },
+              ),
             ),
           ],
         ],
@@ -239,7 +241,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -249,18 +251,14 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
         child: FadeTransition(
           opacity: _fadeAnimation,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpace.page),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(28),
+              padding: const EdgeInsets.all(AppSpace.xxl),
               decoration: BoxDecoration(
-                color: Colors.white,
+                // 종이 색은 쓴 사람의 색.
+                color: isWriter ? AppTheme.primarySoft : AppTheme.youSoft,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppTheme.ink,
-                  width: AppTheme.outlineWidth,
-                ),
-                boxShadow: AppTheme.cartoonShadow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,7 +271,7 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: AppTheme.primaryLight.withValues(alpha: 0.2),
+                            color: AppTheme.cardColor,
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -281,30 +279,32 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                               letter.writerNickname!.isNotEmpty
                                   ? letter.writerNickname![0]
                                   : '?',
-                              style: const TextStyle(
-                                fontSize: 16,
+                              style: TextStyle(
+                                fontSize: AppType.body,
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.primaryColor,
+                                color: isWriter
+                                    ? AppTheme.primaryColor
+                                    : AppTheme.youColor,
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: AppSpace.md),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               letter.writerNickname!,
-                              style: const TextStyle(
-                                fontSize: 15,
+                              style: TextStyle(
+                                fontSize: AppType.body,
                                 fontWeight: FontWeight.w600,
                                 color: AppTheme.textPrimary,
                               ),
                             ),
-                            const Text(
-                              'From',
+                            Text(
+                              '보낸 사람',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppType.caption,
                                 color: AppTheme.textHint,
                               ),
                             ),
@@ -312,38 +312,38 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                         ),
                       ],
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpace.xl),
                   ],
 
                   // Title
                   Text(
                     letter.title,
-                    style: const TextStyle(
-                      fontSize: 22,
+                    style: TextStyle(
+                      fontSize: AppType.heading,
                       fontWeight: FontWeight.w700,
                       color: AppTheme.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
 
                   // Delivery date
                   Text(
                     DateFormat(
                       'yyyy년 M월 d일 HH:mm',
                     ).format(letter.deliveryDate.toLocal()),
-                    style: const TextStyle(
-                      fontSize: 13,
+                    style: TextStyle(
+                      fontSize: AppType.sub,
                       color: AppTheme.textSecondary,
                     ),
                   ),
 
-                  const Divider(color: AppTheme.borderColor, height: 32),
+                  Divider(color: AppTheme.borderColor, height: 32),
 
                   // Content
                   Text(
                     letter.content ?? '',
-                    style: const TextStyle(
-                      fontSize: 16,
+                    style: TextStyle(
+                      fontSize: AppType.body,
                       height: 2.0,
                       color: AppTheme.textPrimary,
                     ),
@@ -354,11 +354,13 @@ class _LetterReadScreenState extends ConsumerState<LetterReadScreen>
                   Center(
                     child: Icon(
                       Icons.favorite,
-                      color: AppTheme.primaryLight.withValues(alpha: 0.5),
+                      color: isWriter
+                          ? AppTheme.primaryColor
+                          : AppTheme.youColor,
                       size: 28,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpace.lg),
                 ],
               ),
             ),
@@ -381,16 +383,19 @@ class _CountdownUnit extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 28,
+          style: TextStyle(
+            fontSize: AppType.display,
             fontWeight: FontWeight.bold,
             color: AppTheme.primaryColor,
           ),
         ),
-        const SizedBox(height: 2),
+        const SizedBox(height: AppSpace.xxs),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          style: TextStyle(
+            fontSize: AppType.caption,
+            color: AppTheme.textSecondary,
+          ),
         ),
       ],
     );

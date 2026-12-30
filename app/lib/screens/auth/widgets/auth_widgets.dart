@@ -3,112 +3,46 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../widgets/common/pair_mark.dart';
 import '../../../widgets/cute/mood_face.dart';
 import '../../../widgets/cute/motion.dart';
+import '../../../core/design_tokens.dart';
 
-/// 로그인/회원가입 상단의 마스코트 헤더. 두 얼굴이 번갈아 통통 떠다닌다.
-class AuthHero extends StatefulWidget {
+/// 로그인·가입 화면 머리: 표식, 제목, 한 줄 설명.
+class AuthHero extends StatelessWidget {
   final String title;
   final String subtitle;
-  final String leftMood;
-  final String rightMood;
   final bool compact;
 
   const AuthHero({
     super.key,
     required this.title,
     required this.subtitle,
-    this.leftMood = 'love',
-    this.rightMood = 'happy',
     this.compact = false,
   });
 
   @override
-  State<AuthHero> createState() => _AuthHeroState();
-}
-
-class _AuthHeroState extends State<AuthHero>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  double _bob(double phase) => math.sin((_c.value + phase) * 2 * math.pi) * 6;
-
-  @override
   Widget build(BuildContext context) {
-    final face = widget.compact ? 64.0 : 84.0;
     return Column(
       children: [
-        SizedBox(
-          height: face + 24,
-          child: AnimatedBuilder(
-            animation: _c,
-            builder: (_, _) => Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Transform.translate(
-                  offset: Offset(0, _bob(0)),
-                  child: Transform.rotate(
-                    angle: -0.08,
-                    child: MoodFace(
-                      moodKey: widget.leftMood,
-                      size: face,
-                      pop: true,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Heartbeat(
-                  child: Icon(
-                    Icons.favorite_rounded,
-                    color: AppTheme.primaryColor,
-                    size: 26,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Transform.translate(
-                  offset: Offset(0, _bob(0.5)),
-                  child: Transform.rotate(
-                    angle: 0.08,
-                    child: MoodFace(
-                      moodKey: widget.rightMood,
-                      size: face,
-                      pop: true,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: widget.compact ? 12 : 20),
+        PairMark(size: compact ? 52 : 72),
+        SizedBox(height: compact ? 12 : 20),
         Text(
-          widget.title,
+          title,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: widget.compact ? 24 : 32,
+            fontSize: compact ? 24 : 32,
             fontWeight: FontWeight.w700,
-            color: widget.compact
-                ? AppTheme.textPrimary
-                : AppTheme.primaryColor,
-            letterSpacing: widget.compact ? -0.5 : 1,
+            color: AppTheme.textPrimary,
+            letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.sm),
         Text(
-          widget.subtitle,
+          subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 14,
+          style: TextStyle(
+            fontSize: AppType.sub,
             height: 1.5,
             color: AppTheme.textSecondary,
           ),
@@ -134,21 +68,20 @@ class ErrorBanner extends StatelessWidget {
         child: Opacity(opacity: v.clamp(0, 1), child: child),
       ),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpace.md),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFEEEE),
+          color: AppTheme.errorColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          border: Border.all(color: AppTheme.ink, width: 1.3),
         ),
         child: Row(
           children: [
             const MoodFace(moodKey: 'sad', size: 32),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpace.md),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(
-                  fontSize: 13,
+                style: TextStyle(
+                  fontSize: AppType.sub,
                   height: 1.4,
                   fontWeight: FontWeight.w500,
                   color: AppTheme.errorColor,
@@ -191,7 +124,7 @@ class PasswordStrengthBar extends StatelessWidget {
       AppTheme.mint,
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: 8, left: 4),
+      padding: const EdgeInsets.only(top: AppSpace.sm, left: AppSpace.xs),
       child: Row(
         children: [
           for (var i = 0; i < 3; i++) ...[
@@ -205,13 +138,13 @@ class PasswordStrengthBar extends StatelessWidget {
                 ),
               ),
             ),
-            if (i < 2) const SizedBox(width: 4),
+            if (i < 2) const SizedBox(width: AppSpace.xs),
           ],
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpace.md),
           Text(
             labels[level],
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w600,
               color: colors[level],
             ),
@@ -241,25 +174,26 @@ class AuthPrimaryButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-          boxShadow: onPressed == null ? null : AppTheme.cartoonShadow,
         ),
         child: SizedBox(
           height: 54,
-          child: ElevatedButton(
-            onPressed: onPressed,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: loading
-                  ? const SizedBox(
-                      key: ValueKey('loading'),
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.4,
-                        color: Colors.white,
-                      ),
-                    )
-                  : Text(label, key: const ValueKey('label')),
+          child: PressScale(
+            child: ElevatedButton(
+              onPressed: onPressed,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: loading
+                    ? SizedBox(
+                        key: ValueKey('loading'),
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: AppTheme.onPrimary,
+                        ),
+                      )
+                    : Text(label, key: const ValueKey('label')),
+              ),
             ),
           ),
         ),

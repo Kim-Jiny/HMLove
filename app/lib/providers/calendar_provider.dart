@@ -49,7 +49,8 @@ class CalendarEvent {
     return CalendarEvent(
       id: json['id'] as String? ?? '',
       title: json['title'] as String? ?? '',
-      date: (DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now()).toLocal(),
+      date: (DateTime.tryParse(json['date'] as String? ?? '') ?? DateTime.now())
+          .toLocal(),
       description: json['description'] as String?,
       isAnniversary: json['isAnniversary'] as bool? ?? false,
       repeatType: json['repeatType'] as String?,
@@ -128,7 +129,8 @@ class CalendarState {
       selectedDay: selectedDay ?? this.selectedDay,
       isLoading: isLoading ?? this.isLoading,
       error: identical(error, _sentinel) ? this.error : error as String?,
-      deviceCalendarEnabled: deviceCalendarEnabled ?? this.deviceCalendarEnabled,
+      deviceCalendarEnabled:
+          deviceCalendarEnabled ?? this.deviceCalendarEnabled,
       holidayOverlayEnabled:
           holidayOverlayEnabled ?? this.holidayOverlayEnabled,
     );
@@ -230,14 +232,19 @@ class CalendarNotifier extends Notifier<CalendarState> {
           .map((e) => CalendarEvent.fromJson(e as Map<String, dynamic>))
           .toList();
       final rawMoods = data['moods'] as Map<String, dynamic>? ?? {};
-      final moodMap = rawMoods.map((key, value) => MapEntry(
-            key,
-            (value as List<dynamic>)
-                .map((e) =>
-                    CalendarMood.fromJson(e as Map<String, dynamic>))
-                .toList(),
-          ));
-      state = state.copyWith(events: events, moodMap: moodMap, isLoading: false);
+      final moodMap = rawMoods.map(
+        (key, value) => MapEntry(
+          key,
+          (value as List<dynamic>)
+              .map((e) => CalendarMood.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
+      );
+      state = state.copyWith(
+        events: events,
+        moodMap: moodMap,
+        isLoading: false,
+      );
 
       // 위젯 캘린더 데이터 갱신
       _updateWidgetCalendarEvents(events, yearMonth);
@@ -254,14 +261,10 @@ class CalendarNotifier extends Notifier<CalendarState> {
         _fetchHolidayEventsForRange(yearMonth);
       }
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '일정을 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '일정을 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
     }
   }
 
@@ -295,7 +298,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
       if (_currentYearMonth.isNotEmpty) {
         // 현재 달의 오버레이를 즉시 비워 깜빡임을 줄임.
         await WidgetService.updateDeviceCalendarEvents(
-            const [], _currentYearMonth);
+          const [],
+          _currentYearMonth,
+        );
       }
     }
   }
@@ -314,8 +319,7 @@ class CalendarNotifier extends Notifier<CalendarState> {
 
     // 최초 평가: 권한을 (필요 시) 요청. 이미 허용돼 있으면 프롬프트 없이 true.
     final hasPerm = await DeviceCalendarService.hasPermission();
-    final granted =
-        hasPerm || await DeviceCalendarService.requestPermission();
+    final granted = hasPerm || await DeviceCalendarService.requestPermission();
 
     await DeviceCalendarService.setHolidayOverlayInitialized(true);
     if (granted) {
@@ -456,8 +460,10 @@ class CalendarNotifier extends Notifier<CalendarState> {
         return;
       }
 
-      final calendarIds =
-          holidayCalendars.map((c) => c.id!).whereType<String>().toList();
+      final calendarIds = holidayCalendars
+          .map((c) => c.id!)
+          .whereType<String>()
+          .toList();
 
       // 월별로 fetch → 위젯에는 그 월만 저장(per-month key), 앱 state에는 누적
       final all = <CalendarEvent>[];
@@ -509,13 +515,15 @@ class CalendarNotifier extends Notifier<CalendarState> {
 
     await WidgetService.updateHolidayEvents(
       holidayEvents
-          .map((e) => {
-                'date': DateFormat('yyyy-MM-dd').format(e.date),
-                'title': e.title,
-                'color': e.color ?? '#D32F2F',
-                'isAnniversary': false,
-                'eventType': 'holiday',
-              })
+          .map(
+            (e) => {
+              'date': DateFormat('yyyy-MM-dd').format(e.date),
+              'title': e.title,
+              'color': e.color ?? '#D32F2F',
+              'isAnniversary': false,
+              'eventType': 'holiday',
+            },
+          )
           .toList(),
       yearMonth,
     );
@@ -534,7 +542,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
 
   /// 캘린더 선택/해제
   Future<void> toggleCalendarSelection(String calendarId, bool selected) async {
-    final ids = List<String>.from(DeviceCalendarService.getSelectedCalendarIds());
+    final ids = List<String>.from(
+      DeviceCalendarService.getSelectedCalendarIds(),
+    );
     if (selected) {
       if (!ids.contains(calendarId)) ids.add(calendarId);
     } else {
@@ -626,16 +636,30 @@ class CalendarNotifier extends Notifier<CalendarState> {
   /// [CalendarEvent] 리스트를 위젯이 읽기 편한 JSON-ish 맵 리스트로 변환.
   /// server events / device events 양쪽에서 재사용.
   List<Map<String, dynamic>> _toWidgetEventJson(List<CalendarEvent> events) {
+    final myId = ApiClient.getUserId();
+    // 앱의 일정 점과 같은 규칙. 위젯이 고른 색 조합으로 칠한다.
+    String ownerOf(CalendarEvent e) => switch (e.eventType) {
+      'holiday' => 'holiday',
+      'anniversary' => 'us',
+      'device' => 'me',
+      _ when e.createdBy == null => 'us',
+      _ when e.createdBy == myId => 'me',
+      _ => 'you',
+    };
     return events
         .where((e) => !e.isAuto)
-        .map((e) => {
-              'date': DateFormat('yyyy-MM-dd').format(e.date),
-              'title': e.title,
-              'color': e.color ??
-                  _defaultColorForEventType(e.eventType, e.isAnniversary),
-              'isAnniversary': e.isAnniversary,
-              'eventType': e.eventType,
-            })
+        .map(
+          (e) => {
+            'date': DateFormat('yyyy-MM-dd').format(e.date),
+            'title': e.title,
+            'color':
+                e.color ??
+                _defaultColorForEventType(e.eventType, e.isAnniversary),
+            'isAnniversary': e.isAnniversary,
+            'eventType': e.eventType,
+            'owner': ownerOf(e),
+          },
+        )
         .toList();
   }
 
@@ -666,14 +690,17 @@ class CalendarNotifier extends Notifier<CalendarState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _dio.post('/calendar', data: {
-        'title': title,
-        'date': DateFormat('yyyy-MM-dd').format(date),
-        'description': ?description,
-        'isAnniversary': ?isAnniversary,
-        'repeatType': ?repeatType,
-        'color': ?color,
-      });
+      final response = await _dio.post(
+        '/calendar',
+        data: {
+          'title': title,
+          'date': DateFormat('yyyy-MM-dd').format(date),
+          'description': ?description,
+          'isAnniversary': ?isAnniversary,
+          'repeatType': ?repeatType,
+          'color': ?color,
+        },
+      );
 
       final data = response.data as Map<String, dynamic>;
       final eventJson = data['event'] as Map<String, dynamic>? ?? data;
@@ -693,15 +720,11 @@ class CalendarNotifier extends Notifier<CalendarState> {
 
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '일정 생성에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '일정 생성에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -719,14 +742,17 @@ class CalendarNotifier extends Notifier<CalendarState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final response = await _dio.put('/calendar/$id', data: {
-        'title': ?title,
-        if (date != null) 'date': DateFormat('yyyy-MM-dd').format(date),
-        'description': ?description,
-        'isAnniversary': ?isAnniversary,
-        'repeatType': ?repeatType,
-        'color': ?color,
-      });
+      final response = await _dio.put(
+        '/calendar/$id',
+        data: {
+          'title': ?title,
+          if (date != null) 'date': DateFormat('yyyy-MM-dd').format(date),
+          'description': ?description,
+          'isAnniversary': ?isAnniversary,
+          'repeatType': ?repeatType,
+          'color': ?color,
+        },
+      );
 
       final data = response.data as Map<String, dynamic>;
       final eventJson = data['event'] as Map<String, dynamic>? ?? data;
@@ -751,8 +777,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
     } on DioException catch (e) {
       // 404 = 이미 삭제된 일정 → 로컬에서 제거 + 새로고침
       if (e.response?.statusCode == 404) {
-        final updatedEvents =
-            state.events.where((event) => event.id != id).toList();
+        final updatedEvents = state.events
+            .where((event) => event.id != id)
+            .toList();
         state = state.copyWith(events: updatedEvents, isLoading: false);
         _deleteDeviceCalendarEvent(id);
         if (_currentYearMonth.isNotEmpty) {
@@ -760,15 +787,11 @@ class CalendarNotifier extends Notifier<CalendarState> {
         }
         return false;
       }
-      final message =
-          extractDioErrorMessage(e, fallback: '일정 수정에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '일정 수정에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -779,8 +802,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
 
     try {
       await _dio.delete('/calendar/$id');
-      final updatedEvents =
-          state.events.where((event) => event.id != id).toList();
+      final updatedEvents = state.events
+          .where((event) => event.id != id)
+          .toList();
       state = state.copyWith(events: updatedEvents, isLoading: false);
 
       // 위젯 캘린더 데이터 갱신
@@ -795,21 +819,18 @@ class CalendarNotifier extends Notifier<CalendarState> {
     } on DioException catch (e) {
       // 404 = 이미 삭제됨 → 로컬에서도 제거 + 기기 캘린더 정리
       if (e.response?.statusCode == 404) {
-        final updatedEvents =
-            state.events.where((event) => event.id != id).toList();
+        final updatedEvents = state.events
+            .where((event) => event.id != id)
+            .toList();
         state = state.copyWith(events: updatedEvents, isLoading: false);
         _deleteDeviceCalendarEvent(id);
         return true;
       }
-      final message =
-          extractDioErrorMessage(e, fallback: '일정 삭제에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '일정 삭제에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -842,7 +863,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
     // 이번 달 동기화 대상 서버 이벤트 ID 수집
     final currentMonthIds = <String>{};
     for (final event in events) {
-      if (event.isAuto || event.eventType == 'feed' || event.eventType == 'device') {
+      if (event.isAuto ||
+          event.eventType == 'feed' ||
+          event.eventType == 'device') {
         continue;
       }
       if (!syncPartner && event.createdBy != myUserId) continue;
@@ -850,11 +873,14 @@ class CalendarNotifier extends Notifier<CalendarState> {
     }
 
     // 이전에 이번 달에 동기화했던 이벤트 중, 서버에서 사라진 것 삭제
-    final prevSyncedIds =
-        DeviceCalendarService.getSyncedIdsForMonth(_currentYearMonth);
+    final prevSyncedIds = DeviceCalendarService.getSyncedIdsForMonth(
+      _currentYearMonth,
+    );
     for (final appEventId in prevSyncedIds) {
       if (!currentMonthIds.contains(appEventId)) {
-        final deviceEventId = DeviceCalendarService.getDeviceEventId(appEventId);
+        final deviceEventId = DeviceCalendarService.getDeviceEventId(
+          appEventId,
+        );
         if (deviceEventId != null) {
           await DeviceCalendarService.deleteEvent(
             calendarId: calendarId,
@@ -868,7 +894,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
     // 새 이벤트 → 기기 캘린더에 추가
     final syncedIds = <String>[];
     for (final event in events) {
-      if (event.isAuto || event.eventType == 'feed' || event.eventType == 'device') {
+      if (event.isAuto ||
+          event.eventType == 'feed' ||
+          event.eventType == 'device') {
         continue;
       }
       if (!syncPartner && event.createdBy != myUserId) continue;
@@ -891,7 +919,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
 
     // 이번 달 동기화된 ID 목록 저장
     await DeviceCalendarService.saveSyncedIdsForMonth(
-        _currentYearMonth, syncedIds);
+      _currentYearMonth,
+      syncedIds,
+    );
   }
 
   Future<void> _syncToDeviceCalendar(
@@ -953,7 +983,9 @@ class CalendarNotifier extends Notifier<CalendarState> {
   /// `calendarEvents_{yearMonth}` 키로 캐싱한다. 위젯 측에서는 표시 중인 달에
   /// 해당하는 키를 우선 읽고, 없으면 비워 둔다.
   Future<void> _updateWidgetCalendarEvents(
-      List<CalendarEvent> events, String yearMonth) async {
+    List<CalendarEvent> events,
+    String yearMonth,
+  ) async {
     try {
       await WidgetService.updateCalendarEvents(
         _toWidgetEventJson(events),
@@ -964,7 +996,10 @@ class CalendarNotifier extends Notifier<CalendarState> {
     }
   }
 
-  static String _defaultColorForEventType(String eventType, bool isAnniversary) {
+  static String _defaultColorForEventType(
+    String eventType,
+    bool isAnniversary,
+  ) {
     if (isAnniversary) return '#E91E63'; // Pink
     switch (eventType) {
       case 'schedule':
@@ -985,8 +1020,7 @@ class CalendarNotifier extends Notifier<CalendarState> {
 }
 
 // Providers
-final calendarProvider =
-    NotifierProvider<CalendarNotifier, CalendarState>(
+final calendarProvider = NotifierProvider<CalendarNotifier, CalendarState>(
   CalendarNotifier.new,
 );
 
@@ -1007,18 +1041,23 @@ List<CalendarEvent> dedupeHolidays(Iterable<CalendarEvent> events) {
   final byDate = <DateTime, List<CalendarEvent>>{};
   for (final e in events) {
     final key = DateTime(e.date.year, e.date.month, e.date.day);
-    byDate.putIfAbsent(key, () => []).add(CalendarEvent(
-          id: e.id,
-          title: normalizeHolidayTitle(e.title),
-          date: e.date,
-          eventType: e.eventType,
-          color: e.color,
-        ));
+    byDate
+        .putIfAbsent(key, () => [])
+        .add(
+          CalendarEvent(
+            id: e.id,
+            title: normalizeHolidayTitle(e.title),
+            date: e.date,
+            eventType: e.eventType,
+            color: e.color,
+          ),
+        );
   }
   final result = <CalendarEvent>[];
   for (final group in byDate.values) {
-    final specific =
-        group.where((e) => !isGenericSubstituteTitle(e.title)).toList();
+    final specific = group
+        .where((e) => !isGenericSubstituteTitle(e.title))
+        .toList();
     result.add((specific.isNotEmpty ? specific : group).first);
   }
   return result;

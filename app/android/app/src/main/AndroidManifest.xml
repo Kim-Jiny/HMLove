@@ -1,4 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
@@ -10,6 +11,7 @@
          머지하지만, 명시적 선언으로 Play Console 데이터 안전 신고와 일관성 확보. -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
     <application
+        android:enableOnBackInvokedCallback="false"
         android:label="우리연애"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
@@ -122,6 +124,13 @@
                     android:host="oauth" />
             </intent-filter>
         </activity>
+        <!-- 푸시 알림의 상태바 아이콘과 강조색 -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_woori" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/notification_accent" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

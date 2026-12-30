@@ -4,20 +4,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../widgets/common/content_frame.dart';
 import '../../core/api_client.dart';
 import '../../core/theme.dart';
 import '../../widgets/cute/motion.dart';
 import '../../core/top_snackbar.dart';
 import '../../widgets/cute/loader.dart';
-import '../../widgets/cute/mood_face.dart';
+import '../../providers/compose_provider.dart';
 import '../../providers/feed_provider.dart';
 import 'widgets/comments_screen.dart';
 import 'widgets/feed_card.dart';
 import 'widgets/feed_detail_screen.dart';
 import 'widgets/grid_tile.dart';
+import '../../widgets/common/unsaved_guard.dart';
+import '../../widgets/common/confirm_dialog.dart';
+import '../../widgets/common/state_views.dart';
+import '../../widgets/common/sheet_handle.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class FeedScreen extends ConsumerStatefulWidget {
-  const FeedScreen({super.key});
+  /// true 면 추억 화면 안에 넣는 모양(제목·더하기 버튼 없이).
+  final bool embedded;
+
+  const FeedScreen({super.key, this.embedded = false});
 
   @override
   ConsumerState<FeedScreen> createState() => _FeedScreenState();
@@ -128,7 +138,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     } catch (e) {
       setModalState(() => _isUploadingImages = false);
       if (mounted) {
-        showTopSnackBar(context, '이미지 업로드에 실패했습니다: $e', isError: true);
+        showTopSnackBar(context, '이미지 업로드에 실패했습니다', isError: true);
       }
     }
   }
@@ -144,219 +154,216 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
       await showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        // 끌어내리기는 확인 없이 닫혀 버리므로 끈다. 바깥 터치·뒤로가기는 확인을 거친다.
+        enableDrag: false,
         builder: (context) => StatefulBuilder(
-          builder: (context, setModalState) => Padding(
-            padding: EdgeInsets.only(
-              left: 20,
-              right: 20,
-              top: 16,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: AppTheme.ink.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      '오늘의 이야기',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: Size.zero,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 22,
-                          vertical: 10,
+          builder: (context, setModalState) => UnsavedGuard(
+            isDirty: () =>
+                contentController.text.trim().isNotEmpty ||
+                imageUrls.isNotEmpty,
+            watch: [contentController],
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: AppSpace.xl,
+                right: AppSpace.xl,
+                top: AppSpace.lg,
+                bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.xl,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SheetHandle(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        '오늘의 이야기',
+                        style: TextStyle(
+                          fontSize: AppType.title,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
                         ),
                       ),
-                      onPressed: _isUploadingImages
-                          ? null
-                          : () async {
-                              final text = contentController.text.trim();
-                              if (text.isEmpty && imageUrls.isEmpty) return;
+                      PressScale(
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: Size.zero,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.xxl,
+                              vertical: AppSpace.md,
+                            ),
+                          ),
+                          onPressed: _isUploadingImages
+                              ? null
+                              : () async {
+                                  final text = contentController.text.trim();
+                                  if (text.isEmpty && imageUrls.isEmpty) return;
 
-                              final success = await ref
-                                  .read(feedProvider.notifier)
-                                  .createFeed(
-                                    content: text,
-                                    imageUrls: imageUrls,
-                                  );
+                                  final success = await ref
+                                      .read(feedProvider.notifier)
+                                      .createFeed(
+                                        content: text,
+                                        imageUrls: imageUrls,
+                                      );
 
-                              if (context.mounted) {
-                                Navigator.pop(context);
-                                if (!success) {
-                                  final error = ref.read(feedProvider).error;
-                                  showTopSnackBar(
-                                    context,
-                                    error ?? '피드 작성에 실패했습니다',
-                                    isError: true,
-                                  );
-                                }
-                              }
-                            },
-                      child: const Text('게시', style: TextStyle(fontSize: 15)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                // Image previews
-                if (imageUrls.isNotEmpty)
-                  SizedBox(
-                    height: 100,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: imageUrls.length,
-                      itemBuilder: (context, index) {
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: Stack(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: AppTheme.ink,
-                                    width: 1.3,
+                                  if (!context.mounted) return;
+                                  // 실패하면 쓴 내용을 지키기 위해 창을 닫지 않는다.
+                                  if (success) {
+                                    Navigator.pop(context);
+                                  } else {
+                                    showTopSnackBar(
+                                      context,
+                                      ref.read(feedProvider).error ??
+                                          '피드 작성에 실패했습니다',
+                                      isError: true,
+                                    );
+                                  }
+                                },
+                          child: const Text(
+                            '게시',
+                            style: TextStyle(fontSize: AppType.body),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  // Image previews
+                  if (imageUrls.isNotEmpty)
+                    SizedBox(
+                      height: 100,
+                      child: ListView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: imageUrls.length,
+                        itemBuilder: (context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: AppSpace.sm),
+                            child: Stack(
+                              children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: CachedNetworkImage(
+                                    imageUrl: imageUrls[index],
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
                                   ),
                                 ),
-                                clipBehavior: Clip.antiAlias,
-                                child: CachedNetworkImage(
-                                  imageUrl: imageUrls[index],
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              Positioned(
-                                top: 4,
-                                right: 4,
-                                child: GestureDetector(
-                                  onTap: () => setModalState(
-                                    () => imageUrls.removeAt(index),
-                                  ),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(2),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: GestureDetector(
+                                    onTap: () => setModalState(
+                                      () => imageUrls.removeAt(index),
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(
+                                        AppSpace.xxs,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.cardColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        Icons.close_rounded,
                                         color: AppTheme.ink,
-                                        width: 1.2,
+                                        size: 14,
                                       ),
                                     ),
-                                    child: const Icon(
-                                      Icons.close_rounded,
-                                      color: AppTheme.ink,
-                                      size: 14,
-                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                if (imageUrls.isNotEmpty) const SizedBox(height: 12),
-                if (_isUploadingImages)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 10),
-                    child: Row(
-                      children: [
-                        CuteLoader(size: 12),
-                        SizedBox(width: 10),
-                        Text(
-                          '사진을 올리는 중이에요',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppTheme.backgroundColor,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppTheme.ink, width: 1.3),
-                  ),
-                  child: TextField(
-                    controller: contentController,
-                    maxLines: 5,
-                    minLines: 4,
-                    autofocus: true,
-                    decoration: const InputDecoration(
-                      hintText: '오늘 있었던 일, 하고 싶은 말을 적어보세요',
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    _AttachChip(
-                      icon: Icons.photo_library_rounded,
-                      label: '사진',
-                      onTap: _isUploadingImages || imageUrls.length >= 5
-                          ? null
-                          : () => _pickAndUploadImages(
-                              ImageSource.gallery,
-                              imageUrls,
-                              setModalState,
+                              ],
                             ),
-                    ),
-                    const SizedBox(width: 8),
-                    _AttachChip(
-                      icon: Icons.camera_alt_rounded,
-                      label: '카메라',
-                      onTap: _isUploadingImages || imageUrls.length >= 5
-                          ? null
-                          : () => _pickAndUploadImages(
-                              ImageSource.camera,
-                              imageUrls,
-                              setModalState,
-                            ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${imageUrls.length}/5',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: imageUrls.length >= 5
-                            ? AppTheme.errorColor
-                            : AppTheme.textHint,
+                          );
+                        },
                       ),
                     ),
-                  ],
-                ),
-              ],
+                  if (imageUrls.isNotEmpty) const SizedBox(height: AppSpace.md),
+                  if (_isUploadingImages)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpace.md),
+                      child: Row(
+                        children: [
+                          CuteLoader(size: 12),
+                          SizedBox(width: AppSpace.md),
+                          Text(
+                            '사진을 올리는 중이에요',
+                            style: TextStyle(
+                              fontSize: AppType.caption,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.lg,
+                      vertical: AppSpace.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.backgroundColor,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: TextField(
+                      controller: contentController,
+                      maxLines: 5,
+                      minLines: 4,
+                      autofocus: true,
+                      decoration: const InputDecoration(
+                        hintText: '오늘 있었던 일, 하고 싶은 말을 적어보세요',
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  Row(
+                    children: [
+                      _AttachChip(
+                        icon: Icons.photo_library_rounded,
+                        label: '사진',
+                        onTap: _isUploadingImages || imageUrls.length >= 5
+                            ? null
+                            : () => _pickAndUploadImages(
+                                ImageSource.gallery,
+                                imageUrls,
+                                setModalState,
+                              ),
+                      ),
+                      const SizedBox(width: AppSpace.sm),
+                      _AttachChip(
+                        icon: Icons.camera_alt_rounded,
+                        label: '카메라',
+                        onTap: _isUploadingImages || imageUrls.length >= 5
+                            ? null
+                            : () => _pickAndUploadImages(
+                                ImageSource.camera,
+                                imageUrls,
+                                setModalState,
+                              ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${imageUrls.length}/5',
+                        style: TextStyle(
+                          fontSize: AppType.caption,
+                          fontWeight: FontWeight.w700,
+                          color: imageUrls.length >= 5
+                              ? AppTheme.errorColor
+                              : AppTheme.textHint,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -366,40 +373,24 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     }
   }
 
-  void _showDeleteConfirm(Feed feed) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('게시물 삭제', style: TextStyle(fontSize: 16)),
-        content: const Text('이 게시물을 삭제하시겠습니까?'),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('취소'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              await ref.read(feedProvider.notifier).deleteFeed(feed.id);
-            },
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('삭제'),
-          ),
-        ],
-      ),
+  Future<void> _showDeleteConfirm(Feed feed) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: '게시물 삭제',
+      message: '이 게시물을 삭제할까요?',
+      confirmLabel: '삭제',
+      destructive: true,
     );
+    if (!ok) return;
+    await ref.read(feedProvider.notifier).deleteFeed(feed.id);
   }
 
   void _openFeedDetail(int initialIndex) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FeedDetailScreen(
-          initialIndex: initialIndex,
-          onComment: _openComments,
-          onDelete: _showDeleteConfirm,
-        ),
+        builder: (_) =>
+            ContentFrame(child: FeedDetailScreen(initialIndex: initialIndex)),
       ),
     );
   }
@@ -409,67 +400,76 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
     final feedState = ref.watch(feedProvider);
     final feeds = feedState.feeds;
 
+    if (ref.watch(composeProvider) == ComposeRequest.post) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || ref.read(composeProvider) != ComposeRequest.post) {
+          return;
+        }
+        ref.read(composeProvider.notifier).clear();
+        _showCreatePostSheet();
+      });
+    }
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('피드'),
+        title: widget.embedded ? null : const Text('피드'),
+        toolbarHeight: widget.embedded ? 44 : null,
+        automaticallyImplyLeading: !widget.embedded,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded, size: 22),
-            onPressed: () =>
-                ref.read(feedProvider.notifier).fetchFeeds(refresh: true),
-          ),
-          IconButton(
-            icon: Icon(
-              _isGridView ? Icons.view_list : Icons.grid_view_rounded,
-              size: 22,
+          PressScale(
+            child: IconButton(
+              tooltip: _isGridView ? '목록으로 보기' : '모아 보기',
+              icon: Icon(
+                _isGridView ? Icons.view_list : Icons.grid_view_rounded,
+                size: 22,
+              ),
+              onPressed: () => setState(() => _isGridView = !_isGridView),
             ),
-            onPressed: () => setState(() => _isGridView = !_isGridView),
           ),
         ],
       ),
-      body: feeds.isEmpty && !feedState.isLoading
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const MoodFace(moodKey: 'peaceful', size: 80, pop: true),
-                  const SizedBox(height: 16),
-                  const Text(
-                    '아직 게시물이 없어요',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.ink,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    '첫 번째 이야기를 공유해보세요!',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textHint),
-                  ),
-                ],
-              ),
-            )
+      body: feeds.isEmpty && feedState.isLoading
+          ? _isGridView
+                ? Skeleton.grid()
+                : Skeleton.feed()
           : RefreshIndicator(
               color: AppTheme.primaryColor,
               onRefresh: () async {
                 await ref.read(feedProvider.notifier).fetchFeeds(refresh: true);
               },
-              child: _isGridView
-                  ? _buildGridView(feeds, feedState.isLoading)
-                  : _buildListView(feeds, feedState.isLoading),
+              child: feeds.isNotEmpty
+                  ? (_isGridView
+                        ? _buildGridView(feeds, feedState.isLoading)
+                        : _buildListView(feeds, feedState.isLoading))
+                  : feedState.error != null
+                  ? ErrorState(
+                      message: feedState.error!,
+                      onRetry: () => ref
+                          .read(feedProvider.notifier)
+                          .fetchFeeds(refresh: true),
+                    )
+                  : const EmptyState(
+                      title: '아직 게시물이 없어요',
+                      message: '첫 번째 이야기를 공유해 보세요!',
+                    ),
             ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showCreatePostSheet,
-        backgroundColor: AppTheme.primaryColor,
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
+      floatingActionButton: widget.embedded
+          ? null
+          : PressScale(
+              child: FloatingActionButton(
+                onPressed: _showCreatePostSheet,
+                backgroundColor: AppTheme.primaryColor,
+                child: Icon(Icons.add, color: AppTheme.onPrimary),
+              ),
+            ),
     );
   }
 
   Widget _buildGridView(List<Feed> feeds, bool isLoading) {
     return CustomScrollView(
       controller: _scrollController,
+      // 게시물이 적어도 당겨서 새로고침할 수 있게.
+      physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverGrid(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -488,7 +488,10 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
         if (isLoading)
           const SliverToBoxAdapter(
             child: Center(
-              child: Padding(padding: EdgeInsets.all(16), child: CuteLoader()),
+              child: Padding(
+                padding: EdgeInsets.all(AppSpace.lg),
+                child: CuteLoader(),
+              ),
             ),
           ),
       ],
@@ -498,12 +501,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   Widget _buildListView(List<Feed> feeds, bool isLoading) {
     return ListView.builder(
       controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
       itemCount: feeds.length + (isLoading ? 1 : 0),
       itemBuilder: (context, index) {
         if (index == feeds.length) {
-          return const Center(
-            child: Padding(padding: EdgeInsets.all(16), child: CuteLoader()),
-          );
+          return Skeleton.cards(count: 1, scroll: false);
         }
 
         final feed = feeds[index];
@@ -520,7 +522,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen>
   void _openComments(Feed feed) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => CommentsScreen(feed: feed)),
+      MaterialPageRoute(
+        builder: (_) => ContentFrame(child: CommentsScreen(feed: feed)),
+      ),
     );
   }
 }
@@ -541,21 +545,23 @@ class _AttachChip extends StatelessWidget {
       child: Bouncy(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.lg,
+            vertical: 9,
+          ),
           decoration: BoxDecoration(
             color: AppTheme.primarySoft,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppTheme.ink, width: 1.3),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon, size: 17, color: AppTheme.primaryColor),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpace.sm),
               Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppType.sub,
                   fontWeight: FontWeight.w700,
                 ),
               ),

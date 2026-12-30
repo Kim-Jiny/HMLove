@@ -16,7 +16,7 @@ enum PokeKind {
   const PokeKind(this.key, this.label, this.moodKey);
 
   static PokeKind fromKey(String? key) => PokeKind.values.firstWhere(
-        (k) => k.key == key,
-        orElse: () => PokeKind.miss,
-      );
+    (k) => k.key == key,
+    orElse: () => PokeKind.miss,
+  );
 }

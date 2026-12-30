@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 네이티브 스플래시 배경. 앱 안의 SplashScreen 배경색과 같게 유지할 것 -->
-    <color name="launch_background">#FFFBE4F0</color>
+    <color name="launch_background">#FFFFFFFF</color>
+    <!-- 위젯 기본색. 앱에서 고른 색은 코드에서 덮어쓴다 -->
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_card">#F3F3F6</color>
+    <color name="widget_text">#18171D</color>
+    <color name="widget_text_sub">#6D6B76</color>
+    <color name="widget_me">#3D5FD9</color>
+    <color name="widget_you">#D93F5C</color>
+    <color name="widget_us">#7B4DB0</color>
+    <color name="widget_on">#FFFFFF</color>
+    <color name="notification_accent">#FB204A</color>
 </resources>

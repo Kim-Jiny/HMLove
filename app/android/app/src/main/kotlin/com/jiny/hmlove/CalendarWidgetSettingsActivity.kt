@@ -41,11 +41,11 @@ class CalendarWidgetSettingsActivity : Activity() {
         val THEMES = arrayOf(
             CalendarWidgetThemeOption(
                 id = "blush",
-                name = "러브",
-                bgRgb = 0xFFFFF8FA.toInt(),
-                primary = 0xFFEC5F8E.toInt(),
-                textPrimary = 0xFF2E2A33.toInt(),
-                textSecondary = 0xFF7A7480.toInt()
+                name = "우리 색",
+                bgRgb = 0xFFFFFFFF.toInt(),
+                primary = 0xFF3D5FD9.toInt(),
+                textPrimary = 0xFF18171D.toInt(),
+                textSecondary = 0xFF6D6B76.toInt()
             ),
             CalendarWidgetThemeOption(
                 id = "clean",
@@ -218,7 +218,7 @@ class CalendarWidgetSettingsActivity : Activity() {
             setColor(theme.bgRgb)
             cornerRadius = dpToPx(14f).toFloat()
             val strokeWidth = dpToPx(if (selected) 3f else 1.5f)
-            val strokeColor = if (selected) 0xFF4A3B52.toInt() else 0xFFD9CCD4.toInt()
+            val strokeColor = if (selected) 0xFF18171D.toInt() else 0xFFE8E7ED.toInt()
             setStroke(strokeWidth, strokeColor)
         }
     }
@@ -230,7 +230,7 @@ class CalendarWidgetSettingsActivity : Activity() {
             shape = GradientDrawable.RECTANGLE
             setColor(argb)
             cornerRadius = dpToPx(14f).toFloat()
-            setStroke(dpToPx(1.5f), 0xFF4A3B52.toInt())
+            setStroke(dpToPx(1.5f), 0xFF18171D.toInt())
         }
         previewBox.background = bg
 

@@ -1,15 +1,13 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
 import '../core/store_mode.dart';
 import '../core/theme.dart';
+import '../widgets/common/pair_mark.dart';
 import '../providers/auth_provider.dart';
-import '../widgets/cute/loader.dart';
-import '../widgets/cute/mood_face.dart';
-import '../widgets/cute/motion.dart';
+import '../core/design_tokens.dart';
+import '../widgets/common/skeleton.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -18,13 +16,7 @@ class SplashScreen extends ConsumerStatefulWidget {
   ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _float = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2600),
-  )..repeat();
-
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
     super.initState();
@@ -62,106 +54,26 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   @override
-  void dispose() {
-    _float.dispose();
-    super.dispose();
-  }
-
-  double _bob(double phase) =>
-      math.sin((_float.value + phase) * 2 * math.pi) * 8;
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        // 네이티브 스플래시(iOS LaunchScreen / Android launch_background)와 같은 단색.
-        // 두 화면이 이어져 보이도록 색을 맞춰 둔다.
-        color: const Color(0xFFFBE4F0),
-        child: SafeArea(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  height: 150,
-                  child: AnimatedBuilder(
-                    animation: _float,
-                    builder: (_, _) => Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Transform.translate(
-                          offset: Offset(0, _bob(0)),
-                          child: Transform.rotate(
-                            angle: -0.1,
-                            child: const MoodFace(
-                              moodKey: 'love',
-                              size: 96,
-                              pop: true,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Transform.translate(
-                          offset: Offset(0, _bob(0.5) - 24),
-                          child: const Heartbeat(
-                            child: Icon(
-                              Icons.favorite_rounded,
-                              color: AppTheme.primaryColor,
-                              size: 34,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Transform.translate(
-                          offset: Offset(0, _bob(0.5)),
-                          child: Transform.rotate(
-                            angle: 0.1,
-                            child: const MoodFace(
-                              moodKey: 'happy',
-                              size: 96,
-                              pop: true,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                FadeSlideIn(
-                  index: 1,
-                  child: const Text(
-                    '우리연애',
-                    style: TextStyle(
-                      fontSize: 38,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.primaryColor,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                FadeSlideIn(
-                  index: 2,
-                  child: const Text(
-                    '우리만의 사랑 이야기',
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppTheme.textSecondary,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 56),
-                const FadeSlideIn(
-                  index: 4,
-                  child: CuteLoader(message: '불러오는 중이에요', size: 22),
-                ),
-              ],
+      // 네이티브 스플래시(colors.xml / LaunchScreen)와 같은 바탕색.
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const PairMark(size: 88),
+            const SizedBox(height: AppSpace.xxl),
+            Text(
+              '우리연애',
+              style: TextStyle(
+                fontSize: AppType.display,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
             ),
-          ),
+            const SizedBox(height: AppSpace.xxxl),
+            const Shimmer(child: SkeletonBox(width: 96, height: AppSpace.xs)),
+          ],
         ),
       ),
     );

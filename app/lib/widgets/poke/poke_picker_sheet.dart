@@ -4,6 +4,7 @@ import '../../core/theme.dart';
 import '../../models/poke.dart';
 import '../cute/mood_face.dart';
 import '../cute/motion.dart';
+import '../../core/design_tokens.dart';
 
 /// 길게 눌렀을 때 뜨는 콕 스티커 선택 시트. 고른 종류를 돌려준다.
 Future<PokeKind?> showPokePickerSheet(BuildContext context) {
@@ -11,20 +12,31 @@ Future<PokeKind?> showPokePickerSheet(BuildContext context) {
     context: context,
     builder: (_) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.xl,
+          AppSpace.xs,
+          AppSpace.xl,
+          AppSpace.xl,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
               '어떤 마음을 보낼까요?',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                fontSize: AppType.title,
+                fontWeight: FontWeight.w800,
+              ),
             ),
-            const SizedBox(height: 4),
-            const Text(
+            const SizedBox(height: AppSpace.xs),
+            Text(
               '고르면 바로 상대에게 콕이 가요',
-              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+              style: TextStyle(
+                fontSize: AppType.sub,
+                color: AppTheme.textSecondary,
+              ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppSpace.xl),
             Wrap(
               spacing: 14,
               runSpacing: 16,
@@ -41,11 +53,11 @@ Future<PokeKind?> showPokePickerSheet(BuildContext context) {
                         child: Column(
                           children: [
                             MoodFace(moodKey: e.$2.moodKey, size: 64),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpace.sm),
                             Text(
                               e.$2.label,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: AppType.sub,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

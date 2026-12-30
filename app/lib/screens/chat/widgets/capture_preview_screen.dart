@@ -9,6 +9,8 @@ import '../../../core/top_snackbar.dart';
 import '../../../providers/chat_provider.dart';
 import 'date_header.dart';
 import 'message_bubble.dart';
+import '../../../core/design_tokens.dart';
+import '../../../widgets/cute/motion.dart';
 
 // 캡처 프리뷰 & 저장 화면
 class CapturePreviewScreen extends StatefulWidget {
@@ -47,7 +49,7 @@ class _CapturePreviewScreenState extends State<CapturePreviewScreen> {
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
-        showTopSnackBar(context, '캡처 저장 실패: $e', isError: true);
+        showTopSnackBar(context, '캡처를 저장하지 못했어요', isError: true);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -60,25 +62,27 @@ class _CapturePreviewScreenState extends State<CapturePreviewScreen> {
       appBar: AppBar(
         title: const Text('캡처 미리보기'),
         actions: [
-          TextButton.icon(
-            onPressed: _saving ? null : _saveCapture,
-            icon: _saving
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.save_alt),
-            label: const Text('저장'),
+          PressScale(
+            child: TextButton.icon(
+              onPressed: _saving ? null : _saveCapture,
+              icon: _saving
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.save_alt),
+              label: const Text('저장'),
+            ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.page),
         child: RepaintBoundary(
           key: _repaintKey,
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpace.lg),
             decoration: BoxDecoration(
               color: AppTheme.backgroundColor,
               borderRadius: BorderRadius.circular(12),

@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 import '../../core/theme.dart';
-import '../../widgets/cute/loader.dart';
-import '../../widgets/cute/mood_face.dart';
 import '../../widgets/cute/motion.dart';
 import '../../providers/notification_provider.dart';
+import '../../widgets/common/state_views.dart';
+import '../../core/design_tokens.dart';
+import '../../widgets/common/skeleton.dart';
 
 class NotificationScreen extends ConsumerStatefulWidget {
   const NotificationScreen({super.key});
@@ -81,32 +82,12 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
     }
   }
 
-  Color _colorForType(String type) {
-    switch (type) {
-      case 'feed':
-        return Colors.blue;
-      case 'feed_like':
-        return Colors.red;
-      case 'feed_comment':
-        return Colors.green;
-      case 'letter':
-        return Colors.purple;
-      case 'calendar':
-        return Colors.orange;
-      case 'mood':
-        return Colors.amber;
-      case 'fight':
-        return Colors.deepOrange;
-      case 'fortune':
-        return Colors.teal;
-      case 'inquiry':
-        return Colors.indigo;
-      case 'couple_left':
-        return Colors.grey;
-      default:
-        return AppTheme.primaryColor;
-    }
-  }
+  /// 상대가 한 일은 상대 색, 둘의 일은 섞인 색, 나머지는 내 색.
+  Color _colorForType(String type) => switch (type) {
+    'calendar' || 'anniversary' || 'fortune' => AppTheme.usColor,
+    'inquiry' || 'couple_left' => AppTheme.textSecondary,
+    _ => AppTheme.youColor,
+  };
 
   void _onTapNotification(AppNotification notification) {
     if (!notification.isRead) {
@@ -154,35 +135,32 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
         title: const Text('알림'),
         actions: [
           if (nState.notifications.any((n) => !n.isRead))
-            TextButton(
-              onPressed: () {
-                ref.read(notificationProvider.notifier).markAllRead();
-              },
-              child: const Text('모두 읽음', style: TextStyle(fontSize: 13)),
+            PressScale(
+              child: TextButton(
+                onPressed: () {
+                  ref.read(notificationProvider.notifier).markAllRead();
+                },
+                child: const Text(
+                  '모두 읽음',
+                  style: TextStyle(fontSize: AppType.sub),
+                ),
+              ),
             ),
         ],
       ),
-      body: nState.notifications.isEmpty && !nState.isLoading
-          ? const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  MoodFace(moodKey: 'peaceful', size: 80, pop: true),
-                  SizedBox(height: 16),
-                  Text(
-                    '알림이 없습니다',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.ink,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    '새 소식이 오면 여기서 알려드릴게요',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textHint),
-                  ),
-                ],
+      body: nState.notifications.isEmpty && nState.isLoading
+          ? Skeleton.list()
+          : nState.notifications.isEmpty
+          ? RefreshIndicator(
+              color: AppTheme.primaryColor,
+              onRefresh: () async {
+                await ref
+                    .read(notificationProvider.notifier)
+                    .fetchNotifications(refresh: true);
+              },
+              child: const EmptyState(
+                title: '알림이 없어요',
+                message: '새 소식이 오면 여기서 알려드릴게요',
               ),
             )
           : RefreshIndicator(
@@ -198,10 +176,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                     nState.notifications.length + (_isLoadingMore ? 1 : 0),
                 itemBuilder: (context, index) {
                   if (index == nState.notifications.length) {
-                    return const Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Center(child: CuteLoader()),
-                    );
+                    return Skeleton.list(count: 1, scroll: false);
                   }
 
                   final notification = nState.notifications[index];
@@ -210,18 +185,16 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                   return Bouncy(
                     onTap: () => _onTapNotification(notification),
                     child: Container(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 6,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: AppTheme.borderColor),
+                        ),
                       ),
-                      decoration: AppTheme.cardDecoration(
-                        color: notification.isRead
-                            ? Colors.white
-                            : AppTheme.primarySoft,
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.page,
                       ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 14,
+                        vertical: AppSpace.lg,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,11 +204,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                             height: 40,
                             decoration: BoxDecoration(
                               color: typeColor.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: AppTheme.ink,
-                                width: 1.3,
-                              ),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
                               _iconForType(notification.type),
@@ -243,7 +212,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                               size: 20,
                             ),
                           ),
-                          const SizedBox(width: 12),
+                          const SizedBox(width: AppSpace.md),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,30 +220,30 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                                 Text(
                                   notification.title,
                                   style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: AppType.sub,
                                     fontWeight: notification.isRead
                                         ? FontWeight.w400
                                         : FontWeight.w600,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: AppSpace.xxs),
                                 Text(
                                   notification.body,
-                                  style: const TextStyle(
-                                    fontSize: 13,
+                                  style: TextStyle(
+                                    fontSize: AppType.sub,
                                     color: AppTheme.textSecondary,
                                   ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: AppSpace.xs),
                                 Text(
                                   timeago.format(
                                     notification.createdAt,
                                     locale: 'ko',
                                   ),
-                                  style: const TextStyle(
-                                    fontSize: 11,
+                                  style: TextStyle(
+                                    fontSize: AppType.caption,
                                     color: AppTheme.textHint,
                                   ),
                                 ),
@@ -283,11 +252,14 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
                           ),
                           if (!notification.isRead)
                             Padding(
-                              padding: const EdgeInsets.only(top: 4, left: 8),
+                              padding: const EdgeInsets.only(
+                                top: AppSpace.xs,
+                                left: AppSpace.sm,
+                              ),
                               child: Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: AppTheme.primaryColor,
                                   shape: BoxShape.circle,
                                 ),

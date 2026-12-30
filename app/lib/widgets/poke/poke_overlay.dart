@@ -8,6 +8,7 @@ import '../../core/router.dart';
 import '../../core/theme.dart';
 import '../../models/poke.dart';
 import '../cute/mood_face.dart';
+import '../../core/design_tokens.dart';
 
 OverlayEntry? _entry;
 Timer? _timer;
@@ -21,7 +22,10 @@ void showPokeOverlay({required PokeKind kind, required String senderName}) {
 
   // 두근두근: 짧은-짧은-긴 진동 느낌
   HapticFeedback.heavyImpact();
-  Future.delayed(const Duration(milliseconds: 140), HapticFeedback.mediumImpact);
+  Future.delayed(
+    const Duration(milliseconds: 140),
+    HapticFeedback.mediumImpact,
+  );
   Future.delayed(const Duration(milliseconds: 300), HapticFeedback.heavyImpact);
 
   _entry = OverlayEntry(
@@ -90,7 +94,12 @@ class _PokeOverlayState extends State<_PokeOverlay>
                   scale: Curves.elasticOut.transform(math.min(1, t * 2.2)),
                   child: Container(
                     width: 260,
-                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.xxl,
+                      AppSpace.xxl,
+                      AppSpace.xxl,
+                      AppSpace.xxl,
+                    ),
                     decoration: AppTheme.cardDecoration(),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -98,22 +107,25 @@ class _PokeOverlayState extends State<_PokeOverlay>
                         // 얼굴이 살짝 흔들린다
                         Transform.rotate(
                           angle: math.sin(t * math.pi * 6) * 0.08 * (1 - t),
-                          child: MoodFace(moodKey: widget.kind.moodKey, size: 120),
+                          child: MoodFace(
+                            moodKey: widget.kind.moodKey,
+                            size: 120,
+                          ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: AppSpace.lg),
                         Text(
                           widget.senderName,
-                          style: const TextStyle(
-                            fontSize: 15,
+                          style: TextStyle(
+                            fontSize: AppType.body,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.textSecondary,
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpace.xs),
                         Text(
                           '${widget.kind.label}!',
-                          style: const TextStyle(
-                            fontSize: 30,
+                          style: TextStyle(
+                            fontSize: AppType.display,
                             fontWeight: FontWeight.w800,
                             color: AppTheme.primaryColor,
                             letterSpacing: -0.5,
@@ -154,7 +166,11 @@ class _FloatingHeart extends StatelessWidget {
         child: Icon(
           Icons.favorite_rounded,
           size: s,
-          color: Color.lerp(AppTheme.primaryLight, AppTheme.primaryColor, rnd.nextDouble()),
+          color: Color.lerp(
+            AppTheme.primaryLight,
+            AppTheme.primaryColor,
+            rnd.nextDouble(),
+          ),
         ),
       ),
     );

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/api_client.dart';
 import '../core/api_error.dart';
+import '../core/widget_service.dart';
 import '../models/couple.dart';
 import 'auth_provider.dart';
 
@@ -286,6 +288,12 @@ class CoupleNotifier extends Notifier<CoupleState> {
         );
       }
       await ApiClient.saveCoupleId('');
+      // 위젯 정리에 실패해도 해제 자체는 성공이다.
+      try {
+        await WidgetService.clearCoupleData();
+      } catch (e) {
+        debugPrint('[Widget] clear couple: $e');
+      }
 
       return true;
     } on DioException catch (e) {

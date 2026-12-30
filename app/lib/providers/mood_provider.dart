@@ -147,8 +147,7 @@ class MoodNotifier extends Notifier<MoodState> {
         isLoading: false,
       );
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '기분 정보를 불러오지 못했습니다');
+      final message = extractDioErrorMessage(e, fallback: '기분 정보를 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
@@ -163,11 +162,7 @@ class MoodNotifier extends Notifier<MoodState> {
       final localToday = DateFormat('yyyy-MM-dd').format(DateTime.now());
       final response = await _dio.post(
         '/mood',
-        data: {
-          'emoji': emoji,
-          'date': localToday,
-          'message': ?message,
-        },
+        data: {'emoji': emoji, 'date': localToday, 'message': ?message},
       );
 
       final moodData =
@@ -181,8 +176,7 @@ class MoodNotifier extends Notifier<MoodState> {
       state = state.copyWith(myMood: mood, isLoading: false);
       return true;
     } on DioException catch (e) {
-      final message =
-          extractDioErrorMessage(e, fallback: '기분 설정에 실패했습니다');
+      final message = extractDioErrorMessage(e, fallback: '기분 설정에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {

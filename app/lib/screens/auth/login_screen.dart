@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/cute/motion.dart';
 import 'widgets/auth_widgets.dart';
+import '../../core/design_tokens.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -128,9 +129,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             '${provider.displayName} 계정을 연결해주세요.',
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('확인'),
+            PressScale(
+              child: TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('확인'),
+              ),
             ),
           ],
         );
@@ -148,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.page),
           child: Form(
             key: _formKey,
             child: Column(
@@ -181,7 +184,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
 
                 // Password field
                 TextFormField(
@@ -196,15 +199,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     labelText: '비밀번호',
                     hintText: '비밀번호를 입력하세요',
                     prefixIcon: const Icon(Icons.lock_outlined),
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+                    suffixIcon: PressScale(
+                      child: IconButton(
+                        tooltip: '비밀번호 보기 전환',
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        onPressed: () {
+                          setState(() => _obscurePassword = !_obscurePassword);
+                        },
                       ),
-                      onPressed: () {
-                        setState(() => _obscurePassword = !_obscurePassword);
-                      },
                     ),
                   ),
                   validator: (value) {
@@ -214,16 +220,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
 
                 // Error message
                 if (authState.error != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: const EdgeInsets.only(bottom: AppSpace.xs),
                     child: ErrorBanner(message: authState.error!),
                   ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
 
                 // Login button
                 AuthPrimaryButton(
@@ -231,43 +237,47 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   loading: authState.isLoading,
                   onPressed: authState.isLoading ? null : _handleLogin,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
 
                 // Register link
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       '아직 계정이 없으신가요?',
                       style: TextStyle(
                         color: AppTheme.textSecondary,
-                        fontSize: 13,
+                        fontSize: AppType.sub,
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => context.push('/register'),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      child: const Text(
-                        '회원가입',
-                        style: TextStyle(
-                          color: AppTheme.primaryColor,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
+                    PressScale(
+                      child: TextButton(
+                        onPressed: () => context.push('/register'),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.sm,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          '회원가입',
+                          style: TextStyle(
+                            color: AppTheme.primaryColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: AppType.sub,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpace.xxl),
                 _buildSocialDivider(),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpace.xl),
                 _buildSocialButtons(disabled: authState.isLoading),
-                const SizedBox(height: 32),
+                const SizedBox(height: AppSpace.xxxl),
               ]),
             ),
           ),
@@ -279,24 +289,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget _buildSocialDivider() {
     return Row(
       children: [
-        const Expanded(
-          child: Divider(thickness: 0.6, color: AppTheme.borderColor),
-        ),
+        Expanded(child: Divider(thickness: 0.6, color: AppTheme.borderColor)),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
           child: Text(
             '또는 간편 로그인',
             style: TextStyle(
               color: AppTheme.textSecondary.withValues(alpha: 0.8),
-              fontSize: 12,
+              fontSize: AppType.caption,
               fontWeight: FontWeight.w500,
               letterSpacing: 0.2,
             ),
           ),
         ),
-        const Expanded(
-          child: Divider(thickness: 0.6, color: AppTheme.borderColor),
-        ),
+        Expanded(child: Divider(thickness: 0.6, color: AppTheme.borderColor)),
       ],
     );
   }
@@ -306,14 +312,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _SocialCircleButton(
-          backgroundColor: Colors.white,
+          backgroundColor: AppTheme.cardColor,
           borderColor: AppTheme.borderColor,
           semanticLabel: '구글 로그인',
           disabled: disabled,
           onPressed: () => _handleSocialLogin(SocialProvider.google),
           child: const _GoogleLogo(size: 26),
         ),
-        const SizedBox(width: 20),
+        const SizedBox(width: AppSpace.xl),
         _SocialCircleButton(
           backgroundColor: const Color(0xFFFEE500),
           semanticLabel: '카카오 로그인',
@@ -322,13 +328,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: const _KakaoLogo(size: 28),
         ),
         if (Platform.isIOS) ...[
-          const SizedBox(width: 20),
+          const SizedBox(width: AppSpace.xl),
           _SocialCircleButton(
             backgroundColor: Colors.black,
             semanticLabel: '애플 로그인',
             disabled: disabled,
             onPressed: () => _handleSocialLogin(SocialProvider.apple),
-            child: const Icon(Icons.apple, size: 28, color: Colors.white),
+            child: Icon(Icons.apple, size: 28, color: AppTheme.onPrimary),
           ),
         ],
       ],
@@ -370,11 +376,6 @@ class _SocialCircleButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: backgroundColor,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: AppTheme.ink,
-                width: AppTheme.outlineWidth,
-              ),
-              boxShadow: AppTheme.cartoonShadow,
             ),
             child: Center(child: child),
           ),

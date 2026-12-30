@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme.dart';
+import '../../../core/design_tokens.dart';
 
 class StatusRow extends StatelessWidget {
   final bool ok;
@@ -16,8 +17,10 @@ class StatusRow extends StatelessWidget {
           size: 18,
           color: ok ? AppTheme.mint : AppTheme.errorColor,
         ),
-        const SizedBox(width: 8),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 13))),
+        const SizedBox(width: AppSpace.sm),
+        Expanded(
+          child: Text(label, style: const TextStyle(fontSize: AppType.sub)),
+        ),
       ],
     );
   }

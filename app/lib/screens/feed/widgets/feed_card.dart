@@ -7,6 +7,7 @@ import '../../../core/theme.dart';
 import '../../../widgets/cute/motion.dart';
 import '../../../providers/feed_provider.dart';
 import 'image_carousel.dart';
+import '../../../core/design_tokens.dart';
 
 // ─── Instagram-style Feed Card ───
 
@@ -41,7 +42,12 @@ class FeedCard extends StatelessWidget {
     final isMyFeed = feed.authorId == currentUserId;
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      margin: const EdgeInsets.fromLTRB(
+        AppSpace.lg,
+        AppSpace.sm,
+        AppSpace.lg,
+        AppSpace.sm,
+      ),
       clipBehavior: Clip.antiAlias,
       decoration: AppTheme.cardDecoration(),
       child: Column(
@@ -49,7 +55,12 @@ class FeedCard extends StatelessWidget {
         children: [
           // Header: avatar + name + more button
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 4, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.md,
+              AppSpace.md,
+              AppSpace.xs,
+              AppSpace.sm,
+            ),
             child: Row(
               children: [
                 CircleAvatar(
@@ -61,29 +72,32 @@ class FeedCard extends StatelessWidget {
                   child: authorImage == null
                       ? Text(
                           authorName.isNotEmpty ? authorName[0] : '?',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppTheme.primaryColor,
                             fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: AppType.sub,
                           ),
                         )
                       : null,
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Text(
                     authorName,
                     style: const TextStyle(
                       fontWeight: FontWeight.w600,
-                      fontSize: 14,
+                      fontSize: AppType.sub,
                     ),
                   ),
                 ),
                 if (isMyFeed)
-                  IconButton(
-                    icon: const Icon(Icons.more_horiz, size: 20),
-                    color: AppTheme.textHint,
-                    onPressed: onDelete,
+                  PressScale(
+                    child: IconButton(
+                      tooltip: '더보기',
+                      icon: const Icon(Icons.more_horiz, size: 20),
+                      color: AppTheme.textHint,
+                      onPressed: onDelete,
+                    ),
                   ),
               ],
             ),
@@ -104,14 +118,14 @@ class FeedCard extends StatelessWidget {
                 child: Center(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 32,
+                      horizontal: AppSpace.xxxl,
                       vertical: 40,
                     ),
                     child: Text(
                       feed.content,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: AppType.title,
                         fontWeight: FontWeight.w500,
                         height: 1.6,
                         letterSpacing: 0.3,
@@ -124,13 +138,18 @@ class FeedCard extends StatelessWidget {
 
           // Action buttons
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.sm,
+              AppSpace.xs,
+              AppSpace.sm,
+              0,
+            ),
             child: Row(
               children: [
                 Bouncy(
                   onTap: onLike,
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(AppSpace.md),
                     child: PopOnChange(
                       value: feed.isLiked,
                       child: Icon(
@@ -145,9 +164,12 @@ class FeedCard extends StatelessWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.chat_bubble_outline),
-                      onPressed: onComment,
+                    PressScale(
+                      child: IconButton(
+                        tooltip: '댓글',
+                        icon: const Icon(Icons.chat_bubble_outline),
+                        onPressed: onComment,
+                      ),
                     ),
                     if (feed.commentCount > 0)
                       Positioned(
@@ -155,13 +177,12 @@ class FeedCard extends StatelessWidget {
                         top: 2,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
+                            horizontal: AppSpace.xs,
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
                             color: AppTheme.primaryColor,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppTheme.ink, width: 1),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                           constraints: const BoxConstraints(minWidth: 16),
                           child: Text(
@@ -169,9 +190,9 @@ class FeedCard extends StatelessWidget {
                                 ? '99+'
                                 : '${feed.commentCount}',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
+                            style: TextStyle(
+                              color: AppTheme.onPrimary,
+                              fontSize: AppType.caption,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -186,14 +207,14 @@ class FeedCard extends StatelessWidget {
           // Like count
           if (feed.likeCount > 0)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
               child: PopOnChange(
                 value: feed.likeCount,
                 child: Text(
                   '좋아요 ${feed.likeCount}개',
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 13,
+                    fontSize: AppType.sub,
                   ),
                 ),
               ),
@@ -202,7 +223,12 @@ class FeedCard extends StatelessWidget {
           // Content (shown below image, or skip if text-only since it's already shown)
           if (feed.hasImages && feed.content.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                AppSpace.xs,
+                AppSpace.lg,
+                0,
+              ),
               child: RichText(
                 text: TextSpan(
                   style: DefaultTextStyle.of(context).style,
@@ -211,12 +237,12 @@ class FeedCard extends StatelessWidget {
                       text: '$authorName ',
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppType.sub,
                       ),
                     ),
                     TextSpan(
                       text: feed.content,
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: AppType.sub),
                     ),
                   ],
                 ),
@@ -226,13 +252,18 @@ class FeedCard extends StatelessWidget {
           // Recent comments preview
           if (feed.recentComments.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                AppSpace.xs,
+                AppSpace.lg,
+                0,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final comment in feed.recentComments)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
+                      padding: const EdgeInsets.only(bottom: AppSpace.xxs),
                       child: RichText(
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -243,12 +274,12 @@ class FeedCard extends StatelessWidget {
                               text: '${comment.authorNickname ?? '알 수 없음'} ',
                               style: const TextStyle(
                                 fontWeight: FontWeight.w600,
-                                fontSize: 13,
+                                fontSize: AppType.sub,
                               ),
                             ),
                             TextSpan(
                               text: comment.content,
-                              style: const TextStyle(fontSize: 13),
+                              style: const TextStyle(fontSize: AppType.sub),
                             ),
                           ],
                         ),
@@ -261,14 +292,19 @@ class FeedCard extends StatelessWidget {
           // Comment count - view all
           if (feed.commentCount > 3)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                AppSpace.xxs,
+                AppSpace.lg,
+                0,
+              ),
               child: GestureDetector(
                 onTap: onComment,
                 child: Text(
                   '댓글 ${feed.commentCount}개 모두 보기',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppTheme.textSecondary,
-                    fontSize: 13,
+                    fontSize: AppType.sub,
                   ),
                 ),
               ),
@@ -276,10 +312,18 @@ class FeedCard extends StatelessWidget {
 
           // Time
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              AppSpace.xs,
+              AppSpace.lg,
+              AppSpace.md,
+            ),
             child: Text(
               _formatTimeAgo(feed.createdAt),
-              style: const TextStyle(fontSize: 11, color: AppTheme.textHint),
+              style: TextStyle(
+                fontSize: AppType.caption,
+                color: AppTheme.textHint,
+              ),
             ),
           ),
         ],

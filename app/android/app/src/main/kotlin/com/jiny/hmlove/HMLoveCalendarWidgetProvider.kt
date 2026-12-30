@@ -7,12 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetLaunchIntent
 import es.antonborri.home_widget.HomeWidgetPlugin
@@ -29,7 +28,8 @@ data class WidgetEventInfo(
     val title: String,
     val color: String,
     val isAnniversary: Boolean,
-    val eventType: String
+    val eventType: String,
+    val owner: String = ""
 ) {
     val sortPriority: Int
         get() = when {
@@ -68,9 +68,6 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
         // 빠르고 활성 사용 중 thrashing 도 방지.
         private const val FETCH_SUCCESS_COOLDOWN_MS = 5 * 60 * 1000L  // 5 minutes
         private const val PREF_KEY_FETCH_SUCCESS_PREFIX = "widgetFetchSuccess_"
-
-        // Standalone holiday text color (theme-independent, 0xFFD32F2F).
-        private val HOLIDAY_RED: Int = 0xFFE5484D.toInt()
     }
 
     private fun launchAppIntent(context: Context): PendingIntent {
@@ -109,125 +106,38 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
         )
     }
 
-    /**
-     * Apply user-chosen background color/alpha to the widget root.
-     *
-     * If the user hasn't set a custom color, leave the default gradient drawable
-     * (declared in widget_calendar.xml) untouched. Otherwise swap to a tintable
-     * rounded-rect drawable and tint it via setBackgroundTintList on API 31+.
-     * On older APIs we fall back to setBackgroundColor — corners are lost, but
-     * the color is honored.
-     */
-    private fun applyCustomBackground(
-        views: RemoteViews,
-        prefs: SharedPreferences
-    ): Int? {
-        if (!hasCustomWidgetBackground(prefs)) return null
-        val argb = prefs.getInt(
-            CalendarWidgetSettingsActivity.PREF_KEY_BG_ARGB,
-            0xFFFFFFFF.toInt()
-        )
-        hidePaperDecor(views, backCards = false)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            views.setInt(
-                R.id.widget_card,
-                "setBackgroundResource",
-                R.drawable.widget_background_tintable
-            )
-            views.setColorStateList(
-                R.id.widget_card,
-                "setBackgroundTintList",
-                ColorStateList.valueOf(argb)
-            )
-        } else {
-            views.setInt(R.id.widget_card, "setBackgroundColor", argb)
-        }
-        return argb
-    }
-
-    private fun selectedTheme(
-        prefs: SharedPreferences,
-        bgArgb: Int?
-    ): CalendarWidgetThemeOption {
-        val savedThemeId = prefs.getString(CalendarWidgetSettingsActivity.PREF_KEY_THEME_ID, null)
-        if (!savedThemeId.isNullOrEmpty()) {
-            return CalendarWidgetSettingsActivity.themeFor(savedThemeId)
-        }
-        if (bgArgb != null) {
-            val bgRgb = (bgArgb and 0x00FFFFFF) or 0xFF000000.toInt()
-            return CalendarWidgetSettingsActivity.THEMES.minByOrNull {
-                colorDistance(bgRgb, it.bgRgb)
-            } ?: CalendarWidgetSettingsActivity.THEMES.first()
-        }
-        return CalendarWidgetSettingsActivity.THEMES.first()
-    }
-
-    private fun colorDistance(a: Int, b: Int): Int {
-        val dr = Color.red(a) - Color.red(b)
-        val dg = Color.green(a) - Color.green(b)
-        val db = Color.blue(a) - Color.blue(b)
-        return dr * dr + dg * dg + db * db
-    }
-
-    private fun blendWithWhite(color: Int, ratio: Float): Int {
-        val r = (Color.red(color) + (255 - Color.red(color)) * ratio).toInt()
-        val g = (Color.green(color) + (255 - Color.green(color)) * ratio).toInt()
-        val b = (Color.blue(color) + (255 - Color.blue(color)) * ratio).toInt()
-        return Color.rgb(r, g, b)
-    }
-
-    private fun withAlpha(color: Int, alpha: Int): Int =
-        (alpha.coerceIn(0, 255) shl 24) or (color and 0x00FFFFFF)
-
-    private fun tintBackground(
-        views: RemoteViews,
-        viewId: Int,
-        drawableId: Int,
-        color: Int
-    ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            views.setInt(viewId, "setBackgroundResource", drawableId)
-            views.setColorStateList(
-                viewId,
-                "setBackgroundTintList",
-                ColorStateList.valueOf(color)
-            )
+    /** 앱의 일정 점과 같은 규칙. 누구 것인지 모르면 빈 문자열. */
+    private fun ownerFromServer(
+        obj: JSONObject,
+        eventType: String,
+        isAnniversary: Boolean,
+        myUserId: String
+    ): String {
+        if (eventType == "holiday") return "holiday"
+        if (isAnniversary || eventType == "anniversary") return "us"
+        if (eventType == "device") return "me"
+        // 서버 응답은 authorId, 앱이 저장한 것은 createdBy.
+        val createdBy = listOf("createdBy", "authorId")
+            .firstNotNullOfOrNull { key ->
+                if (obj.isNull(key)) null else obj.optString(key, "").ifEmpty { null }
+            } ?: ""
+        return when {
+            createdBy.isEmpty() -> "us"
+            myUserId.isEmpty() -> ""
+            createdBy == myUserId -> "me"
+            else -> "you"
         }
     }
 
-    private fun applyTheme(
-        views: RemoteViews,
-        theme: CalendarWidgetThemeOption
-    ) {
-        views.setTextColor(R.id.cal_couple_names, theme.primary)
-        views.setTextColor(R.id.cal_dday_info, theme.primary)
-        views.setTextColor(R.id.cal_settings_btn, theme.primary)
-        views.setTextColor(R.id.cal_prev_month, theme.primary)
-        views.setTextColor(R.id.cal_today_month, theme.primary)
-        views.setTextColor(R.id.cal_next_month, theme.primary)
-        views.setTextColor(R.id.cal_month_title, theme.textPrimary)
+    private fun applyStyle(views: RemoteViews, style: WidgetStyle) {
+        style.card(views)
 
-        val weekdayIds = intArrayOf(
-            R.id.cal_weekday_sun,
-            R.id.cal_weekday_mon,
-            R.id.cal_weekday_tue,
-            R.id.cal_weekday_wed,
-            R.id.cal_weekday_thu,
-            R.id.cal_weekday_fri,
-            R.id.cal_weekday_sat
-        )
-        for ((index, id) in weekdayIds.withIndex()) {
-            views.setTextColor(id, if (index == 0) theme.primary else theme.textSecondary)
-        }
-
-        // 기본(러브) 테마는 잉크 외곽선 칩 드로어블을 그대로 사용하고,
-        // 그 외 테마만 테마색으로 틴트한다.
-        if (!isDefaultWidgetTheme(theme)) {
-            val navBg = withAlpha(theme.primary, 26)
-            tintBackground(views, R.id.cal_settings_btn, R.drawable.widget_calendar_nav_btn_bg, navBg)
-            tintBackground(views, R.id.cal_prev_month, R.drawable.widget_calendar_nav_btn_bg, navBg)
-            tintBackground(views, R.id.cal_today_month, R.drawable.widget_calendar_nav_btn_bg, navBg)
-            tintBackground(views, R.id.cal_next_month, R.drawable.widget_calendar_nav_btn_bg, navBg)
+        style.text(views, R.id.cal_weekday_sun, style.you)
+        for (id in intArrayOf(
+            R.id.cal_weekday_mon, R.id.cal_weekday_tue, R.id.cal_weekday_wed,
+            R.id.cal_weekday_thu, R.id.cal_weekday_fri, R.id.cal_weekday_sat
+        )) {
+            style.text(views, id, style.textSecondary)
         }
     }
 
@@ -251,7 +161,8 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
      */
     private fun parseEventsInto(
         json: String,
-        into: MutableMap<String, MutableList<WidgetEventInfo>>
+        into: MutableMap<String, MutableList<WidgetEventInfo>>,
+        myUserId: String
     ) {
         try {
             val arr = JSONArray(json)
@@ -262,8 +173,11 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                 val color = obj.optString("color", "#E91E63")
                 val isAnniversary = obj.optBoolean("isAnniversary", false)
                 val eventType = obj.optString("eventType", "schedule")
+                val owner = obj.optString("owner", "").ifEmpty {
+                    ownerFromServer(obj, eventType, isAnniversary, myUserId)
+                }
                 into.getOrPut(date) { mutableListOf() }.add(
-                    WidgetEventInfo(title, color, isAnniversary, eventType)
+                    WidgetEventInfo(title, color, isAnniversary, eventType, owner)
                 )
             }
         } catch (_: Exception) {
@@ -539,18 +453,16 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                     settingsPendingIntent(context)
                 )
 
-                // Apply custom background alpha only to the widget root, then
-                // apply the paired text/accent colors from the selected theme.
-                val theme = try {
-                    val bgArgb = applyCustomBackground(views, prefs)
-                    selectedTheme(prefs, bgArgb)
-                } catch (_: Exception) {
-                    CalendarWidgetSettingsActivity.THEMES.first()
+                val style = WidgetStyle(context, prefs)
+                applyStyle(views, style)
+                runCatching {
+                    applyWidgetPhoto(
+                        context, views, prefs,
+                        appWidgetManager.getAppWidgetOptions(appWidgetId),
+                        headerHeightDp = 100
+                    )
                 }
-                applyTheme(views, theme)
 
-                val myName = prefs.getString("myName", "나") ?: "나"
-                val partnerName = prefs.getString("partnerName", "상대방") ?: "상대방"
                 val startDate = prefs.getString("startDate", "") ?: ""
 
                 // Calculate D-Day
@@ -563,13 +475,16 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
 
                 val anniversary = if (parsed != null) calcNextAnniversary(parsed) else null
 
-                views.setTextViewText(R.id.cal_couple_names, "$myName ♥ $partnerName")
-
-                var ddayText = "${daysTogether}일"
-                if (anniversary != null) {
-                    ddayText += " · ${anniversary.first} D-${anniversary.second}"
-                }
-                views.setTextViewText(R.id.cal_dday_info, ddayText)
+                val daysPill = android.text.SpannableString("♥ ${daysTogether}일")
+                daysPill.setSpan(
+                    android.text.style.ForegroundColorSpan(style.you.light),
+                    0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                views.setTextViewText(R.id.cal_days_pill, daysPill)
+                views.setTextViewText(
+                    R.id.cal_dday_info,
+                    if (anniversary != null) "${anniversary.first}까지 D-${anniversary.second}" else ""
+                )
 
                 // Determine display month.
                 // Widget owns its own month state via prev/next/today buttons.
@@ -586,7 +501,8 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                     currentMonth
                 }
 
-                views.setTextViewText(R.id.cal_month_title, "${displayMonth.year}년 ${displayMonth.monthValue}월")
+                views.setTextViewText(R.id.cal_month_title, "${displayMonth.monthValue}월")
+                views.setTextViewText(R.id.cal_year, "${displayMonth.year}")
 
                 // Parse calendar events for the displayed month.
                 // Prefer per-month cache; fall back to the generic blob (legacy).
@@ -613,7 +529,8 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                     fetchMonthFromServer(context, displayMonthKey)
                 }
                 val eventDates = mutableMapOf<String, MutableList<WidgetEventInfo>>()
-                parseEventsInto(eventsJson, eventDates)
+                val myUserId = prefs.getString("myUserId", "") ?: ""
+                parseEventsInto(eventsJson, eventDates, myUserId)
 
                 // Merge device calendar overlay, if the user has device sync
                 // enabled. These events live under a separate per-month key so
@@ -625,7 +542,7 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                         null
                     )
                     if (deviceJson != null) {
-                        parseEventsInto(deviceJson, eventDates)
+                        parseEventsInto(deviceJson, eventDates, myUserId)
                     }
                 }
 
@@ -663,6 +580,12 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                 for (rowId in rowIds) {
                     views.removeAllViews(rowId)
                 }
+
+                // 다음 달만 있는 여섯째 주는 숨긴다.
+                views.setViewVisibility(
+                    R.id.cal_row_5,
+                    if (firstWeekday + daysInMonth > 35) View.VISIBLE else View.GONE
+                )
 
                 for (cellIndex in 0 until 42) {
                     val row = cellIndex / 7
@@ -712,30 +635,18 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                     cellView.setTextViewText(R.id.cell_day, day.toString())
 
                     if (isToday) {
-                        if (!isDefaultWidgetTheme(theme) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            cellView.setInt(
-                                R.id.cell_day,
-                                "setBackgroundResource",
-                                R.drawable.widget_calendar_today_bg
-                            )
-                            cellView.setColorStateList(
-                                R.id.cell_day,
-                                "setBackgroundTintList",
-                                ColorStateList.valueOf(theme.primary)
-                            )
-                        } else {
-                            cellView.setInt(R.id.cell_day, "setBackgroundResource", R.drawable.widget_calendar_today_bg)
-                        }
-                        cellView.setTextColor(R.id.cell_day, Color.WHITE)
-                    } else if (!isCurrentMonth) {
-                        cellView.setTextColor(R.id.cell_day, withAlpha(theme.textSecondary, 130))
-                    } else if (isHoliday) {
-                        cellView.setTextColor(R.id.cell_day, HOLIDAY_RED)
-                    } else if (col == 0) {
-                        cellView.setTextColor(R.id.cell_day, theme.primary)
-                    } else {
-                        cellView.setTextColor(R.id.cell_day, theme.textPrimary)
+                        cellView.setInt(R.id.cell_day, "setBackgroundResource", R.drawable.widget_calendar_today_bg)
+                        style.backgroundTint(cellView, R.id.cell_day, style.textPrimary)
                     }
+                    style.text(
+                        cellView, R.id.cell_day,
+                        when {
+                            !isCurrentMonth -> style.textSecondary.alpha(130)
+                            isHoliday -> style.holiday
+                            col == 0 -> style.you
+                            else -> style.textPrimary
+                        }
+                    )
 
                     // 휴일명을 가장 위에 (배경 없는 빨간 텍스트)
                     if (holidayTitle != null) {
@@ -744,6 +655,7 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                             R.layout.widget_holiday_text_item
                         )
                         holidayView.setTextViewText(R.id.holiday_text, holidayTitle)
+                        style.text(holidayView, R.id.holiday_text, style.holiday)
                         cellView.addView(R.id.cell_events_container, holidayView)
                     }
 
@@ -752,22 +664,17 @@ class HMLoveCalendarWidgetProvider : AppWidgetProvider() {
                         for (event in events!!) {
                             val barView = RemoteViews(context.packageName, R.layout.widget_event_bar_item)
                             barView.setTextViewText(R.id.event_bar_text, event.title)
-                            val barColor = try {
-                                Color.parseColor(event.color)
-                            } catch (_: Exception) {
-                                Color.parseColor("#EC5F8E")
+                            val tint = when (event.owner) {
+                                "me" -> style.me
+                                "you" -> style.you
+                                "us" -> style.us
+                                "holiday" -> style.holiday
+                                else -> runCatching { Color.parseColor(event.color) }
+                                    .getOrDefault(style.me.light)
+                                    .let { Tone(it, it) }
                             }
-                            // 파스텔 막대: 원색을 흰색 쪽으로 섞고 글자는 잉크색
-                            val pastel = blendWithWhite(barColor, 0.72f)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                barView.setColorStateList(
-                                    R.id.event_bar_text,
-                                    "setBackgroundTintList",
-                                    ColorStateList.valueOf(pastel)
-                                )
-                            } else {
-                                barView.setInt(R.id.event_bar_text, "setBackgroundColor", pastel)
-                            }
+                            style.text(barView, R.id.event_bar_text, style.onPrimary)
+                            style.fill(barView, R.id.event_bar_text, tint)
                             cellView.addView(R.id.cell_events_container, barView)
                         }
                     }

@@ -63,19 +63,25 @@ class Feed {
       type: json['type'] as String?,
       coupleId: json['coupleId'] as String,
       authorId: json['authorId'] as String,
-      authorNickname: author?['nickname'] as String? ??
-          json['authorNickname'] as String?,
-      authorProfileImage: author?['profileImage'] as String? ??
+      authorNickname:
+          author?['nickname'] as String? ?? json['authorNickname'] as String?,
+      authorProfileImage:
+          author?['profileImage'] as String? ??
           json['authorProfileImage'] as String?,
       isLiked: json['isLiked'] as bool? ?? false,
       likeCount: json['likeCount'] as int? ?? 0,
       commentCount: json['commentCount'] as int? ?? 0,
-      recentComments: (json['recentComments'] as List<dynamic>?)
+      recentComments:
+          (json['recentComments'] as List<dynamic>?)
               ?.map((e) => FeedComment.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-      updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+      updatedAt:
+          DateTime.tryParse(json['updatedAt'] as String? ?? '') ??
+          DateTime.now(),
     );
   }
 
@@ -233,16 +239,10 @@ class FeedNotifier extends Notifier<FeedState> {
         );
       }
     } on DioException catch (e) {
-      final message = _extractErrorMessage(
-        e.response?.data,
-        '피드를 불러오지 못했습니다',
-      );
+      final message = _extractErrorMessage(e.response?.data, '피드를 불러오지 못했습니다');
       state = state.copyWith(isLoading: false, error: message);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
     }
   }
 
@@ -263,23 +263,14 @@ class FeedNotifier extends Notifier<FeedState> {
       final data = response.data as Map<String, dynamic>;
       final feedJson = data['feed'] as Map<String, dynamic>? ?? data;
       final feed = Feed.fromJson(feedJson);
-      state = state.copyWith(
-        feeds: [feed, ...state.feeds],
-        isLoading: false,
-      );
+      state = state.copyWith(feeds: [feed, ...state.feeds], isLoading: false);
       return true;
     } on DioException catch (e) {
-      final message = _extractErrorMessage(
-        e.response?.data,
-        '피드 작성에 실패했습니다',
-      );
+      final message = _extractErrorMessage(e.response?.data, '피드 작성에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -293,17 +284,11 @@ class FeedNotifier extends Notifier<FeedState> {
       state = state.copyWith(feeds: updatedFeeds, isLoading: false);
       return true;
     } on DioException catch (e) {
-      final message = _extractErrorMessage(
-        e.response?.data,
-        '피드 삭제에 실패했습니다',
-      );
+      final message = _extractErrorMessage(e.response?.data, '피드 삭제에 실패했습니다');
       state = state.copyWith(isLoading: false, error: message);
       return false;
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: '알 수 없는 오류가 발생했습니다',
-      );
+      state = state.copyWith(isLoading: false, error: '알 수 없는 오류가 발생했습니다');
       return false;
     }
   }
@@ -334,7 +319,10 @@ class FeedNotifier extends Notifier<FeedState> {
     final newCount = feed.likeCount + (newLiked ? 1 : -1);
 
     final optimisticFeeds = [...state.feeds];
-    optimisticFeeds[idx] = feed.copyWith(isLiked: newLiked, likeCount: newCount);
+    optimisticFeeds[idx] = feed.copyWith(
+      isLiked: newLiked,
+      likeCount: newCount,
+    );
     state = state.copyWith(feeds: optimisticFeeds);
 
     try {
@@ -368,8 +356,7 @@ class FeedNotifier extends Notifier<FeedState> {
     if (idx == -1) return;
     final feed = state.feeds[idx];
     final updatedFeeds = [...state.feeds];
-    updatedFeeds[idx] =
-        feed.copyWith(commentCount: feed.commentCount + delta);
+    updatedFeeds[idx] = feed.copyWith(commentCount: feed.commentCount + delta);
     state = state.copyWith(feeds: updatedFeeds);
   }
 
@@ -396,8 +383,9 @@ class FeedNotifier extends Notifier<FeedState> {
     final idx = state.feeds.indexWhere((f) => f.id == feedId);
     if (idx == -1) return;
     final feed = state.feeds[idx];
-    final updatedComments =
-        feed.recentComments.where((c) => c.id != commentId).toList();
+    final updatedComments = feed.recentComments
+        .where((c) => c.id != commentId)
+        .toList();
     final updatedFeeds = [...state.feeds];
     updatedFeeds[idx] = feed.copyWith(
       commentCount: (feed.commentCount - 1).clamp(0, 999999),

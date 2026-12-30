@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
+import 'design_tokens.dart';
 
 /// Shows a top snackbar notification below the status bar.
 void showTopSnackBar(
@@ -39,15 +40,13 @@ void showTopSnackBar(
         child: Material(
           color: Colors.transparent,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.lg,
+              vertical: AppSpace.md,
+            ),
             decoration: BoxDecoration(
-              color: isError ? AppTheme.errorColor : Colors.white,
+              color: isError ? AppTheme.errorColor : AppTheme.cardColor,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              border: Border.all(
-                color: AppTheme.ink,
-                width: AppTheme.outlineWidth,
-              ),
-              boxShadow: AppTheme.cartoonShadow,
             ),
             child: Row(
               children: [
@@ -55,9 +54,8 @@ void showTopSnackBar(
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: isError ? Colors.white : AppTheme.mintSoft,
+                    color: isError ? AppTheme.onPrimary : AppTheme.mintSoft,
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.ink, width: 1.2),
                   ),
                   child: Icon(
                     isError ? Icons.priority_high_rounded : Icons.check_rounded,
@@ -67,13 +65,15 @@ void showTopSnackBar(
                     size: 16,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: AppSpace.md),
                 Expanded(
                   child: Text(
                     message,
                     style: TextStyle(
-                      color: isError ? Colors.white : AppTheme.textPrimary,
-                      fontSize: 14,
+                      color: isError
+                          ? AppTheme.onPrimary
+                          : AppTheme.textPrimary,
+                      fontSize: AppType.sub,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

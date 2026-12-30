@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'design_tokens.dart';
+import 'theme.dart';
 
 /// true = online, false = offline
 final connectivityProvider = NotifierProvider<ConnectivityNotifier, bool>(
@@ -42,16 +44,19 @@ class OfflineBanner extends ConsumerWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-      color: Colors.red.shade600,
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpace.sm,
+        horizontal: AppSpace.lg,
+      ),
+      color: AppTheme.errorColor,
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(Icons.wifi_off, color: Colors.white, size: 16),
-          SizedBox(width: 8),
+          SizedBox(width: AppSpace.sm),
           Text(
             '인터넷 연결이 끊어졌습니다',
-            style: TextStyle(color: Colors.white, fontSize: 13),
+            style: TextStyle(color: Colors.white, fontSize: AppType.sub),
           ),
         ],
       ),
